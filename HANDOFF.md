@@ -29,6 +29,14 @@ When new sheets land in `studio\out\plants\deliverables`:
 3. Bed thumbnails only if the beds changed: `node tools/thumbs.mjs`, then `python tools/art/beds.py`.
 Antigravity runs only with `--mode auto`; the image allowance resets weekly.
 
+**Lake towns:** the weather source puts Duluth's last frost in late April whichever of its four models is
+asked (best_match, era5, era5_land, era5_seamless), so changing the model or the grid cell does not help.
+A fix needs frost dates from weather stations (the NOAA 1991 to 2020 normals are the likely source).
+
+**Local checks:** when many other programs are running here, browser tests can stall for reasons that are
+not the app's (on 2027-01-01 there were 1,745 processes and under 1 GB free). GitHub runs the same tests on
+clean machines; trust that when the two disagree.
+
 **Known gaps:** inches only; the year ruler is January to December, which cuts a southern summer in two;
 frost dates for towns on a big lake or up a hill can be off by two weeks or more (Settings lets you set
 your own, and says so); Safari on a real iPhone or iPad, pinch zoom with real fingers, a screen reader

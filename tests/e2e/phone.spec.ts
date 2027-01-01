@@ -17,6 +17,29 @@ test('tap a pot, tap the grass, tap a plant, tap the soil', async ({ page }) => 
   await expect.poll(async () => (await saved(page))?.plantings[0]?.plantId).toBe('pepper');
 });
 
+test('a tall plant just put in is in full view, and My year shows the whole bed', async ({ page }) => {
+  await start(page);
+  await page.locator('.bed-item').filter({ hasText: 'Wood raised bed' }).tap();
+  await page.getByRole('button', { name: 'Set it down for me' }).tap();
+  await expect.poll(async () => (await saved(page))?.beds.length).toBe(1);
+  await page.getByRole('button', { name: 'Close' }).first().tap();
+  await page.getByRole('button', { name: 'Plants', exact: true }).tap();
+  await page.locator('.plantling').filter({ hasText: /^Tomato$/ }).tap();
+  await page.getByRole('button', { name: 'Put it in the best spot' }).tap();
+  await expect.poll(async () => (await saved(page))?.plantings.length).toBe(1);
+  const g = (await saved(page))!, b = g.beds[0]!, t = g.plantings[0]!;
+  const tools = (await page.getByRole('button', { name: 'See all of the garden' }).boundingBox())!;
+  // The card slides up first and the garden makes room, so give the camera the time it takes.
+  await expect.poll(async () => (await spot(page, b.x + t.x, b.y + t.y, b.h + 66)).y).toBeGreaterThan(tools.y + tools.height);
+  await page.getByRole('button', { name: 'Close' }).first().tap();
+  await page.getByRole('button', { name: 'My year', exact: true }).tap();
+  const wide = page.viewportSize()!.width;
+  await expect.poll(async () => {
+    const at = [await spot(page, b.x - b.w / 2, b.y + b.l / 2), await spot(page, b.x + b.w / 2, b.y + b.l / 2)];
+    return at[0]!.x > 0 && at[1]!.x < wide;
+  }).toBe(true);
+});
+
 /** A finger that slides, the way a real one does: many small moves. */
 async function swipe(page: Page, a: { x: number; y: number }, dx: number, dy: number): Promise<void> {
   const cdp = await page.context().newCDPSession(page);

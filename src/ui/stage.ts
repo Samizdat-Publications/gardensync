@@ -81,6 +81,14 @@ export class Stage {
     // The opening leaves room for its words; the tools need the whole stage.
     this.stopAll.push(effect(() => { if (!intro.value) this.room(); }));
     this.stopAll.push(step.subscribe(() => setTimeout(() => { if (!picked.peek()) this.unframe(); })));
+    // The year is about the whole garden, so stop looking at the one bed or plant that was last in hand.
+    // Somebody standing among the beds stays where they are.
+    let last = step.peek();
+    this.stopAll.push(step.subscribe((now) => {
+      const came = now === 'year' && last !== 'year';
+      last = now;
+      if (came && !intro.peek()) setTimeout(() => { if (step.peek() === 'year' && !picked.peek() && this.world.view.want.pitch > 0.3) this.whole(); }, 160);
+    }));
     // The sun panel lies across the top of a phone: slide the beds out from under it, unless the view was moved by hand.
     this.stopAll.push(sunMap.subscribe(() => setTimeout(() => { const v = this.world.view; if (v.size.w < 700 && JSON.stringify(v.want) === this.posed) this.see(v.want.pitch); })));
   }
@@ -223,7 +231,7 @@ export class Stage {
     let at: { x: number; y: number; w: number; l: number; rot: number; h: number } | undefined;
     if (sel.kind === 'plant') {
       const p = s.planted.get(sel.id);
-      if (p) { const [x, y] = toGarden(p.bed, p.planting.x, p.planting.y); const r = Math.max(14, p.crop.body.spreadIn / 2); at = { x, y, rot: 0, w: p.planting.w + r, l: p.planting.l + r, h: soilDepth(p.bed) + (phone ? 6 : sizeOn(p.crop.body, p.life, day.value).h) }; }
+      if (p) { const [x, y] = toGarden(p.bed, p.planting.x, p.planting.y); const r = Math.max(14, p.crop.body.spreadIn / 2); at = { x, y, rot: 0, w: p.planting.w + r, l: p.planting.l + r, h: soilDepth(p.bed) + sizeOn(p.crop.body, p.life, day.value).h }; }
     } else if (sel.kind === 'spot') {
       const b = s.beds.get(sel.id);
       if (b) { const [x, y] = toGarden(b, sel.x, sel.y); at = { x, y, rot: 0, w: 30, l: 30, h: b.h }; }
@@ -233,11 +241,12 @@ export class Stage {
     const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => {
       const x = (i! * one.w) / 2, y = (j! * one.l) / 2;
       const gx = (one.x + x * Math.cos(a) - y * Math.sin(a)) * FT, gz = (one.y + x * Math.sin(a) + y * Math.cos(a)) * FT;
-      return [[gx, 0, gz], [gx, Math.min(one.h, 48) * FT, gz]] as [number, number, number][];
+      return [[gx, 0, gz], [gx, (sel.kind === 'plant' ? one.h : Math.min(one.h, 48)) * FT, gz]] as [number, number, number][];
     });
     const seen = v.from({ ...v.want }, () => pts.map((p) => v.project(...p)));
     const wide = Math.max(...seen.map((q) => q.x)) - Math.min(...seen.map((q) => q.x)), high = Math.max(...seen.map((q) => q.y)) - Math.min(...seen.map((q) => q.y));
-    if (sel.kind === 'bed' && (wide > box.x1 - box.x0 || high > box.y1 - box.y0)) { v.fit(pts, { x0: box.x0 + 24, x1: box.x1 - 24, y0: box.y0 + 24, y1: box.y1 - 24 }); this.world.poke(); }
+    const gap = phone ? 6 : 24;
+    if ((sel.kind === 'bed' || sel.kind === 'plant') && (wide > box.x1 - box.x0 || high > box.y1 - box.y0)) { v.fit(pts, { x0: box.x0 + gap, x1: box.x1 - gap, y0: box.y0 + gap, y1: Math.max(box.y0 + 60, box.y1 - gap) }); this.world.poke(); }
     else if (v.show(pts, box)) this.world.poke();
   }
 

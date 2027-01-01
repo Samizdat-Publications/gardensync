@@ -8,6 +8,12 @@ Its sibling edition, *A Quiet Almanac*, now lives in its own repository:
 
 ---
 
+## v9.0.1 - 2027-01-01
+
+- **You can see what you just planted.** A tall plant no longer hides behind the buttons or runs off the
+  top, on a phone most of all.
+- **My year opens on the whole garden,** not on the corner of a bed you were working on.
+
 ## v9.0 - 2027-01-01
 
 **Started over. Your garden is a place now, not a grid.**

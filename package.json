@@ -1,6 +1,6 @@
 {
   "name": "gardensync",
-  "version": "9.0.0",
+  "version": "9.0.1",
   "private": true,
   "type": "module",
   "description": "Build your garden as it really is, plant it where things will thrive, and be told what to do and when.",
