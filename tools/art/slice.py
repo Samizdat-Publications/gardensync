@@ -4,7 +4,8 @@
 
 Each sheet holds five figures on a flat magenta or blue ground: seedling, young, full size, at its best, the harvest.
 Writes public/art/plants/<name>.webp (figures 1 to 4 in one atlas), public/art/harvest/<name>.webp (figure 5),
-and src/world/sprites.json (where each figure sits in its atlas, where its stem meets the soil, how wide its foot is).
+and src/world/sprites.json: for each of the four figures its width and height in the atlas, where its stem meets
+the soil and how wide its foot is, the last two in thousandths of its width. Figures stand in a row, PAD apart.
 Sheets that break the layout are reported and skipped.
 """
 import glob
@@ -176,14 +177,7 @@ def sheet(path, name):
     meta = []
     for i, f in zip(ims, frames):
         atlas.paste(i, (x + PAD, h - PAD - i.height))
-        meta.append({
-            "u": [round((x + PAD) / w, 5), round((x + PAD + i.width) / w, 5)],
-            "v": [round(PAD / h, 5), round((PAD + i.height) / h, 5)],
-            "ar": round(i.width / i.height, 4),
-            "px": i.height,
-            "stem": round(f["stem"], 3),
-            "foot": round(f["foot"], 3),
-        })
+        meta += [i.width, i.height, round(f["stem"] * 1000), round(f["foot"] * 1000)]
         x += i.width + 2 * PAD
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(ICON, exist_ok=True)
@@ -194,7 +188,7 @@ def sheet(path, name):
     icon = image(last)
     icon.thumbnail((224, 224), Image.LANCZOS)
     icon.save(os.path.join(ICON, name + ".webp"), quality=86, method=6, alpha_quality=92)
-    return {"size": [w, h], "frames": meta}, "; ".join(sorted(set(notes)))
+    return meta, "; ".join(sorted(set(notes)))
 
 
 def main():

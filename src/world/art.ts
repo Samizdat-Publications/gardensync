@@ -2,9 +2,24 @@
 import * as THREE from 'three';
 import spriteJson from './sprites.json';
 
-export interface Frame { u: [number, number]; v: [number, number]; ar: number; px: number; stem: number; foot: number }
-export interface Sheet { size: [number, number]; frames: Frame[] }
-export const SPRITES = spriteJson as unknown as Record<string, Sheet>;
+export interface Frame { u: [number, number]; v: [number, number]; ar: number; stem: number; foot: number }
+export interface Sheet { frames: Frame[] }
+/** Clear pixels round each figure, as in tools/art/slice.py. */
+const PAD = 8;
+/** Four numbers a figure: width, height, stem, foot. They stand in a row on one line, so the rest follows. */
+function sheet(row: readonly number[]): Sheet {
+  const at = [0, 4, 8, 12];
+  const W = at.reduce((n, i) => n + row[i]! + 2 * PAD, 0), H = Math.max(...at.map((i) => row[i + 1]!)) + 2 * PAD;
+  let x = -PAD;
+  return { frames: at.map((i) => {
+    const [w, h, stem, foot] = row.slice(i, i + 4) as [number, number, number, number];
+    x += 2 * PAD;
+    const u: [number, number] = [x / W, (x + w) / W];
+    x += w;
+    return { u, v: [PAD / H, (PAD + h) / H], ar: w / h, stem: stem / 1000, foot: foot / 1000 };
+  }) };
+}
+export const SPRITES: Record<string, Sheet> = Object.fromEntries(Object.entries(spriteJson as Record<string, number[]>).map(([id, row]) => [id, sheet(row)]));
 
 const BASE = `${import.meta.env.BASE_URL}art/`;
 export const harvestUrl = (id: string) => `${BASE}harvest/${id}.webp`;
