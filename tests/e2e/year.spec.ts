@@ -69,3 +69,25 @@ test('what was picked is written down, added up and kept with the year', async (
   await page.getByRole('button', { name: 'Take it off the list' }).first().click();
   await expect.poll(async () => (await saved(page))?.picked.length).toBe(1);
 });
+
+test('a frost date of your own holds the tomatoes back, and a wild one is refused', async ({ page }) => {
+  await example(page);
+  const day = () => page.evaluate(() => { const s = (window as unknown as { stage: { world: { site: { planted: Map<string, { planting: { plantId: string }; life: { in: number } }> } } } }).stage.world.site; return [...s.planted.values()].find((p) => p.planting.plantId === 'tomato')!.life.in; });
+  const was = await day();
+  await page.getByRole('button', { name: 'Settings: town, compass, backup' }).click();
+  const box = page.getByLabel('Safe from frost after', { exact: true });
+  await expect(box).toHaveValue('May 15');
+  await box.fill('May 25');
+  await box.press('Enter');
+  await expect(box).toHaveValue('May 25');
+  await page.getByRole('button', { name: 'Safe from frost after: a day later' }).click();
+  await expect(box).toHaveValue('May 26');
+  await expect.poll(async () => (await saved(page))?.climate.lastFrost.p90).toBe('05-26');
+  // Warm soil set the day before; now the frost does.
+  const safe = Date.UTC(2027, 4, 26) / 864e5;
+  expect(was).toBeLessThan(safe);
+  expect(await day()).toBe(safe);
+  await box.fill('December 1');
+  await box.press('Enter');
+  await expect(box).toHaveValue('May 26');
+});

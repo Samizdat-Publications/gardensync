@@ -68,6 +68,21 @@ describe('planting from today on', () => {
     expect(mint[0]!.day).toBe(t);
     for (const j of jobs) expect(j.until, j.title).toBeGreaterThanOrEqual(t);
   });
+  it('a packet started a week late still goes in, a week later; a month late means plants from the store', () => {
+    const { g } = withBeds(['wood-bed', 0]);
+    const p = { ...newPlanting('tomato', 'b0', 0, 0, 20, 20, Y), method: 'indoor' as const };
+    const best = lifeOf(p, crop('tomato')!, g).phases!;
+    const week = best.indoor!.end + 7;
+    setToday(week);
+    const soon = timed(p, g);
+    expect(soon.method).toBe('indoor');
+    const ph = lifeOf(soon, crop('tomato')!, g).phases!;
+    expect(ph.indoor!.end).toBeGreaterThanOrEqual(week);
+    expect(ph.bedIn - best.bedIn).toBeGreaterThan(0);
+    expect(ph.bedIn - best.bedIn).toBeLessThanOrEqual(14);
+    setToday(best.indoor!.end + 30);
+    expect(timed(p, g).method).toBe('bought');
+  });
   it('something already growing keeps its own day', () => {
     on(5, 8);
     const { g } = withBeds(['wood-bed', 0]);
