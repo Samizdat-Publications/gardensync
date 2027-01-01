@@ -36,7 +36,7 @@ export function Plantling({ c, stage, note }: { c: Crop; stage: Stage; note?: st
   return (
     <button type="button" class={`plantling${on ? ' on' : ''}`} aria-pressed={on} title={`${heightWords(c.body.heightIn)} tall, ${heightWords(c.body.spreadIn)} across`}
       onPointerDown={(e) => stage.pick(() => inHand(c), e, on)}
-      onClick={(e) => { if (e.detail !== 0) return; if (on) stage.drop(); else stage.take(inHand(c)); }}>
+      onClick={(e) => { if (e.detail !== 0) return; if (on) { stage.drop(); return; } stage.take(inHand(c)); setTimeout(() => document.querySelector<HTMLElement>('.in-hand-do button:not([hidden]):not(:disabled)')?.focus()); }}>
       <span class="stand"><Fig id={c.id} size={shelfSize(c)} /></span>
       <span class="board" />
       <span class="plant-name">{c.plant.name}</span>

@@ -276,7 +276,8 @@ function gardenJobs(site: Site, jobs: Job[]): Job[] {
   if (first && seedIds.size) {
     const names = [...seedIds].map((id) => lower(all.find((p) => p.crop.id === id)!.crop.plant.name));
     // Some of it is sown in January, so the order goes in before Christmas.
-    const day = Math.max(jan1 - 31, Math.min(first.day - 21, jan1 + 45));
+    // By mid February in the north, before the good ones are gone; ten weeks ahead where spring comes in the second half of the year.
+    const day = Math.max(jan1 - 31, Math.min(first.day - 21, Math.max(jan1 + 45, first.day - 70)));
     add({ id: `garden:order:${g.year}`, kind: 'order', day, until: Math.max(day, first.day - 1), beds: [], title: `Order your seeds`, steps: [`You need ${listWords(names.slice(0, 6))}${names.length > 6 ? `, and ${names.length - 6} more` : ''}. The whole list is under Shopping.`, 'Check the packets you already have. Most seed is good for three years; onions and parsnips only one.'], why: `The first ones go in on ${dayWords(first.day)}, and the best varieties sell out first.` });
   }
   const firstIn = new Map<string, DayNum>();

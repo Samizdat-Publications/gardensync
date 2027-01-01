@@ -12,7 +12,8 @@ export async function fetchTown(place: ClimatePlace, today: IsoDate, signal?: Ab
   });
   let res: Awaited<ReturnType<FetchLike>>;
   try {
-    res = await fetchFn(`${ARCHIVE_URL}?${q}`, signal ? { signal } : {});
+    // A stalled line gives up after 45 seconds instead of saying "reading" for ever.
+    res = await fetchFn(`${ARCHIVE_URL}?${q}`, { signal: AbortSignal.any([AbortSignal.timeout(45_000), ...(signal ? [signal] : [])]) });
   } catch (e) {
     throw new OpenMeteoError(signal?.aborted ? 'aborted' : 'network', 'No answer from the weather archive.', undefined, { cause: e });
   }

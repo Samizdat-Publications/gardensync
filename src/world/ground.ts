@@ -74,9 +74,9 @@ export class Ground {
           float edge = smoothstep(0.46, 0.54, mask + rough * (1.0 - abs(mask * 2.0 - 1.0)));
           vec3 paint = mix(grass * mix(1.0, 0.72, smoothstep(0.1, 0.5, mask)), bark, edge);
           paint *= mix(1.0, 0.72, uWet * edge);
-          float cover = uSnow * smoothstep(0.1, 0.5, mid.b * 0.6 + big.b * 0.3 + uSnow * 0.55 - 0.12);
-          paint = mix(paint, vec3(0.88, 0.93, 0.98) * (0.93 + 0.1 * mid.r), cover);
-          vec3 c = inLight(paint, uSun.y, getShadowMask());
+          float cover = smoothstep(0.0, 0.5, uSnow) * smoothstep(0.1, 0.5, mid.b * 0.6 + big.b * 0.3 + uSnow * 0.55 - 0.12);
+          paint = mix(paint, vec3(0.80, 0.87, 0.95) * (0.9 + 0.13 * mid.r), cover);
+          vec3 c = inLight(paint, mix(uSun.y, max(uSun.y, 0.34), cover), getShadowMask());
           // Far off, the lawn settles into the color of the painted field behind it.
           float far = smoothstep(50.0, 165.0, distance(vW.xz, cameraPosition.xz)) * smoothstep(0.34, 0.16, cameraPosition.y / max(1.0, distance(vW, cameraPosition)));
           c = mix(c, mix(vec3(0.42, 0.47, 0.13), vec3(0.50, 0.44, 0.24), uDormant) * mix(uLight, vec3(1.0), 0.5) * 0.92 * (0.9 + 0.2 * big.r), far * 0.9 * (1.0 - uSnow));

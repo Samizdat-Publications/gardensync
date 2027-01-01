@@ -220,14 +220,14 @@ function Water() {
   return (
     <>
       <h1>{total < 0.3 ? 'No watering needed this week' : total < 1.5 ? 'Just a splash of water this week' : `About ${Math.round(total)} gallons this week`}</h1>
-      <p class="lead">{!growing ? `Nothing is in the ground around ${dayWords(at)}.` : live ? (rain !== undefined ? (rain < 0.05 ? (total < 0.3 ? 'The soil is still damp enough, even with no rain in the forecast.' : 'No rain in the forecast for the next 7 days.') : `The forecast has ${rain.toFixed(1)} inches of rain in the next 7 days, and that is already taken off.`) : 'Worked out from a usual week here. The live forecast did not load.') : `A usual week around ${dayWords(at)}. Slide along the ruler at the bottom of the screen for any other week.`}</p>
-      {growing && dry > Math.max(total * 1.12, total + 1.5) && <p class="lead">If it does not rain at all, plan on about {Math.round(dry)} gallons.</p>}
-      {pots && Math.max(...hot) >= 80 && <p class="lead">Put a finger in the pots every morning when it is hot. Dry to the first knuckle means water now, whatever it says here.</p>}
       {total >= 1.5 && (
         <div class="week" role="img" aria-label={week.map((d) => `${dayShort(d.day)}: ${Math.round(d.gallons)} gallons`).join(', ')}>
           {week.map((d) => <div key={d.day}><span>{d.gallons >= 0.5 ? Math.round(d.gallons) : ''}</span><i style={{ height: `${(d.gallons / most) * 74 + (d.gallons > 0 ? 4 : 0)}px` }} /><small>{DAYS[weekday(d.day)]}</small></div>)}
         </div>
       )}
+      <p class="lead">{!growing ? `Nothing is in the ground around ${dayWords(at)}.` : live ? (rain !== undefined ? (rain < 0.05 ? (total < 0.3 ? 'The soil is still damp enough, even with no rain in the forecast.' : 'No rain in the forecast for the next 7 days.') : `The forecast has ${rain.toFixed(1)} inches of rain in the next 7 days, and that is already taken off.`) : 'Worked out from a usual week here. The live forecast did not load.') : `A usual week around ${dayWords(at)}. Slide along the ruler at the bottom of the screen for any other week.`}</p>
+      {growing && dry > Math.max(total * 1.12, total + 1.5) && <p class="lead">If it does not rain at all, plan on about {Math.round(dry)} gallons.</p>}
+      {pots && Math.max(...hot) >= 80 && <p class="lead">Put a finger in the pots every morning when it is hot. Dry to the first knuckle means water now, whatever it says here.</p>}
       <ul class="lines">{need.map((b) => <li key={b.bedId}><button type="button" onClick={() => { picked.value = { kind: 'bed', id: b.bedId }; }}><b>{b.name}</b><em>{b.gallons < 3 ? `${Math.round(b.gallons * 10) / 10}` : Math.round(b.gallons)} gal</em><span>{cap(b.howOften)}. {b.why}</span></button></li>)}
         {fine.map((b) => <li key={b.bedId}><button type="button" onClick={() => { picked.value = { kind: 'bed', id: b.bedId }; }}><b>{b.name}</b><em>none</em><span>{b.why}</span></button></li>)}</ul>
     </>

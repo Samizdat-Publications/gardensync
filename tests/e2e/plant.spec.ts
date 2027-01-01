@@ -66,3 +66,18 @@ test('broccoli let go on top of the spring peas is planted after them', async ({
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
   await expect.poll(async () => (await saved(page))?.plantings.length).toBe(1);
 });
+
+test('a plant goes in the ground without a mouse', async ({ page }) => {
+  await example(page, '2027-04-20');
+  await page.getByRole('button', { name: 'Plants', exact: true }).click();
+  const count = async () => (await saved(page))?.plantings.filter((p) => p.plantId === 'basil').length ?? 0;
+  const before = await count();
+  await page.getByRole('tab', { name: 'Herbs' }).focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.plantling', { hasText: 'Basil' }).first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Put it in the best spot' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect.poll(count).toBe(before + 1);
+  await expect(page.locator('.tag')).toContainText('Basil');
+});

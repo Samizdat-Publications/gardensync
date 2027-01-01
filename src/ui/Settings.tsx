@@ -5,6 +5,7 @@ import { toIso } from '../domain/dates';
 import { eastCanton, emptyGarden, exampleGarden } from '../garden/home';
 import { GardenSchema, type Garden, type Town } from '../garden/model';
 import { searchPlaces, type PlaceHit } from '../platform/openmeteo';
+import { OpenMeteoError } from '../platform/openmeteo';
 import { fetchTown } from '../platform/town';
 import { dayWords } from '../science/words';
 import { dayFromParts, daysInMonth } from '../domain/dates';
@@ -21,7 +22,7 @@ function movedWords(a: Town, b: Town, name: string): string {
   if (is === null) return `Every date is now worked out for ${name}, where frost is rare.`;
   const d = was === null ? 0 : is - was;
   const shift = Math.abs(d) < 2 ? 'Spring comes at about the same time there.' : `Spring jobs moved about ${Math.abs(d) < 12 ? `${Math.abs(d)} days` : `${Math.round(Math.abs(d) / 7)} weeks`} ${d > 0 ? 'later' : 'earlier'}.`;
-  return `Every date is now worked out for ${name}. ${shift} The last frost is nearly always over by ${md(b.lastFrost.p90)}.`;
+  return `Every date is now worked out for ${name}. ${shift} The last frost is nearly always over by ${md(b.lastFrost.p90)}. If your neighbors wait longer than that, change it in Settings.`;
 }
 
 const DAY = /^\s*(?:([a-z]{3})[a-z]*\.?\s*(\d{1,2})|(\d{1,2})\s*[/.-]\s*(\d{1,2}))\s*$/i;
@@ -66,18 +67,32 @@ export function Settings() {
     const t = setTimeout(() => { searchPlaces(q, { signal: a.signal, count: 6 }).then(setHits, () => { if (!a.signal.aborted) setErr('The town search is not answering. Check your connection and try again.'); }); }, 280);
     return () => { clearTimeout(t); a.abort(); };
   }, [q]);
+  const [wait, setWait] = useState(0);
+  const going = useRef(new AbortController());
+  useEffect(() => () => going.current.abort(), []);
+  const stop = () => { going.current.abort(); setBusy(null); setWait(0); };
   const pick = async (p: PlaceHit) => {
+    going.current.abort();
+    const { signal } = (going.current = new AbortController());
     setErr(null);
     setBusy(p.name);
-    try {
-      const near = eastCanton().place!;
-      const town = Math.hypot(p.lat - near.lat, p.lon - near.lon) < 0.12 ? { ...eastCanton(), place: { ...eastCanton().place!, name: p.name } } : await fetchTown(p, toIso(today.value));
-      change('moving to a new town', { ...garden.value, climate: town });
-      setQ('');
-      setHits([]);
-      say(movedWords(c, town, p.name), 'good');
-    } catch {
-      setErr(`The weather records for ${p.name} did not come through. Try again in a minute.`);
+    const near = eastCanton().place!;
+    for (let tries = 1; ; tries++) {
+      try {
+        const town = Math.hypot(p.lat - near.lat, p.lon - near.lon) < 0.12 ? { ...eastCanton(), place: { ...eastCanton().place!, name: p.name } } : await fetchTown(p, toIso(today.value), signal);
+        if (signal.aborted) return;
+        change('moving to a new town', { ...garden.value, climate: town });
+        setQ('');
+        setHits([]);
+        say(movedWords(c, town, p.name), 'good');
+        break;
+      } catch (e) {
+        if (signal.aborted) return;
+        // 30 years of days is a big order, and the weather service allows about one a minute. Wait for it rather than make a person do it.
+        if (!(e instanceof OpenMeteoError && e.status === 429) || tries > 2) { setErr(`The weather records for ${p.name} did not come through. Try again in a minute.`); break; }
+        for (let s = 62; s > 0; s--) { setWait(s); await new Promise((r) => setTimeout(r, 1000)); if (signal.aborted) return; }
+        setWait(0);
+      }
     }
     setBusy(null);
   };
@@ -92,7 +107,7 @@ export function Settings() {
             {c.lastFrost.p50 && <> The last spring frost is over by {md(c.lastFrost.p90)} in nine years out of ten, and the first fall frost usually comes around {md(c.firstFrost.p50)}{c.firstFrost.p10 ? `, though one year in ten it is here by ${md(c.firstFrost.p10)}` : ''}.</>}
             {c.zone && <> On a plant tag, look for zone {c.zone.replace(/[ab]$/, '')} or lower.</>}</p>
           <label class="find"><Icon n="search" size={20} /><input type="search" placeholder="Move to another town" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
-          {busy && <p class="lead">Reading 30 years of weather for {busy}…</p>}
+          {busy && <p class="lead" role="status">{wait ? `The weather service asks for a minute between towns. Reading ${busy} in ${wait} seconds.` : `Reading 30 years of weather for ${busy}…`} <button type="button" class="plain-link" onClick={stop}>Stop</button></p>}
           {err && <p class="why no">{err}</p>}
           {hits.length > 0 && !busy && <ul class="hits">{hits.map((h) => <li key={h.id ?? `${h.lat}${h.lon}`}><button type="button" onClick={() => void pick(h)}>{h.name}<span>{[h.region, h.country].filter(Boolean).join(', ')}</span></button></li>)}</ul>}
         </section>

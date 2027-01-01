@@ -90,8 +90,12 @@ function Grips({ stage }: { stage: Stage }) {
         const s = e[i];
         if (!s) return;
         // Clear of the boards, so that a finger on the bed moves it and a finger on the grip sizes it.
-        const d = Math.hypot(s.x - mid.x, s.y - mid.y) || 1, out = 24;
-        (c as HTMLElement).style.transform = `translate(${s.x + ((s.x - mid.x) / d) * out}px, ${s.y + ((s.y - mid.y) / d) * out}px)`;
+        const d = Math.hypot(s.x - mid.x, s.y - mid.y) || 1, out = 24, st = (c as HTMLElement).style;
+        const x = s.x + ((s.x - mid.x) / d) * out, y = s.y + ((s.y - mid.y) / d) * out, { w, h } = stage.world.view.size;
+        st.transform = `translate(${x}px, ${y}px)`;
+        // One that has slid under the tools, the card or the edge is no use to anybody.
+        const wide = w >= 700, card = wide ? document.querySelector('.tag')?.clientWidth ?? 0 : 0;
+        st.visibility = x < (wide ? stage.world.view.inset.left : 0) + 16 || x > w - card - 16 || y < (wide ? 16 : 76) || y > h - 16 ? 'hidden' : '';
       });
     };
     stage.follow.add(f);
@@ -159,10 +163,10 @@ function SunPlay() {
   const words = (h: number) => { const r = Math.round(h * 2) / 2 + 1; const hh = Math.floor(r); return `${((hh + 11) % 12) + 1}:${r % 1 ? '30' : '00'} ${hh < 12 ? 'am' : 'pm'}`; };
   return (
     <div class="sun-bar" data-panel>
-      <b>Sun on {dayShort(day.value)}</b>
+      <b>Sun<span class="wide"> on {dayShort(day.value)}</span></b>
       <div class="sun-key"><i /><span>shade</span><span>6 hours</span><span>all day</span></div>
       <label><span>{words(hour.value)}</span><input type="range" min={6} max={18.6} step={0.1} value={hour.value} aria-label="Time of day" onInput={(e) => { setPlay(false); hour.value = +e.currentTarget.value; }} /></label>
-      <button type="button" onClick={() => setPlay(!play)}>{play ? 'Stop' : 'Watch the day'}</button>
+      <button type="button" aria-label={play ? 'Stop' : 'Watch the day'} onClick={() => setPlay(!play)}>{play ? 'Stop' : <>Watch<span class="wide"> the day</span></>}</button>
       <button type="button" class="round" aria-label="Close the sun map" onClick={() => { sunMap.value = false; hour.value = 8.9; }}><Icon n="close" /></button>
     </div>
   );
@@ -347,7 +351,7 @@ export function App() {
           <button type="button" class="round" disabled={!canRedo.value} title={canRedo.value ? `Redo ${canRedo.value}` : 'Nothing to redo'} aria-label={canRedo.value ? `Redo ${canRedo.value}` : 'Redo'} onClick={redo}><Icon n="redo" /><span>Redo</span></button>
           <hr />
           <button type="button" class="round" aria-pressed={sunMap.value} title="Show where the sun falls" aria-label="Show where the sun falls" onClick={() => { sunMap.value = !sunMap.value; hour.value = sunMap.value ? 12 : 8.9; }}><Icon n="sun" /><span>Sun</span></button>
-          <button type="button" class="round" title="Walk in and stand in the garden" aria-label="Walk in and stand in the garden" onClick={() => stage?.stand()}><Icon n="stand" /><span>Walk in</span></button>
+          <button type="button" class="round" title="Walk in and stand in the garden" aria-label="Walk in and stand in the garden" onClick={() => stage?.stand()}><Icon n="stand" /><span>Walk<i> in</i></span></button>
           <button type="button" class="round" title="Look from above" aria-label="Look from above" onClick={() => stage?.above()}><Icon n="above" /><span>Above</span></button>
           <button type="button" class="round" title="See all of the garden" aria-label="See all of the garden" onClick={() => stage?.whole()}><Icon n="whole" /><span>See all</span></button>
           <button type="button" class="round" title="Settings: town, compass, backup" aria-label="Settings: town, compass, backup" onClick={() => { dialog.value = 'settings'; }}><Icon n="gear" /><span>Settings</span></button>

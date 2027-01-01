@@ -129,9 +129,9 @@ export function surface(o: SurfaceOptions): THREE.ShaderMaterial {
         // A little grime and bounce where the wall meets the ground.
         float low = smoothstep(0.0, uGround, vW.y);
         paint *= mix(0.62, 1.0, low * 0.7 + 0.3 * smoothstep(0.0, uGround * 0.35, vW.y));
-        float snow = uSnow * smoothstep(0.55, 0.8, n.y) * smoothstep(0.15, 0.5, drift + uSnow * 0.5);
-        paint = mix(paint, vec3(0.90, 0.94, 0.98), snow);
-        vec3 c = inLight(paint, dot(n, uSun), getShadowMask());
+        float snow = smoothstep(0.0, 0.5, uSnow) * smoothstep(0.55, 0.8, n.y) * smoothstep(0.15, 0.5, drift + uSnow * 0.5);
+        paint = mix(paint, vec3(0.82, 0.88, 0.95), snow);
+        vec3 c = inLight(paint, mix(dot(n, uSun), max(dot(n, uSun), 0.34), snow), getShadowMask());
         gl_FragColor = vec4(c, 1.0 - uThin * 0.74);
         #include <colorspace_fragment>
       }`,
@@ -175,8 +175,9 @@ export function soilSurface(map: THREE.Texture, straw: THREE.Texture): THREE.Sha
         paint = mix(paint, texture2D(uStraw, p * 0.4).rgb, uMulched);
         paint *= mix(1.0, 0.62, uWet);
         paint *= mix(0.55, 1.0, smoothstep(0.0, 1.0, vEdge));
-        paint = mix(paint, vec3(0.90, 0.94, 0.98), uSnow * smoothstep(0.2, 0.55, n.g + uSnow * 0.55));
-        vec3 c = inLight(paint, uSun.y, getShadowMask());
+        float snow = smoothstep(0.0, 0.5, uSnow) * smoothstep(0.2, 0.55, n.g + uSnow * 0.55);
+        paint = mix(paint, vec3(0.82, 0.88, 0.95), snow);
+        vec3 c = inLight(paint, mix(uSun.y, max(uSun.y, 0.34), snow), getShadowMask());
         if (uOverlayOn > 0.001) {
           // The brush wanders a little, so one color runs into the next instead of stopping at a ruled edge.
           vec4 wob = texture2D(uNoise, p * 0.9), run = texture2D(uNoise, p * 0.33 + 0.5);

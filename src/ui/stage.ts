@@ -81,6 +81,8 @@ export class Stage {
     // The opening leaves room for its words; the tools need the whole stage.
     this.stopAll.push(effect(() => { if (!intro.value) this.room(); }));
     this.stopAll.push(step.subscribe(() => setTimeout(() => { if (!picked.peek()) this.unframe(); })));
+    // The sun panel lies across the top of a phone: slide the beds out from under it, unless the view was moved by hand.
+    this.stopAll.push(sunMap.subscribe(() => setTimeout(() => { const v = this.world.view; if (v.size.w < 700 && JSON.stringify(v.want) === this.posed) this.see(v.want.pitch); })));
   }
   destroy(): void { this.stopAll.forEach((f) => f()); this.world.destroy(); }
 
@@ -944,12 +946,14 @@ export class Stage {
       for (const i of [-0.5, 0.5]) for (const j of [-0.5, 0.5]) for (const up of [0, Math.min(o.h, 60)]) pts.push([(o.x + i * o.w * c - j * o.l * n) * FT, up * FT, (o.y + i * o.w * n + j * o.l * c) * FT]);
     }
     const card = picked.value && !phone ? Math.min(372, w * 0.45) : 0;
-    v.fit(pts, phone ? { x0: 10, x1: w - 10, y0: 62, y1: Math.max(150, h - 52) } : { x0: v.inset.left + 18, x1: w - (card ? 48 : 24) - card, y0: 70, y1: h - 58 }, snap);
-    this.framed = card ? { pitch, pose: JSON.stringify(v.want) } : null;
+    v.fit(pts, phone ? { x0: 10, x1: w - 10, y0: sunMap.peek() ? 168 : 72, y1: Math.max(sunMap.peek() ? 250 : 150, h - (sunMap.peek() ? 16 : 52)) } : { x0: v.inset.left + 18, x1: w - (card ? 48 : 24) - card, y0: 70, y1: h - 58 }, snap);
+    this.posed = JSON.stringify(v.want);
+    this.framed = card ? { pitch, pose: this.posed } : null;
     this.world.poke();
   }
   /** The view made room for a card. On to the next step the card is gone, so take the room back, unless the view was moved by hand. */
   private framed: { pitch: number; pose: string } | null = null;
+  private posed = '';
   private unframe(): void {
     const f = this.framed;
     this.framed = null;
