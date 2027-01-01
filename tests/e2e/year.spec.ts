@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { example, listen, saved } from './helpers';
+
+test('the year says what is next, a tick moves it on, and the other pages have their numbers', async ({ page }) => {
+  const errors = listen(page);
+  await example(page);
+  await page.getByRole('button', { name: 'My year' }).click();
+  const next = page.getByRole('region', { name: 'Next job' });
+  const first = await next.getByRole('heading').textContent();
+  await next.getByRole('button', { name: 'Done' }).click();
+  await expect(next.getByRole('heading')).not.toHaveText(first!);
+  await expect.poll(async () => Object.keys((await saved(page))?.done ?? {}).length).toBeGreaterThan(0);
+
+  await page.getByRole('tab', { name: 'Shopping' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /About \$\d+/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Harvest' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /pounds of food/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Water' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/water/i);
+  expect(errors.filter((e) => !/ERR_FAILED|open-meteo/.test(e))).toEqual([]);
+});
+
+test('jobs go into a calendar file', async ({ page }) => {
+  await example(page);
+  await page.getByRole('button', { name: 'My year' }).click();
+  const wait = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Put in my calendar' }).click();
+  const file = await wait;
+  expect(file.suggestedFilename()).toBe('garden-2027.ics');
+  const text = readFileSync(await file.path(), 'utf8');
+  expect(text).toMatch(/^BEGIN:VCALENDAR\r\n/);
+  expect(text.match(/BEGIN:VEVENT/g)!.length).toBeGreaterThan(20);
+  expect(text.split('\r\n').every((l) => Buffer.byteLength(l) <= 75)).toBe(true);
+});
+
+test('the fridge page opens with the plan and the jobs on it', async ({ page, context }) => {
+  await context.addInitScript(() => { window.print = () => { document.documentElement.dataset.printed = 'yes'; }; });
+  await example(page);
+  await page.getByRole('button', { name: 'My year' }).click();
+  const wait = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Print for the fridge' }).click();
+  const sheet = await wait;
+  await expect(sheet.locator('body')).toContainText('Example backyard');
+  await expect(sheet.locator('svg').first()).toBeVisible();
+  expect(await sheet.evaluate(() => document.adoptedStyleSheets.length)).toBe(1);
+});

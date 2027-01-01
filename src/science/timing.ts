@@ -1,0 +1,73 @@
+// Planting from today on. The calendar knows the best day for everything, but somebody who starts in
+// May cannot plant mint in April. A new planting moves to today while its window is open, to fall
+// when spring is over, and otherwise says plainly that it is too late.
+import { dayFromParts, partsFromDay, toIso, type DayNum } from '../domain/dates';
+import { lifeOf } from '../garden/site';
+import type { Garden, Planting } from '../garden/model';
+import { crop, type Crop } from './body';
+
+let now: DayNum | null = null;
+/** Tests and imported gardens leave it unset, and then nothing moves. */
+export function setToday(d: DayNum | null): void { now = d; }
+export const todayIs = (): DayNum | null => now;
+
+const live = (p: Planting, g: Garden) => now !== null && p.anchor.kind === 'auto' && !p.actual?.bedIn && !p.actual?.startedIndoors && g.year >= partsFromDay(now).year;
+
+/** The same planting, moved so that nothing it asks for is already in the past. `keep` holds on to the way it is started. */
+export function timed(p: Planting, g: Garden, keep = false): Planting {
+  return live(p, g) ? settle(p, g, keep) ?? p : p;
+}
+
+function settle(p: Planting, g: Garden, keep: boolean): Planting | null {
+  const c = crop(p.plantId);
+  if (!c || p.anchor.kind !== 'auto') return null;
+  const t = now!;
+  const ph = lifeOf(p, c, g).phases;
+  if (!ph?.window) return null;
+  if (ph.indoor ? ph.indoor.end >= t : ph.bedIn >= t) return p;
+  const end = ph.window.bedIn.end;
+  if (ph.indoor) {
+    // Too late to raise seedlings on time: the store has already done it.
+    if (!keep && c.plant.methods.transplant) return settle({ ...p, method: 'bought' }, g, keep);
+    const weeks = Math.round((ph.bedIn - ph.indoor.end) / 7);
+    const go = t + weeks * 7;
+    return go <= end + 7 ? shift(p, go - ph.bedIn) : later(p, c, g, keep);
+  }
+  if (end >= t) return shift(p, t - ph.bedIn);
+  return later(p, c, g, keep);
+}
+function shift(p: Planting, days: number): Planting {
+  return p.anchor.kind === 'auto' ? { ...p, anchor: { ...p.anchor, offsetDays: p.anchor.offsetDays + days } } : p;
+}
+/** Spring is over for this one: fall, or for things that live for years, any time the ground is open. */
+function later(p: Planting, c: Crop, g: Garden, keep: boolean): Planting | null {
+  if (p.anchor.kind !== 'auto') return null;
+  const t = now!;
+  if (p.anchor.window === 'spring') {
+    for (const method of [p.method, 'direct', 'bought'] as const) {
+      if (keep && method !== p.method) continue;
+      const q: Planting = { ...p, method, anchor: { kind: 'auto', window: 'fall', season: p.anchor.season, offsetDays: 0 } };
+      const ph = lifeOf(q, c, g).phases;
+      if (!ph?.window || ph.window.bedIn.end < t || !ph.harvest) continue;
+      return ph.bedIn >= t ? q : shift(q, t - ph.bedIn);
+    }
+  }
+  const perennial = c.plant.lifecycle === 'perennial' || c.plant.perennial !== undefined;
+  if (perennial) {
+    const f = g.climate.firstFrost.p50;
+    const year = partsFromDay(t).year;
+    const close = (f ? dayFromParts(year, +f.slice(0, 2), +f.slice(3)) : dayFromParts(year, 10, 20)) - 35;
+    if (t <= close && p.method !== 'indoor') return { ...p, anchor: { kind: 'pinned', bedIn: toIso(t) } };
+  }
+  if (p.anchor.window === 'overwinter') return { ...p, anchor: { ...p.anchor, season: p.anchor.season + 1, offsetDays: 0 } };
+  return null;
+}
+
+/** When this year's chance has gone: the next day worth waiting for. Null while there is still time. */
+export function tooLate(p: Planting, g: Garden): DayNum | null {
+  if (!live(p, g)) return null;
+  const c = crop(p.plantId);
+  if (!c || p.anchor.kind !== 'auto' || settle(p, g, false)) return null;
+  const ph = lifeOf({ ...p, anchor: { ...p.anchor, season: p.anchor.season + 1, offsetDays: 0 } }, c, g).phases;
+  return ph ? ph.indoor?.start ?? ph.bedIn : null;
+}

@@ -99,8 +99,8 @@ const PAINT = /* glsl */ `
     float sh = getShadowMask();
     vec3 c = paint * mix(uShade * 1.15, uLight * 1.04, sh);
     float g = dot(c, vec3(0.3, 0.59, 0.11));
-    c = mix(c, mix(vec3(g), c, 0.35) * 0.72, vTone.x);
-    gl_FragColor = vec4(c, a * (1.0 - vTone.w * 0.35));
+    c = mix(c, mix(vec3(g), c, 0.75), vTone.x);
+    gl_FragColor = vec4(c, a * (1.0 - vTone.w * 0.35) * (1.0 - vTone.x * 0.55));
     #include <colorspace_fragment>
   }`;
 

@@ -1,26 +1,26 @@
-import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { dayFromParts } from '../domain/dates';
 import { exampleGarden } from '../garden/home';
 import { toBed } from '../garden/shapes';
 import { FT } from '../world/paint';
 import { crop } from '../science/body';
+import { sizeOn } from '../science/growth';
 import { cap, hoursWords, ftIn, dayWords, plural } from '../science/words';
 import { BedsPanel } from './Beds';
-import { Inspector } from './Inspector';
-import { Icon } from './parts';
+import { Inspector, resizeBed } from './Inspector';
+import { Icon, ours } from './parts';
+import { PastPanel } from './Past';
 import { PlantsPanel } from './Plants';
 import { Settings } from './Settings';
 import { Stage } from './stage';
 import { Stick } from './Stick';
 import { YearPanel, part } from './Year';
 import {
-  brought, canRedo, canUndo, doc, intro, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, picked, redo, removeThing, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
+  brought, canRedo, canUndo, doc, intro, home, looking, lookAt, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, picked, redo, removeThing, sheet, stays, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
 } from './store';
 import { coldNight, now, watchWeather } from './weather-now';
 
 const STEPS: { id: StepName; label: string }[] = [{ id: 'beds', label: 'Beds' }, { id: 'plants', label: 'Plants' }, { id: 'year', label: 'My year' }];
-const tall = signal(false);
 
 /** What the plant in your hand thinks of where you are holding it. */
 function HandNote({ stage }: { stage: Stage }) {
@@ -37,8 +37,11 @@ function HandNote({ stage }: { stage: Stage }) {
     if (h.over && h.verdict) {
       const v = h.verdict;
       tone = v.ok ? 'yes' : 'no';
-      text = v.ok ? v.cautions[0]?.text ?? v.goods.find((g) => g.code === 'friend')?.text ?? `Good here. ${hoursWords(v.sun)} of sun.` : v.blocks[0]!.text;
+      const far = v.near && v.near.inches < 40 ? `, ${Math.round(v.near.inches)} inches from the next ${v.near.name}` : '';
+      const friend = v.goods.find((g) => g.code === 'friend');
+      text = v.ok ? v.cautions[0]?.text ?? `Good here. ${hoursWords(v.sun)} of sun${far}.${friend ? ` ${friend.text}` : ''}` : v.blocks[0]!.text;
       if (v.ok && v.cautions[0]) tone = 'mind';
+      if (h.later) { tone = 'mind'; text = `The ${plural(h.later.after.crop.plant.name)} are here until ${dayWords(h.later.free)}. Put it down and it goes in after them.`; }
     }
   } else if (h?.what === 'bed' && draft.value) text = `${ftIn(h.bed.w)} by ${ftIn(h.bed.l)}`;
   return <div ref={el} class={`hand-note ${tone}`} hidden={!text} role="status">{text}</div>;
@@ -57,6 +60,10 @@ function Grips({ stage }: { stage: Stage }) {
       const r = root.current;
       if (!bed || !r) return;
       const a = (bed.rot * Math.PI) / 180;
+      // A pot under four handles cannot be dragged, so small things on screen are sized in their card.
+      const at = (x: number, y: number) => stage.world.view.project((bed.x + x * Math.cos(a) - y * Math.sin(a)) * FT, 0.1, (bed.y + x * Math.sin(a) + y * Math.cos(a)) * FT);
+      const e = [at(bed.w / 2, 0), at(-bed.w / 2, 0), at(0, bed.l / 2), at(0, -bed.l / 2)] as const;
+      r.hidden = Math.min(Math.hypot(e[0].x - e[1].x, e[0].y - e[1].y), Math.hypot(e[2].x - e[3].x, e[2].y - e[3].y)) < 74;
       const spots = [[bed.w / 2 + 4, 0], [-bed.w / 2 - 4, 0], [0, bed.l / 2 + 4], [0, -bed.l / 2 - 4]] as const;
       [...r.children].forEach((c, i) => {
         const s = spots[i];
@@ -92,9 +99,18 @@ function Grips({ stage }: { stage: Stage }) {
       draft.value = withBed(garden.value, n);
       setLive(round ? `${ftIn(size)} across` : `${ftIn(n.w)} by ${ftIn(n.l)}`);
     };
-    return <button type="button" key={i} class={`grip ${side}`} aria-label={`Resize ${side === 'w' ? 'length' : 'width'}`}
+    return <button type="button" key={i} ref={ours} class={`grip ${side}`} aria-label={`Resize ${side === 'w' ? 'length' : 'width'}`}
+      onKeyDown={(e) => {
+        const by = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as Record<string, number>)[e.key];
+        if (!by) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const round = b!.shape === 'round' || b!.shape === 'keyhole';
+        const size = Math.max(6, Math.min(600, Math.round(b![side]) + by * (e.shiftKey ? 12 : 1)));
+        resizeBed({ ...b!, ...(round ? { w: size, l: size } : { [side]: size }) });
+      }}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={pull}
-      onPointerUp={() => { setLive(null); if (draft.value) change(`resizing ${b!.name}`, draft.value); }} onPointerCancel={() => { setLive(null); draft.value = null; }}>
+      onPointerUp={() => { setLive(null); const n = draft.value?.beds.find((x) => x.id === b!.id); draft.value = null; if (n) resizeBed(n); }} onPointerCancel={() => { setLive(null); draft.value = null; }}>
       {live && i === 2 && <span>{live}</span>}</button>;
   };
   return <div class="grips" ref={root}>{[0, 1, 2, 3].map(grip)}</div>;
@@ -130,6 +146,7 @@ function SunPlay() {
 /** What is growing indoors on the day you are looking at. */
 function Sill() {
   const d = day.value;
+  if (looking.value) return null;
   const by = new Map<string, { id: string; name: string; pick: string; start: number; out: number }>();
   for (const p of site.value.planted.values()) {
     const i = p.phases?.indoor;
@@ -152,14 +169,47 @@ function Sill() {
   );
 }
 
+/** What day the garden is showing, whenever that is not today, and a way back. */
+function When() {
+  const d = day.value, t = home.value;
+  if (held.value || sunMap.value || intro.value || looking.value || !garden.value.beds.length) return null;
+  const all = [...site.value.planted.values()];
+  const up = all.some((p) => sizeOn(p.crop.body, p.life, d).h > 0);
+  const away = Math.abs(d - t) > 2;
+  const text = !all.length || up ? (away ? `Showing ${dayWords(d)}` : null)
+    : all.some((p) => p.life.in > d) ? `${away || t !== today.value ? dayWords(d) : `Today is ${dayWords(d)}`}. Nothing is up yet.` : `${dayWords(d)}. Everything is finished.`;
+  if (!text) return null;
+  return (
+    <div class="when" data-panel>
+      <span>{text}</span>
+      {all.length > 0 && !up && <button type="button" onClick={() => showDay(highSummer.value, 1600)}>See July</button>}
+      {away && <button type="button" onClick={() => showDay(t)}>{t === today.value ? 'Back to today' : `Back to ${dayWords(t)}`}</button>}
+    </div>
+  );
+}
+
+/** The edge of the phone's shelf: pull it up or down, or tap. */
+function Handle() {
+  const from = useRef<number | null>(null);
+  const sizes = ['low', 'mid', 'tall'] as const;
+  const by = (n: number) => { sheet.value = sizes[Math.max(0, Math.min(2, sizes.indexOf(sheet.value) + n))]!; };
+  const pulled = useRef(false);
+  const flip = () => { sheet.value = sheet.value === 'mid' ? 'tall' : 'mid'; };
+  return <button type="button" class="handle" ref={ours} data-panel aria-label={sheet.value === 'tall' ? 'Show more of the garden' : 'Show more of the list'}
+    onPointerDown={(e) => { from.current = e.clientY; pulled.current = false; e.currentTarget.setPointerCapture(e.pointerId); }}
+    onPointerMove={(e) => { const d = from.current === null ? 0 : e.clientY - from.current; if (Math.abs(d) > 44) { by(d > 0 ? -1 : 1); from.current = e.clientY; pulled.current = true; } }}
+    onPointerUp={() => { if (from.current !== null && !pulled.current) flip(); from.current = null; }} onPointerCancel={() => { from.current = null; }}
+    onClick={(e) => { if (e.detail === 0) flip(); }} />;
+}
+
 function NextStrip() {
   const n = upNext.value, cold = coldNight.value, w = now.value;
-  if (step.value === 'year' || held.value || !garden.value.plantings.length) return null;
+  if (step.value === 'year' || held.value || looking.value || !garden.value.plantings.length) return null;
   const soft = cold && [...site.value.planted.values()].some((p) => p.crop.plant.frost === 'tender' && p.life.in <= cold.day && (p.life.out === null || p.life.out > cold.day));
   if (!n && !soft) return null;
   return (
-    <button type="button" class="next-strip" data-panel onClick={() => { step.value = 'year'; part.value = 'jobs'; tall.value = true; }}>
-      {soft ? <><b>Frost is coming</b><span>{Math.round(cold.minF)}°F on the night of {dayWords(cold.day)}. Cover the tender plants.</span></> : <><b>{n!.title}</b><span>{n!.day <= today.value ? 'Any day now' : dayWords(n!.day)}{w ? `. ${Math.round(w.maxF)}°F today` : ''}</span></>}
+    <button type="button" class="next-strip" data-panel onClick={() => { step.value = 'year'; part.value = 'jobs'; sheet.value = 'tall'; }}>
+      {soft ? <><b>Frost is coming</b><span>{Math.round(cold.minF)}°F on the night of {dayWords(cold.day)}. Cover the tender plants.</span></> : <><b>{n!.title}</b><span>{n!.day <= today.value ? 'Any day now' : dayWords(n!.day)}{w && Math.abs(day.value - today.value) < 2 ? `. ${Math.round(w.maxF)}°F today` : ''}</span></>}
     </button>
   );
 }
@@ -189,7 +239,7 @@ export function App() {
     let s: Stage;
     try { s = new Stage(canvas.current!); } catch { setBroken(true); return undefined; }
     (window as unknown as { stage?: Stage }).stage = s;
-    const fit = () => { const r = box.current!.getBoundingClientRect(); if (r.width && r.height) { s.world.resize(r.width, r.height); } };
+    const fit = () => { const r = box.current!.getBoundingClientRect(); if (r.width && r.height) { s.world.resize(r.width, r.height); s.room(); } };
     fit();
     if (intro.peek()) s.opening(); else s.world.view.frame(s.world.focus(garden.value), true);
     if (brought) say(brought.left.length ? `Your garden from the old GardenSync is here. ${brought.left.slice(0, 2).join(' ')}` : 'Your garden from the old GardenSync is here, all of it.', 'good', undefined, 12000);
@@ -200,11 +250,16 @@ export function App() {
     return () => { ro.disconnect(); s.destroy(); };
   }, []);
   useEffect(() => {
+    // A message that waits for you leaves at your next tap, wherever it lands.
+    const tap = (e: PointerEvent) => { const t = toast.value; if (t && stays(t) && Date.now() - t.at > 700 && !(e.target as HTMLElement).closest?.('.toast')) toast.value = null; };
+    addEventListener('pointerdown', tap, true);
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest?.('input, textarea, select');
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); return; }
       if (typing || dialog.value) return;
+      if (looking.value) { if (e.key === 'Escape') lookAt(null); return; }
+      if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey) { stage?.turn(e.shiftKey ? 15 : 90); return; }
       if (e.key === 'Escape') { if (held.value) stage?.drop(); else if (sunMap.value) { sunMap.value = false; hour.value = 8.9; } else picked.value = null; }
       const p = picked.value;
       const way = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
@@ -213,27 +268,29 @@ export function App() {
     };
     addEventListener('keydown', key);
     addEventListener('pagehide', saveNow);
-    return () => { removeEventListener('keydown', key); removeEventListener('pagehide', saveNow); };
+    return () => { removeEventListener('pointerdown', tap, true); removeEventListener('keydown', key); removeEventListener('pagehide', saveNow); };
   }, [stage]);
   const go = (id: StepName) => {
-    if (step.value === id) { tall.value = !tall.value; return; }
+    if (looking.value) lookAt(null);
+    else if (step.value === id) { sheet.value = sheet.value === 'tall' ? 'mid' : 'tall'; return; }
+    if (sheet.value === 'low') sheet.value = 'mid';
     stage?.drop();
     picked.value = null;
     step.value = id;
     if (id === 'plants' && garden.value.plantings.length && (day.value < dayFromParts(garden.value.year, 5, 20) || day.value > dayFromParts(garden.value.year, 9, 25))) showDay(highSummer.value, 1400);
-    if (id === 'year') showDay(Math.max(today.value, dayFromParts(garden.value.year, 1, 1)), 1000);
+    if (id === 'year') showDay(home.value, 1000);
   };
   const t = toast.value;
   const st = step.value;
   const h = held.value;
   const start = intro.value;
   return (
-    <div class={`app${start ? ' intro' : ''} step-${st}${tall.value ? ' tall' : ''}${h ? ' holding' : ''}${picked.value && !h ? ' picking' : ''}`}>
+    <div class={`app${start ? ' intro' : ''} step-${st}${sheet.value === 'mid' ? '' : ` ${sheet.value}`}${h ? ' holding' : ''}${picked.value && !h ? ' picking' : ''}`}>
       <nav class="steps" data-panel aria-label="Steps">
         {STEPS.map((s) => <button type="button" key={s.id} aria-current={st === s.id ? 'page' : undefined} onClick={() => go(s.id)}>{s.label}</button>)}
       </nav>
       <div class="panel" data-panel>
-        {stage && (st === 'beds' ? <BedsPanel stage={stage} /> : st === 'plants' ? <PlantsPanel stage={stage} /> : <YearPanel />)}
+        {stage && (looking.value ? <PastPanel /> : st === 'beds' ? <BedsPanel stage={stage} /> : st === 'plants' ? <PlantsPanel stage={stage} /> : <YearPanel />)}
       </div>
       <main class="stage" ref={box}>
         <canvas ref={canvas} aria-label={`Your garden on ${dayWords(day.value)}: ${doc.value.beds.length} beds, ${doc.value.plantings.length} plantings`} role="img" />
@@ -242,26 +299,29 @@ export function App() {
         {stage && start && <Opening stage={stage} />}
         {stage && !start && fresh.value && st === 'beds' && !h && <p class="first-hint">Drag something onto the grass</p>}
         <div class="tools" data-panel>
-          <button type="button" class="round" disabled={!canUndo.value} title={canUndo.value ? `Undo ${canUndo.value}` : 'Nothing to undo'} aria-label={canUndo.value ? `Undo ${canUndo.value}` : 'Undo'} onClick={undo}><Icon n="undo" /></button>
-          <button type="button" class="round" disabled={!canRedo.value} title={canRedo.value ? `Redo ${canRedo.value}` : 'Nothing to redo'} aria-label={canRedo.value ? `Redo ${canRedo.value}` : 'Redo'} onClick={redo}><Icon n="redo" /></button>
-          <span />
-          <button type="button" class="round" aria-pressed={sunMap.value} title="Show where the sun falls" aria-label="Show where the sun falls" onClick={() => { sunMap.value = !sunMap.value; hour.value = sunMap.value ? 12 : 8.9; }}><Icon n="sun" /></button>
-          <button type="button" class="round" title="Stand in the garden" aria-label="Stand in the garden" onClick={() => stage?.stand()}><Icon n="stand" /></button>
-          <button type="button" class="round" title="Look from above" aria-label="Look from above" onClick={() => stage?.above()}><Icon n="above" /></button>
-          <button type="button" class="round" title="See the whole garden" aria-label="See the whole garden" onClick={() => stage?.whole()}><Icon n="whole" /></button>
-          <button type="button" class="round" title="Town, compass, backup" aria-label="Town, compass, backup" onClick={() => { dialog.value = 'settings'; }}><Icon n="gear" /></button>
+          <button type="button" class="round" disabled={!canUndo.value} title={canUndo.value ? `Undo ${canUndo.value}` : 'Nothing to undo'} aria-label={canUndo.value ? `Undo ${canUndo.value}` : 'Undo'} onClick={undo}><Icon n="undo" /><span>Undo</span></button>
+          <button type="button" class="round" disabled={!canRedo.value} title={canRedo.value ? `Redo ${canRedo.value}` : 'Nothing to redo'} aria-label={canRedo.value ? `Redo ${canRedo.value}` : 'Redo'} onClick={redo}><Icon n="redo" /><span>Redo</span></button>
+          <hr />
+          <button type="button" class="round" aria-pressed={sunMap.value} title="Show where the sun falls" aria-label="Show where the sun falls" onClick={() => { sunMap.value = !sunMap.value; hour.value = sunMap.value ? 12 : 8.9; }}><Icon n="sun" /><span>Sun</span></button>
+          <button type="button" class="round" title="Walk in and stand in the garden" aria-label="Walk in and stand in the garden" onClick={() => stage?.stand()}><Icon n="stand" /><span>Walk in</span></button>
+          <button type="button" class="round" title="Look from above" aria-label="Look from above" onClick={() => stage?.above()}><Icon n="above" /><span>Above</span></button>
+          <button type="button" class="round" title="See all of the garden" aria-label="See all of the garden" onClick={() => stage?.whole()}><Icon n="whole" /><span>See all</span></button>
+          <button type="button" class="round" title="Town, compass, backup" aria-label="Town, compass, backup" onClick={() => { dialog.value = 'settings'; }}><Icon n="gear" /><span>Town</span></button>
         </div>
+        {looking.value && <div class="looking" data-panel><b>Your garden in {looking.value.year}</b><button type="button" onClick={() => lookAt(null)}>Back to {garden.value.year}</button></div>}
         <NextStrip />
+        <When />
         <Sill />
         {sunMap.value && <SunPlay />}
         {h && !h.moving && !dragging.value && (
-          <div class="carry" data-panel><span>{h.what === 'plant' ? `${cap(plural(crop(h.plantId)!.plant.name))}: tap the soil to plant, as many as you like.` : 'Tap the grass to set it down.'}</span><button type="button" onClick={() => stage?.drop()}>Put it back</button></div>
+          <div class="carry" data-panel><span>{h.what === 'plant' ? `${cap(plural(crop(h.plantId)!.plant.name))}: tap the soil to plant, as many as you like.` : 'Tap the grass where it goes.'}</span><button type="button" onClick={() => stage?.drop()}>Put it back</button></div>
         )}
-        {stage && !h && <Inspector stage={stage} />}
-        {t && <div class={`toast ${t.tone}`} role="status" data-panel key={t.id}><p>{t.text}</p>{t.act && <button type="button" onClick={() => { t.act!.run(); toast.value = null; }}>{t.act.label}</button>}</div>}
+        {stage && !h && !looking.value && <Inspector stage={stage} />}
+        {t && <div class={`toast ${t.tone}`} role="status" data-panel key={t.id}><p>{t.text}</p>{t.acts.length > 0 && <div>{t.acts.map((a) => <button type="button" key={a.label} onClick={() => { toast.value = null; a.run(); }}>{a.label}</button>)}</div>}</div>}
         {saveFailed.value && <div class="toast no save" role="alert">This browser is not letting the garden be saved. Save a copy under Town, compass, backup.</div>}
       </main>
       <Stick />
+      {!start && !h && <Handle />}
       {dialog.value === 'settings' && <Settings />}
     </div>
   );

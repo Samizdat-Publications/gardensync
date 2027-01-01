@@ -1,6 +1,6 @@
 // Small pieces used all over the interface.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { SPRITES } from '../world/art';
 import { sheetFor } from '../world/flora';
 import { crop } from '../science/body';
@@ -24,35 +24,57 @@ export function Icon({ n, size = 22 }: { n: keyof typeof PATHS | string; size?: 
   return <svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PATHS[n] ?? ''} /></svg>;
 }
 
-/** "4 ft 6", "54", "4'6\"", "4.5 ft" all mean 54 inches. */
-export function readInches(text: string): number | null {
-  const t = text.trim().toLowerCase().replace(/[”″]|''/g, '"').replace(/[’′]/g, "'");
+/**
+ * "4 ft 6", "4'6\"", "4.5 ft" and "54 in" all mean 54 inches. A bare number is read the way the box
+ * was showing it: where it said feet, 6 means 6 feet, unless that would be a silly size for a bed.
+ */
+export function readInches(text: string, feet = false): number | null {
+  const t = text.trim().toLowerCase().replace(/[”″]|''/g, '"').replace(/[’′]/g, "'").replace(/,/g, '.');
   const m = /^(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in|inches|inch)?)?$/.exec(t);
   if (m) return +m[1]! * 12 + (m[2] ? +m[2] : 0);
-  const i = /^(\d+(?:\.\d+)?)\s*(?:"|in|inches|inch)?$/.exec(t);
-  return i ? +i[1]! : null;
+  const i = /^(\d+(?:\.\d+)?)\s*("|in|inches|inch)?$/.exec(t);
+  if (!i) return null;
+  return feet && !i[2] && +i[1]! <= 16 ? +i[1]! * 12 : +i[1]!;
 }
 
-/** A length you can type any way you like or nudge by the inch. */
+/** A length you can type any way you like, nudge by the inch, or run up by holding the button. */
 export function Inches({ label, value, min, max, step = 1, onChange }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
-  const [text, setText] = useState(ftIn(value));
-  const [bad, setBad] = useState(false);
-  useEffect(() => { setText(ftIn(value)); setBad(false); }, [value]);
-  const put = (v: number) => onChange(Math.round(Math.max(min, Math.min(max, v)) * 4) / 4);
-  const read = () => {
-    const v = readInches(text);
-    if (v === null) { setBad(true); return; }
-    setBad(false);
-    setText(ftIn(Math.max(min, Math.min(max, v))));
-    if (v !== value) put(v);
+  const [text, setText] = useState<string | null>(null);
+  const live = useRef({ value, put: (_: number) => {} });
+  const run = useRef(0);
+  const feet = value >= 12 && / ft/.test(ftIn(value));
+  const fit = (v: number) => Math.round(Math.max(min, Math.min(max, v)) * 4) / 4;
+  live.current = { value, put: (v) => { const n = fit(v); if (n !== value) onChange(n); } };
+  useEffect(() => () => clearTimeout(run.current), []);
+  const read = text === null ? null : readInches(text, feet);
+  const bad = text !== null && text.trim() !== '' && read === null;
+  const done = () => { if (read !== null) live.current.put(read); setText(null); };
+  /** One press is one step. Held down, it runs, and after a while it runs in bigger steps. */
+  const hold = (way: number) => {
+    let n = 0;
+    const go = () => {
+      const { value: v, put } = live.current;
+      const big = step >= 6 || n < 10 ? step : 6;
+      put(big === step ? v + way * step : way > 0 ? Math.floor(v / 6) * 6 + 6 : Math.ceil(v / 6) * 6 - 6);
+      run.current = window.setTimeout(go, n++ === 0 ? 420 : 110);
+    };
+    clearTimeout(run.current);
+    go();
   };
+  const stop = () => clearTimeout(run.current);
+  const button = (way: number) => (
+    <button type="button" aria-label={`${label}: ${step === 1 ? 'an inch' : step === 12 ? 'a foot' : `${step} inches`} ${way < 0 ? 'less' : 'more'}`} disabled={way < 0 ? value <= min : value >= max}
+      onPointerDown={(e) => { if (e.button === 0) hold(way); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
+      onClick={(e) => { if (e.detail === 0) live.current.put(value + way * step); }}><Icon n={way < 0 ? 'minus' : 'plus'} size={18} /></button>
+  );
   return (
     <div class={`inches${bad ? ' bad' : ''}`}>
       <span class="inches-label" id={`l-${label}`}>{label}</span>
-      <button type="button" aria-label={`${label}: ${step} inch less`} onClick={() => put(value - step)} disabled={value <= min}><Icon n="minus" size={18} /></button>
-      <input aria-labelledby={`l-${label}`} value={text} onInput={(e) => setText(e.currentTarget.value)} onBlur={read} onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => { if (e.key === 'Enter') { read(); e.currentTarget.blur(); } if (e.key === 'ArrowUp') { e.preventDefault(); put(value + step); } if (e.key === 'ArrowDown') { e.preventDefault(); put(value - step); } }} />
-      <button type="button" aria-label={`${label}: ${step} inch more`} onClick={() => put(value + step)} disabled={value >= max}><Icon n="plus" size={18} /></button>
-      {bad && <em>Try 4 ft 6, or 54</em>}
+      {button(-1)}
+      <input aria-labelledby={`l-${label}`} value={text ?? ftIn(value)} inputMode="text" autoComplete="off" enterKeyHint="done" onInput={(e) => setText(e.currentTarget.value)} onBlur={done} onFocus={(e) => e.currentTarget.select()}
+        onKeyDown={(e) => { if (e.key === 'Enter') { done(); const box = e.currentTarget; requestAnimationFrame(() => box.select()); } else if (e.key === 'Escape') { setText(null); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setText(null); live.current.put(value + (e.key === 'ArrowUp' ? step : -step)); } }} />
+      {button(1)}
+      {bad ? <em>Try 4 ft 6, or 54 in</em> : read !== null && ftIn(fit(read)) !== text!.trim() && <em class="reads">{ftIn(fit(read))}</em>}
     </div>
   );
 }
@@ -67,5 +89,21 @@ export function Choice<T extends string>({ label, value, options, onChange }: { 
       ))}
     </div>
   );
+}
+let key = false;
+if (typeof addEventListener !== 'undefined') {
+  addEventListener('keydown', () => { key = true; }, true);
+  addEventListener('pointerdown', () => { key = false; }, true);
+}
+/** True when the last thing touched was the keyboard, so focus should follow what opens. */
+export const byKey = () => key;
+/**
+ * For things that are dragged. A quick flick otherwise counts as throwing the page, and the browser
+ * then swallows the next tap anywhere. Pointer events still arrive as usual.
+ */
+export function ours(el: HTMLElement | null): void {
+  if (!el || el.dataset.ours) return;
+  el.dataset.ours = '1';
+  el.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 }
 export const money = (n: number) => `$${n < 10 && n % 1 ? n.toFixed(2) : Math.round(n)}`;

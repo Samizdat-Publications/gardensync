@@ -204,6 +204,7 @@ export class World {
         if (Math.abs(d) > 0.003) { this.year[key] += d * k; busy = true; } else this.year[key] = want[key];
       }
       for (const m of this.props.values()) m.season?.(this.year);
+      busy = this.parting(k) || busy;
     }
     if (shared.uSnow.value !== this.sky.snow) this.light();
     shared.uSnow.value = this.sky.snow;
@@ -216,6 +217,42 @@ export class World {
     this.onFrame?.(dt);
     if (busy) this.poke();
     this.renderer.render(this.scene, this.view.camera);
+  }
+
+  private thin = new Map<string, number>();
+  /** A tree between you and a bed turns see-through, so it never hides what you are planting. */
+  private parting(k: number): boolean {
+    let busy = false;
+    const g = this.site!.garden, eye = this.view.camera.position;
+    for (const p of g.props) {
+      const m = this.props.get(p.id);
+      if (!m?.thin) continue;
+      const x = p.x * FT, z = p.y * FT, r = (Math.max(p.w, p.l) / 2) * FT, mid = p.h * FT * 0.62;
+      const away = eye.distanceTo(new THREE.Vector3(x, mid * 0.5, z));
+      const foot = this.view.project(x, 0, z), c = this.view.project(x, mid, z), top = this.view.project(x, p.h * FT, z);
+      // Pixels to a foot at the trunk, sideways. The camera always looks level across, so any compass will do.
+      const yaw = this.view.now.yaw, side = this.view.project(x + Math.cos(yaw) * r, mid, z - Math.sin(yaw) * r);
+      const wide = Math.max(6, Math.hypot(side.x - c.x, side.y - c.y)), tall = Math.max(6, Math.hypot(top.x - c.x, top.y - c.y));
+      const hides = away < r * 1.2 || g.beds.some((b) => {
+        const t = (b.rot * Math.PI) / 180, ca = Math.cos(t), sa = Math.sin(t);
+        for (let i = -3; i <= 3; i++) for (const j of [-0.45, 0.45]) {
+          const u = (i / 6) * b.w, v = j * b.l, bx = (b.x + u * ca - v * sa) * FT, bz = (b.y + u * sa + v * ca) * FT;
+          for (const up of [0, 22]) {
+            const q = this.view.project(bx, (b.h + up) * FT, bz);
+            const crown = ((q.x - c.x) / wide) ** 2 + ((q.y - c.y) / tall) ** 2 < 0.95;
+            const k2 = (q.y - foot.y) / (c.y - foot.y || 1), trunk = k2 > 0 && k2 < 1 && Math.abs(q.x - foot.x - (c.x - foot.x) * k2) < wide * 0.16;
+            if ((crown || trunk) && eye.distanceTo(new THREE.Vector3(bx, b.h * FT, bz)) > away) return true;
+          }
+        }
+        return false;
+      });
+      const was = this.thin.get(p.id) ?? 0, d = (hides ? 1 : 0) - was;
+      const now = Math.abs(d) < 0.01 ? (hides ? 1 : 0) : was + d * k;
+      if (now !== was) busy = true;
+      this.thin.set(p.id, now);
+      m.thin(now);
+    }
+    return busy;
   }
 
   destroy(): void {

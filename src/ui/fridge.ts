@@ -224,6 +224,7 @@ svg .in{font-weight:600}
 const NOT_A_JOB: string[] = ['bloom'];
 
 function when(j: Job): string {
+  if (j.every) return `${dayShort(j.day)}, then every ${j.every.days === 7 ? 'week' : '2 weeks'} to ${dayShort(j.every.until)}`;
   return j.until > j.day ? `${dayShort(j.day)} to ${dayShort(j.until)}` : dayShort(j.day);
 }
 

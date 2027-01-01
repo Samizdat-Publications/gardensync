@@ -12,11 +12,12 @@ export async function printPlan(): Promise<void> {
   // The page's security rules do not allow style text inside markup, so the styles go in as a sheet.
   const css = [...page.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
   page.querySelectorAll('style, script').forEach((s) => s.remove());
+  d.body.replaceChildren(...[...page.body.childNodes].map((n) => d.importNode(n, true)));
   const sheet = new (w as unknown as { CSSStyleSheet: typeof CSSStyleSheet }).CSSStyleSheet();
   // The same two typefaces as the app, already loaded here.
   sheet.replaceSync(css.replaceAll("'Libre Franklin'", "'Libre Franklin Variable'").replaceAll("'Besley'", "'Besley Variable'"));
-  document.fonts.forEach((f) => { if (f.status === 'loaded') d.fonts.add(f); });
   d.adoptedStyleSheets = [sheet];
-  d.body.replaceChildren(...[...page.body.childNodes].map((n) => d.importNode(n, true)));
+  // Safari will not lend one page's typefaces to another. The page reads fine in the plain ones.
+  document.fonts.forEach((f) => { try { if (f.status === 'loaded') d.fonts.add(f); } catch { /* plain ones it is */ } });
   setTimeout(() => { w.focus(); w.print(); }, 250);
 }

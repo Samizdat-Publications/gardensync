@@ -1,5 +1,6 @@
 // What the plan should give: pounds or counts per planting, spread over its picking weeks, whether
 // that is enough for the people eating it, and where soil stands empty long enough to grow more.
+import { todayIs } from './timing';
 import { dayFromParts, dayInYear, partsFromDay, startOfWeek, toIso, yearOf, type DayNum } from '../domain/dates';
 import { plantingPhases, plantSchedule } from '../domain/schedule';
 import type { Bed, Garden, Planting } from '../garden/model';
@@ -241,6 +242,8 @@ function growingSeason(g: Garden): { start: DayNum; end: DayNum } {
 /** Soil that stands empty for a month or more in the growing season, and what could still finish there. */
 export function gaps(site: Site): Gap[] {
   const season = growingSeason(site.garden);
+  const now = todayIs();
+  if (now !== null && now > season.start) season.start = now;
   const out: Gap[] = [];
   for (const bed of site.beds.values()) {
     const plants = (site.byBed.get(bed.id) ?? []).filter((p) => p.at.length && !p.planting.actual?.failed);

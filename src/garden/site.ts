@@ -2,6 +2,9 @@
 // what casts shade on a given day. Derived, memoised per document, never saved.
 import { dayFromParts, dayOfYear, type DayNum } from '../domain/dates';
 import { plantingPhases, type PlantingPhases } from '../domain/schedule/project';
+import { dailyTemps, seasonRefs } from '../domain/schedule/seasons';
+import { FALL_EXTRA_DAYS } from '../domain/schedule/windows';
+import { afterGoodDays, goodDays } from '../domain/schedule/warmth';
 import { crop, type Crop } from '../science/body';
 import { sizeOn, type Life, type Size } from '../science/growth';
 import type { Caster } from '../science/shade';
@@ -58,12 +61,29 @@ export function patchSpots(bed: Bed, p: { x: number; y: number; w: number; l: nu
   return out;
 }
 
+const BURIED = new Set(['potato', 'garlic']);
 /** When a planting is in the ground. Falls back to a plain summer stay when no window fits. */
 export function lifeOf(p: Planting, c: Crop, garden: Garden): { life: Life; phases: PlantingPhases | null } {
   const phases = plantingPhases(p, tuned(c, p), garden.climate);
   const perennial = c.plant.lifecycle === 'perennial' || c.plant.perennial !== undefined;
-  const asPlant = p.method !== 'direct';
-  if (phases) return { phases, life: { in: phases.bedIn, out: phases.bedOut, pick: phases.harvest, perennial, asPlant } };
+  // Seed potatoes, cloves and sets go in below the soil, so nothing shows at first.
+  const asPlant = p.method !== 'direct' && !(BURIED.has(c.id) || (c.id === 'onion' && p.method === 'plant'));
+  if (phases) {
+    const life: Life = { in: phases.bedIn, out: phases.bedOut, pick: phases.harvest, perennial, asPlant };
+    const temps = dailyTemps(garden.climate);
+    // What lives through a winter is measured in calendar days, cold ones included.
+    const late = !perennial && phases.kind !== 'overwinter' && phases.harvest && phases.bedIn > seasonRefs(garden.climate, phases.season).W ? phases.harvest.start - phases.bedIn : 0;
+    if (late > FALL_EXTRA_DAYS * 1.5) {
+      const k = late / (late - FALL_EXTRA_DAYS);
+      life.age = (d) => (d - phases.bedIn) / k;
+      life.when = (n) => phases.bedIn + Math.round(n * k);
+    } else if (temps && !perennial && phases.kind !== 'overwinter') {
+      const memo = new Map<number, DayNum>();
+      life.age = (d) => goodDays(c.plant, temps, phases.bedIn, d);
+      life.when = (n) => { let d = memo.get(n); if (d === undefined) memo.set(n, (d = afterGoodDays(c.plant, temps, phases.bedIn, n))); return d; };
+    }
+    return { phases, life };
+  }
   const start = dayFromParts(garden.year, 5, 20);
   return { phases: null, life: { in: start, out: perennial ? null : start + 110, pick: null, perennial, asPlant } };
 }
@@ -103,7 +123,7 @@ export function siteOf(garden: Garden): Site {
   return s;
 }
 
-const DENSITY: Partial<Record<Prop['what'], number>> = { trellis: 0.12, aframe: 0.15, arch: 0.12, tree: 0.88 };
+const DENSITY: Partial<Record<Prop['what'], number>> = { trellis: 0.12, aframe: 0.15, arch: 0.12, tree: 0.88, railing: 0.4 };
 export function propCaster(p: Prop): Caster | null {
   if (p.h < 8) return null;
   const density = DENSITY[p.what] ?? 1;

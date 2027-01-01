@@ -5,7 +5,8 @@ import { flowerDays } from '../science/growth';
 import type { Planted } from '../garden/site';
 import { planted } from '../garden/site';
 import { dayWords } from '../science/words';
-import { day, dialog, doc, garden, held, jobs, selectedPlanted, showDay, site, stopGlide, today, upNext } from './store';
+import { ours } from './parts';
+import { day, dialog, doc, garden, held, jobs, looking, selectedPlanted, showDay, site, stopGlide, today, upNext } from './store';
 
 const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 interface Band { from: DayNum; to: DayNum; tone: 'seed' | 'grow' | 'pick' | 'flower'; label: string }
@@ -33,7 +34,7 @@ export function Stick() {
     return () => r.disconnect();
   }, []);
   const g = doc.value;
-  const y = garden.value.year;
+  const y = g.year;
   const start = dayFromParts(y, 1, 1), n = 365 + (daysInMonth(y, 2) - 28);
   const print = w > 1000 ? 210 : 0;
   const pad = 12;
@@ -41,13 +42,13 @@ export function Stick() {
   const X = (d: DayNum) => L + ((Math.max(start, Math.min(start + n, d)) - start) / n) * W;
   const H = 74, top = 26;
   const md = (s: string | null) => (s ? dayFromParts(y, +s.slice(0, 2), +s.slice(3)) : null);
-  const last = md(g.climate.lastFrost.p50), firstF = md(g.climate.firstFrost.p50);
+  const last = md(g.climate.lastFrost.p90), firstF = md(g.climate.firstFrost.p50);
   const h = held.value;
   const one = h?.what === 'plant' ? planted(h.planting, site.value.beds.get(h.over ?? '') ?? [...site.value.beds.values()][0] ?? { id: 'x', kind: 'bed', preset: 'row', name: '', shape: 'rect', x: 0, y: 0, rot: 0, w: 99, l: 99, h: 0, material: 'mound', open: true }, garden.value) : selectedPlanted.value;
   const list = one ? bands(one) : [];
   const all = [...site.value.planted.values()];
   const picks = all.filter((p) => p.life.pick && p.crop.plant.category !== 'flower').map((p) => p.life.pick!);
-  const next = upNext.value;
+  const next = looking.value ? null : upNext.value;
 
   const set = (e: PointerEvent) => {
     const r = box.current!.getBoundingClientRect();
@@ -79,7 +80,7 @@ export function Stick() {
           <b>GardenSync</b><span>{place}</span>
         </button>
       )}
-      <div class="stick-slide" role="slider" tabIndex={0} aria-label="Day of the year" aria-valuemin={1} aria-valuemax={n} aria-valuenow={day.value - start + 1} aria-valuetext={dayWords(day.value)} onKeyDown={key}
+      <div class="stick-slide" ref={ours} role="slider" tabIndex={0} aria-label="Day of the year" aria-valuemin={1} aria-valuemax={n} aria-valuenow={day.value - start + 1} aria-valuetext={dayWords(day.value)} onKeyDown={key}
         style={{ left: `${L - pad}px` }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) set(e); }} />
       <svg width={w} height={H} aria-hidden="true">
         <defs>
@@ -101,7 +102,7 @@ export function Stick() {
         {shown !== null && (
           <g class="stick-now">
             <path d={`M${shown} 20V${H}`} stroke="#17332d" stroke-width="2.5" />
-            <g transform={`translate(${Math.max(4, Math.min(w - tab - 4, shown - tab / 2))} 0)`}>
+            <g transform={`translate(${Math.max(print > 0 ? L - 6 : 4, Math.min(w - tab - 4, shown - tab / 2))} 0)`}>
               <rect width={tab} height="24" rx="3" fill="#17332d" />
               <text x={tab / 2} y="17" text-anchor="middle">{dayWords(day.value).replace('September', 'Sept').replace('December', 'Dec').replace('November', 'Nov')}</text>
             </g>

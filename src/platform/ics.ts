@@ -60,12 +60,13 @@ export function toIcs(jobs: readonly Job[], gardenName: string, year: number): s
     used.set(id, n + 1);
     if (n) id = `${n + 1}-${id}`;
     const notes = [
-      j.until > j.day ? `Any time from ${dayWords(j.day)} to ${dayWords(j.until)}.` : '',
+      j.every ? '' : j.until > j.day ? `Any time from ${dayWords(j.day)} to ${dayWords(j.until)}.` : '',
       j.where ? `Where: ${j.where}` : '',
       j.steps.map((s, i) => (j.steps.length > 1 ? `${i + 1}. ${s}` : s)).join('\n'),
       j.why ? `Why: ${j.why}` : '',
     ].filter(Boolean).join('\n\n');
     lines.push('BEGIN:VEVENT', `UID:${id}`, `DTSTAMP:${made}`, `DTSTART;VALUE=DATE:${stamp(j.day)}`, `DTEND;VALUE=DATE:${stamp(j.day + 1)}`, `SUMMARY:${text(j.title)}`);
+    if (j.every) lines.push(`RRULE:FREQ=WEEKLY;INTERVAL=${Math.round(j.every.days / 7)};UNTIL=${stamp(j.every.until)}`);
     if (j.where) lines.push(`LOCATION:${text(j.where)}`);
     if (notes) lines.push(`DESCRIPTION:${text(notes)}`);
     lines.push('TRANSP:TRANSPARENT');

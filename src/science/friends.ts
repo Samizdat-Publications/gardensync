@@ -21,13 +21,21 @@ export interface Link {
   days: { start: DayNum; end: DayNum } | null;
 }
 
-/** Shared pests and roots act at arm's length; insects that fly cover the whole yard. */
+/**
+ * Shared pests and roots act at arm's length. Bees go further, but flowers two beds over are no reason
+ * to choose a spot, so only ones within about 15 feet are mentioned (our judgement: no source gives a figure).
+ */
 const NEAR_IN = 54;
-const FLY_IN = 360;
+const FLY_IN = 180;
 
 const BEES = ['honey-bees', 'bumble-bees', 'native-bees'] as const;
 const feedsBees = (b: Body) => !!b.flowers && b.flowers.nectar + b.flowers.pollen >= 3 && BEES.some((k) => b.flowers!.feeds.includes(k));
-export const wantsBees = (b: Body) => b.flowers?.needsBees === 'yes' || b.flowers?.needsBees === 'helps';
+/**
+ * Crops that set nothing, or next to nothing, without insects. Tomatoes, peppers and beans shake their
+ * own pollen loose, and honey bees cannot work a tomato flower at all, so bees are no reason to put
+ * anything beside them unless a trial of that very pair says so.
+ */
+export const wantsBees = (b: Body) => b.flowers?.needsBees === 'yes';
 
 export function gap(a: Planted, b: Planted): number {
   let best = Infinity;
@@ -79,13 +87,13 @@ export function between(a: Planted, b: Planted): Link[] {
   let told = false;
 
   for (const [h, c] of [[a, b], [b, a]] as const) {
-    if (d <= FLY_IN && feedsBees(h.crop.body) && wantsBees(c.crop.body) && !h.crop.body.color.fruit) {
+    const claim = h.crop.body.helps.find((x) => x.job === 'pollination' && targets(x.target).includes(c.crop.id));
+    if (d <= FLY_IN && feedsBees(h.crop.body) && (wantsBees(c.crop.body) || (claim?.evidence === 'tested' && near)) && !h.crop.body.color.fruit) {
       const fh = flowerDays(h.crop.body, h.life, year), fc = flowerDays(c.crop.body, c.life, year);
       if (fh && fc) {
         const start = Math.max(fh.start, fc.start), end = Math.min(fh.end, fc.end);
         if (end - start >= 7) {
           const link = { from: h.planting.id, to: c.planting.id, job: 'pollination' as const, good: true, days: { start, end } };
-          const claim = h.crop.body.helps.find((x) => x.job === 'pollination' && targets(x.target).includes(c.crop.id));
           const when = `${dayShort(start)} to ${dayShort(end)}`;
           const kept = h.crop.plant.category === 'herb' && h.crop.id !== 'borage' ? ' left to flower' : '';
           const seen = BEES_SEEN[h.crop.id];
@@ -116,9 +124,11 @@ export function between(a: Planted, b: Planted): Link[] {
       }
     }
   }
+  // Separate pots do not share soil, so the troubles that travel through it stay put.
+  const apart = a.bed.id !== b.bed.id && (!a.bed.open || !b.bed.open);
   if (d <= NEAR_IN) {
     const pair = PAIRS.get(pairKey(a.crop.id, b.crop.id));
-    if (pair?.kind === 'bad') out.push({ from: a.planting.id, to: b.planting.id, job: 'trouble', good: false, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared });
+    if (pair?.kind === 'bad') { if (!apart) out.push({ from: a.planting.id, to: b.planting.id, job: 'trouble', good: false, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared }); }
     else if (pair && !told) out.push({ from: a.planting.id, to: b.planting.id, job: 'company', good: true, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared });
   }
   return out;
@@ -163,15 +173,15 @@ export function friendship(site: Site, one: Planted): Friendship[] {
 }
 
 /** Crops that want bees, and the weeks of their flowering that no helper flower covers. */
-export function beeGaps(site: Site): { id: string; need: 'yes' | 'helps'; start: DayNum; end: DayNum; covered: boolean }[] {
+export function beeGaps(site: Site): { id: string; start: DayNum; end: DayNum; covered: boolean }[] {
   const links = linksOf(site).filter((l) => l.job === 'pollination');
-  const out: { id: string; need: 'yes' | 'helps'; start: DayNum; end: DayNum; covered: boolean }[] = [];
+  const out: { id: string; start: DayNum; end: DayNum; covered: boolean }[] = [];
   for (const one of site.planted.values()) {
     const b = one.crop.body;
     if (!wantsBees(b)) continue;
     const f = flowerDays(b, one.life, one.life.in + 45);
     if (!f || f.end <= f.start) continue;
-    out.push({ id: one.planting.id, need: b.flowers!.needsBees as 'yes' | 'helps', start: f.start, end: f.end, covered: links.some((l) => l.to === one.planting.id) });
+    out.push({ id: one.planting.id, start: f.start, end: f.end, covered: links.some((l) => l.to === one.planting.id) });
   }
   return out;
 }

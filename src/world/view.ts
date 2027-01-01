@@ -70,16 +70,39 @@ export class View {
   }
 
   private probe = new THREE.PerspectiveCamera(26, 1, 0.5, 400);
-  private groundAt(sx: number, sy: number, pose: Pose): THREE.Vector3 | null {
-    const keep = this.now;
+  /** Ask a question of the camera as it will stand in another pose, without moving it. */
+  from<T>(pose: Pose, ask: () => T): T {
+    const keep = this.now, cam = this.camera;
+    const me = this as { camera: THREE.PerspectiveCamera };
     this.now = pose;
-    const cam = this.camera;
-    (this as { camera: THREE.PerspectiveCamera }).camera = this.probe;
+    me.camera = this.probe;
     this.apply();
-    const hit = this.hit(sx, sy, 0);
-    (this as { camera: THREE.PerspectiveCamera }).camera = cam;
+    const r = ask();
+    me.camera = cam;
     this.now = keep;
-    return hit;
+    return r;
+  }
+  private groundAt(sx: number, sy: number, pose: Pose): THREE.Vector3 | null {
+    return this.from(pose, () => this.hit(sx, sy, 0));
+  }
+  /**
+   * Move just far enough that these points (feet) stand inside a box of the screen. Measured from where
+   * the camera is heading, so asking again while it is still on its way adds nothing.
+   */
+  show(points: [number, number, number][], box: { x0: number; x1: number; y0: number; y1: number }): boolean {
+    return this.from({ ...this.want }, () => {
+      const p = points.map(([x, y, z]) => this.project(x, y, z));
+      const off = (lo: number, hi: number, a: number, b: number) => (hi - lo > b - a ? (lo + hi - a - b) / 2 : lo < a ? lo - a : hi > b ? hi - b : 0);
+      const dx = off(Math.min(...p.map((q) => q.x)), Math.max(...p.map((q) => q.x)), box.x0, box.x1);
+      const dy = off(Math.min(...p.map((q) => q.y)), Math.max(...p.map((q) => q.y)), box.y0, box.y1);
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return false;
+      const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+      const a = this.hit(cx, cy, 0), b = this.hit(cx + dx, cy + dy, 0);
+      if (!a || !b) return false;
+      this.want.x += b.x - a.x;
+      this.want.z += b.z - a.z;
+      return true;
+    });
   }
 
   ray(sx: number, sy: number): THREE.Ray {

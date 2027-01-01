@@ -3,7 +3,7 @@
 // rounded guesses to plan with, not quotes.
 import { dayFromParts } from '../domain/dates';
 import type { Bed, Prop } from '../garden/model';
-import { polyArea, soilCubicFeet, soilDepth, soilOutline, toGarden } from '../garden/shapes';
+import { polyArea, soilCubicFeet, soilOutline, soilThick, toGarden } from '../garden/shapes';
 import type { Planted, Site } from '../garden/site';
 import { seedsToStart } from './plan';
 import { cap, listWords, plural } from './words';
@@ -57,7 +57,7 @@ const PACKS: Record<string, { per: number; unit: [string, string]; usd: number; 
 const tidy = (x: number) => Math.round(x * 100) / 100;
 const s = (k: number, one: string, many = `${one}s`) => (k === 1 ? one : many);
 
-export function shoppingList(site: Site, newBeds: ReadonlySet<string> = new Set(site.beds.keys())): Shopping {
+export function shoppingList(site: Site, newBeds: ReadonlySet<string> = new Set([...site.beds.values()].filter((b) => !b.full).map((b) => b.id))): Shopping {
   const lines: ShopLine[] = [];
   const jan1 = dayFromParts(site.garden.year, 1, 1);
   const need = [...site.planted.values()].filter((p) => {
@@ -119,7 +119,7 @@ export function shoppingList(site: Site, newBeds: ReadonlySet<string> = new Set(
     const bags = Math.ceil(quarts / 16);
     const beds = [...trayBeds];
     lines.push({ id: 'trays', group: 'trays', what: 'Seed tray with cells and a clear lid', many: trays, unit: s(trays, 'tray'), cost: trays * PRICE.tray, beds, note: `You are starting ${cells} ${s(cells, 'seed')}. A tray has 72 cells. Yogurt cups with a hole in the bottom work too.` });
-    lines.push({ id: 'seedmix', group: 'trays', what: 'Seed-starting mix', many: bags, unit: s(bags, '16 quart bag'), cost: bags * PRICE.seedMix, beds, note: 'Enough for the tray and for moving seedlings up to 4 inch pots.' });
+    lines.push({ id: 'seedmix', group: 'trays', what: 'Seed-starting mix', many: bags, unit: `${s(bags, 'bag')} of 16 quarts`, cost: bags * PRICE.seedMix, beds, note: 'Enough for the tray and for moving seedlings up to 4 inch pots.' });
   }
   const order: ShopGroup[] = ['seeds', 'plants', 'sets', 'soil', 'compost', 'supports', 'trays'];
   lines.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.what.localeCompare(b.what));
@@ -141,7 +141,7 @@ function soilLines(site: Site, newBeds: ReadonlySet<string>): ShopLine[] {
     const bulk = feet > 27 && yardCost < bagCost;
     const other = feet <= 27 ? '' : bulk ? `Or ${bags} bags of 1.5 cubic feet, about $${Math.round(bagCost)}.` : `Or ${yards} cubic yards in bulk, about $${Math.round(yardCost)} with delivery.`;
     out.push({
-      id, group: 'soil', what, many: bulk ? yards : bags, unit: bulk ? s(yards, 'cubic yard') : s(bags, '1.5 cubic foot bag'), cost: bulk ? yardCost : bagCost, beds: beds.map((b) => b.id),
+      id, group: 'soil', what, many: bulk ? yards : bags, unit: bulk ? s(yards, 'cubic yard') : `${s(bags, 'bag')} of 1.5 cubic feet`, cost: bulk ? yardCost : bagCost, beds: beds.map((b) => b.id),
       note: [bulk ? (truck ? 'Have it come with the other load and pay for one delivery.' : `Price includes about $${PRICE.delivery} for delivery.`) : '', other, 'Includes a tenth extra, because new soil settles.', ...notes].filter(Boolean).join(' '),
       cubicFeet: Math.round(feet * 10) / 10, bags, ...(feet > 27 ? { cubicYards: yards } : {}),
     });
@@ -152,13 +152,13 @@ function soilLines(site: Site, newBeds: ReadonlySet<string>): ShopLine[] {
   mix('soil:bed', 'Raised bed mix', fresh.filter((b) => b.open), PRICE.raisedBag, PRICE.raisedYard, []);
   mix('soil:pot', 'Potting mix', pots, PRICE.pottingBag, PRICE.pottingYard, [
     'Garden soil packs down hard in a pot, so do not use it there.',
-    ...(pots.some((b) => soilDepth(b) >= 20) ? ['In a deep tank you can fill the bottom third with sticks and leaves and buy less.'] : []),
+    ...(pots.some((b) => soilThick(b) >= 20) ? ['In a deep tank you can fill the bottom third with sticks and leaves and buy less.'] : []),
   ]);
   const old = all.filter((b) => !newBeds.has(b.id) || inGround(b));
   const feet = old.reduce((n, b) => n + polyArea(soilOutline(b)) / 1728, 0);
   if (feet > 0) {
     const bags = Math.ceil(feet - 0.05);
-    out.push({ id: 'compost', group: 'compost', what: 'Compost', many: bags, unit: s(bags, '1 cubic foot bag'), cost: bags * PRICE.compostBag, beds: old.map((b) => b.id), note: 'One inch spread on top every spring. Free if you make your own.', cubicFeet: Math.round(feet * 10) / 10 });
+    out.push({ id: 'compost', group: 'compost', what: 'Compost', many: bags, unit: `${s(bags, 'bag')} of 1 cubic foot`, cost: bags * PRICE.compostBag, beds: old.map((b) => b.id), note: 'One inch spread on top every spring. Free if you make your own.', cubicFeet: Math.round(feet * 10) / 10 });
   }
   return out;
 }

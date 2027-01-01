@@ -5,9 +5,12 @@ import type { Bed, Garden, Planting } from '../garden/model';
 import { soilOutline, inside, rootDepth, soilGallons, WALL } from '../garden/shapes';
 import { planted, siteOf, type Site } from '../garden/site';
 import { allCrops, crop, type Crop } from './body';
-import { judge, type Verdict } from './fit';
+import type { DayNum } from '../domain/dates';
+import { judge, standAt, type Verdict } from './fit';
+import { followOn, whenFree } from './follow';
 import { beeGaps, wantsBees, APHID_PRONE } from './friends';
 import { flowerDays } from './growth';
+import { timed } from './timing';
 import { dayShort, plural } from './words';
 
 /** How big a patch to start with: one big plant, or a hand's-width block of small ones. */
@@ -26,9 +29,9 @@ export function startPatch(c: Crop, bed: Bed | null): { w: number; l: number } {
   return s < 9 ? { w: 12, l: 12 } : { w: s, l: s };
 }
 
-export function trial(c: Crop, bed: Bed, x: number, y: number, year: number, more: Partial<Planting> = {}): Planting {
+export function trial(c: Crop, bed: Bed, x: number, y: number, g: Garden, more: Partial<Planting> = {}): Planting {
   const { w, l } = startPatch(c, bed);
-  return newPlanting(c.id, bed.id, x, y, w, l, year, more);
+  return timed(newPlanting(c.id, bed.id, x, y, w, l, g.year, more), g);
 }
 
 /** One bed's answer, cell by cell, to "where would this plant do well?". Worked out in small slices. */
@@ -37,26 +40,41 @@ export class FitMap {
   readonly ny: number;
   /** Per cell: -1 off the soil, 0 refused, else score 0 to 1. */
   readonly cells: Float32Array;
+  /** Per cell: 1 where it is refused now but would do well once what grows there has come out. */
+  readonly later: Uint8Array;
   private i = 0;
   best: { x: number; y: number; score: number } | null = null;
   constructor(readonly site: Site, readonly bed: Bed, private base: Planting, readonly step = 4) {
     this.nx = Math.max(1, Math.round(bed.w / step));
     this.ny = Math.max(1, Math.round(bed.l / step));
     this.cells = new Float32Array(this.nx * this.ny).fill(-1);
+    this.later = new Uint8Array(this.nx * this.ny);
   }
   get done(): boolean { return this.i >= this.cells.length; }
   at(i: number): [number, number] {
     const cx = i % this.nx, cy = Math.floor(i / this.nx);
     return [((cx + 0.5) / this.nx - 0.5) * this.bed.w, ((cy + 0.5) / this.ny - 0.5) * this.bed.l];
   }
+  /** Where a plant dropped on this cell would stand, just as the hand puts it. */
+  stand(i: number): [number, number] { return standAt(this.bed, this.base, ...this.at(i)); }
+  private plans = new Map<DayNum, Planting | null>();
+  /** The plant's own dates once the soil is free, worked out once for each such day. */
+  private plan = (p: Planting, free: DayNum): Planting | null => {
+    if (!this.plans.has(free)) this.plans.set(free, whenFree(p, this.site.garden, free));
+    const q = this.plans.get(free);
+    return q ? { ...q, bedId: p.bedId, x: p.x, y: p.y, w: p.w, l: p.l } : null;
+  };
   run(ms: number): boolean {
     const t0 = performance.now();
     const poly = soilOutline(this.bed);
     while (this.i < this.cells.length) {
       const [x, y] = this.at(this.i);
       if (inside(poly, x, y)) {
-        const v = judge(this.site, { ...this.base, bedId: this.bed.id, x, y }, { quick: true });
+        const [sx, sy] = this.stand(this.i);
+        const p = { ...this.base, bedId: this.bed.id, x: sx, y: sy };
+        const v = judge(this.site, p, { quick: true });
         this.cells[this.i] = v.ok ? v.score : 0;
+        if (!v.ok && followOn(this.site, p, v, { quick: true, plan: this.plan })) this.later[this.i] = 1;
         if (v.ok && (!this.best || v.score > this.best.score + 1e-4)) this.best = { x, y, score: v.score };
       }
       this.i++;
@@ -68,10 +86,9 @@ export class FitMap {
 
 /** The best place in the whole garden for a plant. */
 export function bestSpot(site: Site, c: Crop, base?: Partial<Planting>): { planting: Planting; verdict: Verdict } | null {
-  const year = site.garden.year;
   let best: { planting: Planting; verdict: Verdict } | null = null;
   for (const bed of site.beds.values()) {
-    const p = trial(c, bed, 0, 0, year, base);
+    const p = trial(c, bed, 0, 0, site.garden, base);
     const map = new FitMap(site, bed, p, Math.max(3, Math.min(6, c.body.spacingIn / 3)));
     map.run(1000);
     const ranked = [...map.cells.keys()].filter((i) => map.cells[i]! > 0).sort((a, b) => map.cells[b]! - map.cells[a]!);
@@ -79,7 +96,7 @@ export function bestSpot(site: Site, c: Crop, base?: Partial<Planting>): { plant
     let tried = 0;
     for (const i of ranked) {
       if (best && map.cells[i]! + 0.1 < best.verdict.score) break;
-      const [x, y] = map.at(i);
+      const [x, y] = map.stand(i);
       const q = { ...p, x: Math.round(x), y: Math.round(y) };
       const v = judge(site, q);
       if (v.ok && (!best || v.score > best.verdict.score + 0.01)) best = { planting: q, verdict: v };
@@ -105,7 +122,7 @@ export function* plantsFor(site: Site, bedId: string, x: number, y: number): Gen
   const have = new Set([...site.planted.values()].map((p) => p.crop.id));
   for (const c of allCrops()) {
     if (c.body.minSoilDepthIn > deep || c.body.minGallons > gal) continue;
-    const p = trial(c, bed, x, y, site.garden.year);
+    const p = trial(c, bed, x, y, site.garden);
     const v = judge(site, p, { quick: true });
     if (v.ok) rough.push({ c, p, s: v.score + 0.3 * (LIKED[c.id] ?? 0.2) - (here.has(c.id) ? 0.12 : have.has(c.id) ? 0.05 : 0) });
     yield null;
@@ -140,7 +157,7 @@ function nearSpot(site: Site, c: Crop, near: Site['planted'] extends Map<string,
   const beds = [...site.beds.values()].sort((a, b) => Math.hypot(a.x - near.bed.x, a.y - near.bed.y) - Math.hypot(b.x - near.bed.x, b.y - near.bed.y)).slice(0, 5);
   const [nx, ny] = near.at[0] ?? [near.bed.x, near.bed.y];
   for (const bed of beds) {
-    const p = trial(c, bed, 0, 0, site.garden.year);
+    const p = trial(c, bed, 0, 0, site.garden);
     const map = new FitMap(site, bed, p, 4);
     map.run(400);
     const a = (-bed.rot * Math.PI) / 180;
@@ -152,7 +169,7 @@ function nearSpot(site: Site, c: Crop, near: Site['planted'] extends Map<string,
       return cost(A, map.cells[i]!) - cost(B, map.cells[j]!);
     });
     for (const i of ranked.slice(0, 6)) {
-      const [x, y] = map.at(i);
+      const [x, y] = map.stand(i);
       const q = { ...p, x: Math.round(x), y: Math.round(y) };
       const verdict = judge(site, q);
       if (verdict.ok) return { planting: q, verdict };
@@ -169,7 +186,7 @@ export function helperIdeas(site: Site, max = 5): HelperIdea[] {
   const taken = new Set<string>();
 
   // Crops in flower with nobody to bring the bees.
-  const gaps = beeGaps(site).filter((g) => !g.covered).sort((a, b) => Number(b.need === 'yes') - Number(a.need === 'yes'));
+  const gaps = beeGaps(site).filter((g) => !g.covered);
   for (const g of gaps) {
     const one = site.planted.get(g.id)!;
     if (taken.has(one.crop.id)) continue;
@@ -182,13 +199,12 @@ export function helperIdeas(site: Site, max = 5): HelperIdea[] {
       const days = trialOne && flowerDays(c.body, trialOne.life, trialOne.life.in + 45);
       if (!days || days.start > g.start + 21 || days.end < g.start + 14) continue;
       taken.add(one.crop.id);
-      const sure = g.need === 'yes';
       const many = plural(one.crop.plant.name);
       out.push({
         key: `bees-${one.crop.id}`, plantId: f, ...spot, helps: all.filter((p) => p.crop.id === one.crop.id).map((p) => p.planting.id),
         title: `${c.plant.name} for the ${many}`,
-        why: sure ? `${many.charAt(0).toUpperCase() + many.slice(1)} make no fruit without bees. They flower from ${dayShort(g.start)}, and nothing nearby is calling bees in by then.` : `${many.charAt(0).toUpperCase() + many.slice(1)} set more fruit when bees visit. They flower from ${dayShort(g.start)}, with nothing nearby to bring them in.`,
-        evidence: BEES_SEEN.has(f) ? 'tested' : 'traditional', score: sure ? 3 : 1.6,
+        why: `${many.charAt(0).toUpperCase() + many.slice(1)} make no fruit without bees. They flower from ${dayShort(g.start)}, and nothing nearby is calling bees in by then.`,
+        evidence: BEES_SEEN.has(f) ? 'tested' : 'traditional', score: 3,
       });
       break;
     }
@@ -247,7 +263,7 @@ export function fillBed(garden: Garden, bedId: string, wants: [string, number][]
     if (added.length >= limit) break;
     const site = siteOf(g);
     const bed = site.beds.get(bedId)!;
-    const p = trial(c, bed, 0, 0, g.year);
+    const p = trial(c, bed, 0, 0, g);
     const map = new FitMap(site, bed, p, 4);
     map.run(500);
     const tall = c.body.heightIn > 36;
@@ -263,7 +279,7 @@ export function fillBed(garden: Garden, bedId: string, wants: [string, number][]
     };
     const ranked = [...map.cells.keys()].filter((i) => map.cells[i]! > 0).sort((a, b) => cost(a) - cost(b));
     for (const i of ranked.slice(0, 10)) {
-      const [x, y] = map.at(i);
+      const [x, y] = map.stand(i);
       const q = { ...p, x: Math.round(x), y: Math.round(y) };
       if (!judge(site, q).ok) continue;
       added.push(q);

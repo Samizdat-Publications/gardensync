@@ -127,6 +127,7 @@ const GeoResult = v.object({
   timezone: v.optional(v.nullable(v.string())),
   country: v.optional(v.nullable(v.string())),
   admin1: v.optional(v.nullable(v.string())),
+  feature_code: v.optional(v.nullable(v.string())),
 });
 const GeoResponse = v.object({ results: v.optional(v.array(GeoResult)) });
 
@@ -141,7 +142,10 @@ export async function searchPlaces(query: string, opts: SearchOptions = {}): Pro
   if (!parsed.success) throw new OpenMeteoError('bad-data', 'The town search sent an answer we could not read.');
   // Names are cut to what ClimateProfileSchema accepts, so a hit can always become a profile.
   const cut = (t: string) => t.slice(0, MAX_PLACE_TEXT);
-  return (parsed.output.results ?? []).map((r) => ({
+  // People garden in towns. The list also knows every helipad, school and creek.
+  const all = parsed.output.results ?? [];
+  const towns = all.filter((r) => !r.feature_code || /^(PPL|ADM|LCTY|ISL)/.test(r.feature_code));
+  return (towns.length ? towns : all).map((r) => ({
     ...(r.id !== undefined ? { id: r.id } : {}),
     name: cut(r.name),
     ...(r.admin1 ? { region: cut(r.admin1) } : {}),

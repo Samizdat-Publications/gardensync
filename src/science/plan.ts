@@ -1,14 +1,17 @@
 // The year as a list of jobs: what to do, when, how, and why then. Jobs for the same plant that fall
 // on the same day are one job, because that is how a person does them.
-import { dayFromParts, dayOfYear, toDay, type DayNum } from '../domain/dates';
+import { dayFromParts, toDay, type DayNum } from '../domain/dates';
+import { plantSchedule } from '../domain/schedule/windows';
 import { renderNoteTokens, type Units } from '../domain/units';
 import type { Bed, Garden, Planting } from '../garden/model';
 import { soilCubicFeet } from '../garden/shapes';
 import type { Planted, Site } from '../garden/site';
-import type { Crop, StartWay } from './body';
+import { crop, type Crop, type StartWay } from './body';
+import { careJobs, comesRound, type CareKind, type Every } from './care';
+import { todayIs } from './timing';
 import { cap, dayShort, dayWords, listWords, plural, lower, verbFor } from './words';
 
-export type JobKind = 'order' | 'fill' | 'indoor' | 'potup' | 'harden' | 'sow' | 'buyplant' | 'setout' | 'plantset' | 'support' | 'thin' | 'mulch' | 'hill' | 'pinch' | 'scapes' | 'bloom' | 'pick' | 'cover' | 'clear' | 'rest';
+export type JobKind = 'order' | 'fill' | 'indoor' | 'potup' | 'harden' | 'sow' | 'buyplant' | 'setout' | 'plantset' | 'thin' | 'mulch' | 'bloom' | 'pick' | 'cover' | 'clear' | 'rest' | CareKind;
 
 export interface Job {
   id: string;
@@ -28,6 +31,8 @@ export interface Job {
   done: boolean;
   /** Everyone forgets it and regrets it. */
   key: boolean;
+  /** Comes round again. Each tick moves `day` to the next time; `until` is then the end of it all. */
+  every?: Every;
 }
 
 export const doneKey = (plantingId: string, kind: JobKind) => `${plantingId}:${kind}`;
@@ -58,14 +63,6 @@ function plantingLine(text: string, what: string): string {
 
 interface Draft { kind: JobKind; p: Planted; day: DayNum; until: DayNum }
 
-/** Crops that need one more thing, at the point in life when they need it. `at` is days after going in. */
-const EXTRA: Record<string, { kind: JobKind; at: number; title: string; steps: string[]; why: string }[]> = {
-  potato: [{ kind: 'hill', at: 30, title: 'Hill up the potatoes', steps: ['When shoots are 8 inches tall, pull soil or straw up round them until only the tips show.', 'Do it again two or three weeks later.'], why: 'Potatoes form along the buried stem, and any that see daylight turn green and bitter.' }],
-  garlic: [{ kind: 'scapes', at: 225, title: 'Snap off the garlic scapes', steps: ['When the flower stems make one full curl, snap them off at the top leaf.', 'Eat them: they are good in anything you would put garlic in.'], why: 'A plant that is not making a flower puts that strength into the bulb.' }],
-  basil: [{ kind: 'pinch', at: 21, title: 'Pinch the basil', steps: ['Cut each main stem just above the second or third pair of leaves.', 'Keep doing it every week or two. Let one plant flower for the bees.'], why: 'Every cut makes two new stems. Basil left alone turns into one tall stick and quits.' }],
-  tomato: [{ kind: 'pinch', at: 28, title: 'Tie up and side-shoot the tomatoes', steps: ['Tie the main stem loosely to its stake every foot.', 'Pinch out the small shoots that grow where a leaf meets the stem, and take off leaves that touch the soil.'], why: 'Air moving through the plant is the best protection against blight.' }],
-};
-
 export function planJobs(site: Site, units: Units = 'imperial'): Job[] {
   const g = site.garden;
   const drafts: Draft[] = [];
@@ -87,7 +84,6 @@ export function planJobs(site: Site, units: Units = 'imperial'): Job[] {
       const last = Math.max(ph.bedIn, Math.min(ph.window?.bedIn.end ?? ph.bedIn + 14, ph.bedIn + 21));
       put(m === 'direct' ? 'sow' : m === 'plant' ? 'plantset' : m === 'bought' ? 'buyplant' : 'setout', p, ph.bedIn, last);
       if (m === 'direct' && p.spacing <= 9 && !['pea', 'bush-bean', 'pole-bean', 'radish', 'cilantro', 'sweet-alyssum', 'crimson-clover', 'buckwheat', 'phacelia', 'arugula'].includes(p.crop.id)) put('thin', p, ph.bedIn + 21, ph.bedIn + 30);
-      for (const e of EXTRA[p.crop.id] ?? []) put(e.kind, p, ph.bedIn + e.at, ph.bedIn + e.at + 10);
     }
     if (ph.harvest) {
       put(p.crop.plant.category === 'flower' ? 'bloom' : 'pick', p, ph.harvest.start, ph.harvest.end);
@@ -95,7 +91,7 @@ export function planJobs(site: Site, units: Units = 'imperial'): Job[] {
     }
   }
 
-  const jobs = oneClearing(merge(site, drafts, units));
+  const jobs = [...oneClearing(merge(site, drafts, units)), ...careJobs(site, toDay)];
   jobs.push(...gardenJobs(site, jobs));
   return jobs.sort((a, b) => a.day - b.day || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || (a.id < b.id ? -1 : 1));
 }
@@ -110,18 +106,19 @@ function oneClearing(jobs: Job[]): Job[] {
   }
   for (const list of byDay.values()) {
     if (list.length === 1) { out.push(list[0]!); continue; }
-    const names = list.map((j) => j.title.replace(/^Pull the /, ''));
+    const stops = list.some((j) => / when (it stops|they stop)$/.test(j.title));
+    const names = list.map((j) => j.title.replace(/^Pull the /, '').replace(/ when (it stops|they stop)$/, ''));
     out.push({
       ...list[0]!, id: `clear:${list[0]!.day}`, plantId: null, plantings: list.flatMap((j) => j.plantings), beds: [...new Set(list.flatMap((j) => j.beds))],
-      title: list.length > 3 ? 'Clear out the summer plants' : `Pull the ${listWords(names)}`,
+      title: stops ? `Pull the ${listWords(names)} when they stop` : list.length > 3 ? 'Clear out the summer plants' : `Pull the ${listWords(names)}`,
       where: listWords([...new Set(list.flatMap((j) => j.where.split(/, | and /)))].filter(Boolean)),
-      steps: [...(list.length > 3 ? [`That is the ${listWords(names)}.`] : []), ...list[0]!.steps],
+      steps: stops ? ['Leave them as long as they keep giving. Yellow leaves and nothing new to pick means they are done.', ...list[0]!.steps.slice(1)] : [...(list.length > 3 ? [`That is the ${listWords(names)}.`] : []), ...list[0]!.steps],
       done: list.every((j) => j.done),
     });
   }
   return out;
 }
-const ORDER: JobKind[] = ['cover', 'order', 'fill', 'indoor', 'potup', 'harden', 'buyplant', 'setout', 'plantset', 'sow', 'support', 'thin', 'mulch', 'hill', 'pinch', 'scapes', 'bloom', 'pick', 'clear', 'rest'];
+const ORDER: JobKind[] = ['cover', 'order', 'fill', 'indoor', 'potup', 'harden', 'buyplant', 'setout', 'plantset', 'sow', 'guard', 'uncover', 'thin', 'feed', 'mulch', 'hill', 'hill2', 'pinch', 'check', 'scapes', 'bloom', 'pick', 'clear', 'rest'];
 
 function merge(site: Site, drafts: Draft[], units: Units): Job[] {
   const groups = new Map<string, Draft[]>();
@@ -173,6 +170,8 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
   const ph = p.phases!;
   const lastFrost = site.garden.climate.lastFrost.p50;
   const tender = c.plant.frost === 'tender';
+  const f50 = site.garden.climate.firstFrost.p50;
+  const frostDay = f50 ? dayFromParts(site.garden.year, +f50.slice(0, 2), +f50.slice(3)) : null;
   switch (kind) {
     case 'indoor': {
       const seeds = seedsToStart(count);
@@ -202,7 +201,7 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       return {
         title: kind === 'buyplant' ? `Buy and plant ${countOf(c, count)}` : `Plant out ${countOf(c, count)}`,
         steps,
-        why: tender && lastFrost ? `The last frost here is usually around ${mdWords(lastFrost)}. ${cap(many)} ${verb(c, 'dies', 'die')} at 32°F and ${verb(c, 'sulks', 'sulk')} below 50, so this waits until nights are safe.` : `${cap(many)} can take a light frost, and ${verb(c, 'does its', 'do their')} best growing before it gets hot.`,
+        why: tender && lastFrost ? `Nine years in ten the last frost is over by ${mdWords(site.garden.climate.lastFrost.p90 ?? lastFrost)}. ${cap(many)} ${verb(c, 'dies', 'die')} at 32°F and ${verb(c, 'sulks', 'sulk')} below 50, so this waits until nights are safe.` : `${cap(many)} can take a light frost, and ${verb(c, 'does its', 'do their')} best growing before it gets hot.`,
       };
     }
     case 'sow': {
@@ -224,7 +223,7 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       };
     }
     case 'thin':
-      return { title: `Thin the ${many}`, steps: [`Snip the extras with scissors so the ones that stay are ${spacingWords(p)}.`, 'Pulling disturbs the keepers. Thinnings of most greens are good in a salad.'], why: 'It feels wrong, and it is the difference between a crop and a tangle.' };
+      return { title: `Thin out the extra ${many}`, steps: [`Snip the extras with scissors so the ones that stay are ${spacingWords(p)}.`, 'Pulling disturbs the keepers. Thinnings of most greens are good in a salad.'], why: 'It feels wrong, and it is the difference between a crop and a tangle.' };
     case 'bloom':
       return { title: `${cap(many)} in flower`, steps: ['Nothing to do but look. Cut a few for the table; most will make more.'], why: until - day > 10 ? `Should go on until about ${dayWords(until)}.` : '' };
     case 'pick': {
@@ -238,11 +237,15 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       };
     }
     case 'clear':
+      // Long before frost, it is the plant that decides when it is finished, not the calendar.
+      if (frostDay !== null && day < frostDay - 21) return {
+        title: `Pull the ${many} when ${verb(c, 'it stops', 'they stop')}`,
+        steps: [`Leave ${verb(c, 'it', 'them')} as long as ${verb(c, 'it keeps', 'they keep')} giving. Yellow leaves and nothing new to pick means ${verb(c, 'it is', 'they are')} done.`, 'Then cut the plants off at the soil. The roots can stay and feed the worms.', 'Healthy plants go on the compost. Anything spotted or mildewed goes in the trash.'],
+        why: 'The soil is free for something else, and there is still a lot of summer left.',
+      };
       return { title: `Pull the ${many}`, steps: ['Cut them off at the soil and leave the roots: they feed the worms.', 'Healthy plants go on the compost. Anything spotted or mildewed goes in the trash.'], why: 'Pests and disease spend the winter in what gets left behind.' };
-    default: {
-      const e = (EXTRA[c.id] ?? []).find((x) => x.kind === kind);
-      return e ?? { title: cap(name), steps: [], why: '' };
-    }
+    default:
+      return { title: cap(name), steps: [], why: '' };
   }
 }
 function mdWords(md: string): string {
@@ -265,8 +268,9 @@ function gardenJobs(site: Site, jobs: Job[]): Job[] {
   const seedIds = new Set(all.filter((p) => ['indoor', 'transplant', 'direct'].includes(p.planting.method)).map((p) => p.crop.id));
   if (first && seedIds.size) {
     const names = [...seedIds].map((id) => lower(all.find((p) => p.crop.id === id)!.crop.plant.name));
-    const day = Math.max(jan1 + 4, Math.min(first.day - 18, jan1 + 45));
-    add({ id: `garden:order:${g.year}`, kind: 'order', day, until: Math.max(day, first.day - 7), beds: [], title: `Order your seeds`, steps: [`You need ${listWords(names.slice(0, 6))}${names.length > 6 ? `, and ${names.length - 6} more` : ''}. The whole list is under Shopping.`, 'Check the packets you already have. Most seed is good for three years; onions and parsnips only one.'], why: `The first ones go in on ${dayWords(first.day)}, and good varieties sell out by February.` });
+    // Some of it is sown in January, so the order goes in before Christmas.
+    const day = Math.max(jan1 - 31, Math.min(first.day - 21, jan1 + 45));
+    add({ id: `garden:order:${g.year}`, kind: 'order', day, until: Math.max(day, first.day - 1), beds: [], title: `Order your seeds`, steps: [`You need ${listWords(names.slice(0, 6))}${names.length > 6 ? `, and ${names.length - 6} more` : ''}. The whole list is under Shopping.`, 'Check the packets you already have. Most seed is good for three years; onions and parsnips only one.'], why: `The first ones go in on ${dayWords(first.day)}, and the best varieties sell out first.` });
   }
   const firstIn = new Map<string, DayNum>();
   for (const p of all) if (p.life.in >= jan1) firstIn.set(p.bed.id, Math.min(firstIn.get(p.bed.id) ?? Infinity, p.life.in));
@@ -274,18 +278,41 @@ function gardenJobs(site: Site, jobs: Job[]): Job[] {
     const soon = Math.min(...firstIn.values());
     const beds = [...firstIn.keys()].map((id) => site.beds.get(id)!).filter((b): b is Bed => !!b);
     const feet = beds.reduce((s, b) => s + soilCubicFeet(b), 0);
-    add({ id: `garden:fill:${g.year}`, kind: 'fill', day: soon - 14, until: soon - 1, beds: beds.map((b) => b.id), title: 'Get the beds ready', steps: ['Pull what is left from last year and rake the soil loose. Do not dig it over.', `Spread an inch of compost on top of each bed. For all of yours that is about ${n(Math.max(1, Math.round((feet / 12) * 1.2)), 'bag')} of 1 cubic foot.`, 'Brand new beds: the amount of soil to buy is under Shopping.'], why: 'Two weeks lets it settle, and the worms take the compost down for you.' });
+    const t = todayIs();
+    const day = t !== null && soon >= t ? Math.max(t, soon - 14) : soon - 14;
+    const empty = beds.filter((b) => !b.full && !(b.open && b.material === 'mound'));
+    const until = Math.max(day, soon - 1);
+    if (empty.length === beds.length) {
+      const pots = empty.every((b) => !b.open);
+      const bags = Math.ceil((feet * 1.1) / 1.5);
+      add({ id: `garden:fill:${g.year}`, kind: 'fill', day, until, beds: beds.map((b) => b.id), title: pots ? 'Fill your pots with soil' : 'Fill your beds with soil', steps: [pots ? `Buy potting mix, not garden soil. You need about ${n(bags, 'bag')} of 1.5 cubic feet.` : `You need about ${Math.round(feet * 1.1)} cubic feet in all. Shopping has the cheapest way to buy it.`, ...(pots ? ['Make sure every pot has a hole in the bottom.'] : ['Lay plain cardboard over the grass first. It smothers the grass and rots away.']), 'Fill to an inch below the rim, water it well, and top it up when it sinks.', 'Already full? Say so under Shopping, where the rest of what you need is listed too.'], why: 'New soil settles for a week or two, and plants want it damp all the way down.' });
+    } else add({ id: `garden:fill:${g.year}`, kind: 'fill', day, until, beds: beds.map((b) => b.id), title: 'Get the beds ready', steps: ['Pull what is left from last year and rake the soil loose. Do not dig it over.', `Spread an inch of compost on top of each bed. For all of yours that is about ${n(Math.max(1, Math.round((feet / 12) * 1.2)), 'bag')} of 1 cubic foot.`, ...(empty.length ? ['Brand new beds: the amount of soil to buy is under Shopping.'] : [])], why: 'Two weeks lets it settle, and the worms take the compost down for you.' });
   }
   const md = (s: string | null, year = g.year) => (s ? dayFromParts(year, +s.slice(0, 2), +s.slice(3)) : null);
   const lastFrost = md(g.climate.lastFrost.p50);
   const summer = all.filter((p) => p.life.in >= jan1 && p.life.in < jan1 + 190 && (p.life.out === null || p.life.out > jan1 + 180));
-  if (lastFrost && summer.length) add({ id: `garden:mulch:${g.year}`, kind: 'mulch', day: lastFrost + 42, until: lastFrost + 60, beds: [...new Set(summer.map((p) => p.bed.id))], title: 'Mulch the beds', steps: ['Spread 2 inches of straw or shredded leaves between the plants, not against the stems.'], why: 'The soil is warm by now. Mulch keeps it damp and roughly halves the watering and weeding.' });
+  if (lastFrost && summer.length) add({ id: `garden:mulch:${g.year}`, kind: 'mulch', day: lastFrost + 42, until: lastFrost + 60, beds: [...new Set(summer.map((p) => p.bed.id))], title: 'Cover the soil with straw', steps: ['Spread 2 inches of straw or shredded leaves between the plants, not against the stems.'], why: 'The soil is warm by now. A cover (gardeners call it mulch) keeps it damp and roughly halves the watering and weeding.' });
   const f10 = md(g.climate.firstFrost.p10);
   const f50 = md(g.climate.firstFrost.p50);
   const soft = all.filter((p) => p.crop.plant.frost === 'tender' && f10 && p.life.in < f10 && (p.life.out === null || p.life.out >= f10));
   if (f10 && soft.length) {
     const names = [...new Set(soft.map((p) => plural(p.crop.plant.name)))];
-    add({ id: `garden:cover:${g.year}`, kind: 'cover', day: f10, until: f50 ?? f10 + 15, beds: [...new Set(soft.map((p) => p.bed.id))], title: 'Watch for the first frost', steps: [`When the forecast says 36°F or less, throw an old sheet over the ${listWords(names.slice(0, 3))} before dark and take it off in the morning.`, 'Pick everything nearly ripe. Green tomatoes ripen in a paper bag.'], why: `One year in ten it freezes by ${dayWords(f10)}${f50 ? `, and half the time by ${dayWords(f50)}` : ''}. After one cold night there are often two or three more good weeks.`, key: true });
+    add({ id: `garden:cover:${g.year}`, kind: 'cover', day: f10 - 10, until: f50 ?? f10 + 15, beds: [...new Set(soft.map((p) => p.bed.id))], title: 'Watch for the first frost', steps: [`When the forecast says 36°F or less, there can be frost on the leaves. Throw an old sheet over the ${listWords(names.slice(0, 3))} before dark, and take it off in the morning.`, 'Pick everything nearly ripe. Green tomatoes ripen in a paper bag.'], why: `One year in ten it gets down to 32°F by ${dayWords(f10)}${f50 ? `, and half the time by ${dayWords(f50)}` : ''}. A light frost can come a week or two before that, on a clear, still night. After one cold night there are often two or three more good weeks.`, key: true });
+  }
+  const potted = all.filter((p) => !p.bed.open && p.life.in >= jan1 && p.life.in < jan1 + 200 && (p.life.out === null || p.life.out > p.life.in + 60));
+  if (potted.length) {
+    const id = `garden:feedpots:${g.year}`, start = Math.min(...potted.map((p) => p.life.in)) + 28;
+    const every = { days: 14, until: Math.max(start + 14, (f50 ?? jan1 + 290) - 45) };
+    const at = comesRound(start, every, g.done[id] ? toDay(g.done[id]!) : null);
+    const beds = [...new Set(potted.map((p) => p.bed))];
+    add({ id, kind: 'feed', day: at.day, until: Math.max(at.day, every.until), every, done: at.done, beds: beds.map((b) => b.id), where: beds.length > 3 ? `${beds.length} pots` : listWords(beds.map((b) => b.name)), title: 'Feed everything in pots', steps: ['Mix a vegetable fertilizer that dissolves in water, as strong as the label says.', 'Give each pot a good drink of it in place of one watering.', 'If your potting mix came with fertilizer in it, start when the plants stop looking deep green.'], why: 'Every watering washes some of the food out of a pot. A bed holds on to it.' });
+  }
+  const garlic = crop('garlic');
+  const fallIn = garlic && f50 ? plantSchedule(garlic.plant, g.climate, g.year + 1).windows.find((w) => w.kind === 'overwinter')?.bedIn : undefined;
+  if (garlic && fallIn && !all.some((p) => p.crop.id === 'garlic' && p.life.in > jan1 + 200)) {
+    // Anywhere in the ground that had no onions or garlic this year.
+    const bed = [...site.beds.values()].filter((b) => b.open && !(site.byBed.get(b.id) ?? []).some((p) => p.crop.plant.family === garlic.plant.family)).sort((a, b) => soilCubicFeet(b) - soilCubicFeet(a))[0];
+    if (bed) add({ id: `garden:garlic:${g.year}`, kind: 'plantset', plantId: 'garlic', day: fallIn.start, until: fallIn.end, beds: [bed.id], where: bed.name, title: 'Plant garlic for next summer', steps: [renderNoteTokens(plantingLine(garlic.plant.notes.sowing, 'cloves'), 'imperial'), 'Cover the bed with 4 inches of straw once the ground is cold.'], why: `It roots before the ground freezes, sleeps through winter, and is ready next summer. No onions or garlic grew in ${bed.name} this year, so there is no old disease waiting for it.` });
   }
   if (f50) add({ id: `garden:rest:${g.year}`, kind: 'rest', day: f50 + 14, until: f50 + 35, beds: [], title: 'Put the garden to bed', steps: ['Cover bare soil with shredded leaves. Run the mower over them first.', 'Drain the hose, and turn clay pots upside down so they do not crack.'], why: 'Bare soil washes away over the winter. Covered soil is ready to plant in March.' });
   return out;
@@ -316,9 +343,11 @@ export function startAdvice(c: Crop, count: number, hasLights: boolean): StartAd
 
 /** The job that matters most right now: late ones first, then whatever is next. */
 export function nextJob(jobs: Job[], today: DayNum): Job | null {
+  // One that comes round every week is due this week, not at the end of summer.
+  const due = (j: Job) => (j.every ? Math.min(j.until, Math.max(j.day, today) + j.every.days - 1) : j.until);
   const open = jobs.filter((j) => !j.done && j.until >= today - 10);
   const now = open.filter((j) => j.day <= today && j.until >= today && j.kind !== 'pick' && j.kind !== 'bloom');
-  if (now.length) return now.sort((a, b) => a.until - b.until)[0]!;
+  if (now.length) return now.sort((a, b) => due(a) - due(b))[0]!;
   return open.filter((j) => j.day >= today && j.kind !== 'bloom').sort((a, b) => a.day - b.day)[0] ?? null;
 }
 
@@ -327,6 +356,8 @@ export interface Outlook { day: DayNum; minF: number; maxF: number; rainIn: numb
 export function holdFor(job: Job, crop: Crop | undefined, outlook: readonly Outlook[]): string | null {
   if (!['setout', 'buyplant', 'harden', 'sow'].includes(job.kind) || !crop) return null;
   const limit = crop.plant.frost === 'tender' ? 42 : crop.plant.frost === 'half-hardy' ? 30 : 25;
+  // A forecast for this week says nothing about a job next month.
+  if (!outlook.length || job.day > outlook[0]!.day + 7 || job.until < outlook[0]!.day - 10) return null;
   const cold = outlook.slice(0, 7).find((o) => o.minF < limit);
   if (cold && job.kind !== 'sow') return `Wait a few days: ${Math.round(cold.minF)}°F is forecast for the night of ${dayWords(cold.day)}.`;
   const soak = outlook.slice(0, 3).reduce((s, o) => s + o.rainIn, 0);
@@ -335,8 +366,6 @@ export function holdFor(job: Job, crop: Crop | undefined, outlook: readonly Outl
 }
 
 export function actualFor(job: Job, on: string): Partial<NonNullable<Planting['actual']>> | null {
-  void toDay;
-  void dayOfYear;
   if (job.kind === 'indoor') return { startedIndoors: on };
   if (['sow', 'setout', 'buyplant', 'plantset'].includes(job.kind)) return { bedIn: on };
   return null;

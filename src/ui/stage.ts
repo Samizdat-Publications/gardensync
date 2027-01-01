@@ -6,7 +6,8 @@ import type { Bed, Garden, Planting, Prop } from '../garden/model';
 import { inside, soilDepth, soilOutline, toBed, toGarden } from '../garden/shapes';
 import { planted, siteOf, type Planted } from '../garden/site';
 import { crop } from '../science/body';
-import { judge, nearestGood, type Verdict } from '../science/fit';
+import { judge, nearestGood, standAt, type Verdict } from '../science/fit';
+import { followOn, type Follow } from '../science/follow';
 import { sizeOn } from '../science/growth';
 import { sunHoursAt } from '../science/shade';
 import { castersOn, raysOn } from '../garden/site';
@@ -17,8 +18,10 @@ import { Life } from '../world/life';
 import { World } from '../world/world';
 import { linksOf } from '../science/friends';
 import { skyOn } from '../world/sky';
+import { dayWords, plural } from '../science/words';
+import { ours } from './parts';
 import {
-  calm, change, day, doc, highSummer, stopGlide, draft, dragging, garden, held, hint, hour, intro, picked, say, showDay, site, step, sunMap, withBed, withPlanting, withProp, type Held, type Pick,
+  calm, change, day, doc, highSummer, stopGlide, draft, dragging, garden, held, hint, hour, intro, looking, picked, say, showDay, site, step, sunMap, undo, withBed, withPlanting, withProp, type Held, type Pick,
 } from './store';
 
 interface Finger { id: number; x: number; y: number; x0: number; y0: number; touch: boolean }
@@ -60,6 +63,7 @@ export class Stage {
       el.addEventListener(k, f as EventListener, o);
       this.stopAll.push(() => el.removeEventListener(k, f as EventListener, o));
     };
+    ours(canvas);
     on(canvas, 'pointerdown', (e) => this.down(e));
     on(window, 'pointermove', (e) => this.move(e));
     on(window, 'pointerup', (e) => this.up(e));
@@ -71,9 +75,18 @@ export class Stage {
     this.stopAll.push(effect(() => { this.world.calm = calm.value; this.world.view.still = calm.value; }));
     this.stopAll.push(effect(() => { this.world.hour = hour.value; this.world.poke(); }));
     // The opening leaves room for its words; the tools need the whole stage.
-    this.stopAll.push(effect(() => { if (!intro.value) this.world.view.inset = { left: 0, right: 0, top: 0, bottom: 0 }; }));
+    this.stopAll.push(effect(() => { if (!intro.value) this.room(); }));
   }
   destroy(): void { this.stopAll.forEach((f) => f()); this.world.destroy(); }
+
+  /** Keep the garden clear of the tools: down the left side on a wide screen, across the top of a phone. */
+  room(): void {
+    if (intro.peek()) return;
+    const v = this.world.view;
+    v.inset = v.size.w < 700 ? { left: 0, right: 0, top: 54, bottom: 0 } : { left: 84, right: 0, top: 30, bottom: 0 };
+    v.apply();
+    this.world.poke();
+  }
 
   // ---- Showing ----
   private sync(): void {
@@ -109,7 +122,7 @@ export class Stage {
     if (heldOne && h?.what === 'plant') {
       const v = h.verdict;
       const bad = h.over !== null && v !== null && !v.ok;
-      space(heldOne, bad ? CHALK.no : h.over ? CHALK.good : CHALK.white, h.over ? 1.28 : 0.9);
+      space(heldOne, h.later ? CHALK.sun : bad ? CHALK.no : h.over ? CHALK.good : CHALK.white, h.over ? 1.28 : 0.9);
       if (h.over) for (const o of s.byBed.get(h.over) ?? []) if (o.planting.id !== h.planting.id) space(o, CHALK.white, 0.32);
       if (bad) {
         const who = new Set(v.blocks.flatMap((b) => b.who));
@@ -122,6 +135,8 @@ export class Stage {
       const b = s.beds.get(sel.id);
       if (b) { const [x, y] = toGarden(b, sel.x, sel.y); rings.push({ x, y, h: soilDepth(b), r: 4.5, color: CHALK.sun, a: 1.5 }); }
     }
+    // Things that are planned but not in the ground yet on this day, so nobody thinks they are lost.
+    if (step.value === 'plants') for (const p of s.planted.values()) if (d < p.life.in && rings.length < 220) space(p, CHALK.white, 0.3);
     this.marks.setRings(rings);
     const thing = h?.what === 'bed' ? h.bed : h?.what === 'prop' ? h.prop : sel?.kind === 'bed' || sel?.kind === 'spot' ? s.beds.get(sel.id) ?? null : sel?.kind === 'prop' ? s.garden.props.find((p) => p.id === sel.id) ?? null : null;
     this.marks.outline(thing);
@@ -132,38 +147,40 @@ export class Stage {
 
     this.washes(sun, h);
     const open = sel && !h ? `${sel.kind}${sel.id}` : '';
-    if (open !== this.shown) { this.shown = open; if (open) this.reveal(); else if (!h) this.settle(); }
+    if (open !== this.shown) { this.shown = open; if (open) this.reveal(); }
     if (this.first) { this.first = false; this.world.view.frame(this.world.focus(s.garden), true); }
     this.world.poke();
   }
 
   private shown = '';
-  /** What was just picked should not hide behind its own card. */
+  /** What was just picked should not hide behind its own card. Moves as little as it can, and never back again. */
   private reveal(): void {
-    const v = this.world.view, { w } = v.size;
-    if (w < 700) return;
-    const sel = picked.value, s = site.value;
-    const one = sel?.kind === 'plant' ? s.planted.get(sel.id)?.bed : sel?.kind === 'prop' ? s.garden.props.find((p) => p.id === sel.id) : sel ? s.beds.get(sel.id) : undefined;
-    if (!one) return;
-    const a = (one.rot * Math.PI) / 180;
-    const xs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const x = (i! * one.w) / 2, y = (j! * one.l) / 2; return v.project((one.x + x * Math.cos(a) - y * Math.sin(a)) * FT, 0.5, (one.y + x * Math.sin(a) + y * Math.cos(a)) * FT).x; });
-    const free = w - Math.min(372, w * 0.45) - 24;
-    const need = Math.min(Math.max(...xs) - free, Math.max(0, Math.min(...xs) - 76));
-    if (need <= 0) return;
-    const mid = v.size.h / 2;
-    const from = v.hit(w / 2, mid, 0), to = v.hit(w / 2 + need, mid, 0);
-    if (!from || !to) return;
-    this.before ??= { x: v.want.x, z: v.want.z };
-    v.want.x += to.x - from.x; v.want.z += to.z - from.z;
-    this.after = { x: v.want.x, z: v.want.z };
+    // The phone's card changes the size of the garden first.
+    if (this.world.view.size.w < 700) { setTimeout(() => this.bring(), 140); return; }
+    this.bring();
   }
-  private before: { x: number; z: number } | null = null;
-  private after = { x: 0, z: 0 };
-  /** The card closed: go back to where we were looking, unless the person has moved since. */
-  private settle(): void {
-    const v = this.world.view;
-    if (this.before && Math.hypot(v.want.x - this.after.x, v.want.z - this.after.z) < 0.01) { v.want.x = this.before.x; v.want.z = this.before.z; }
-    this.before = null;
+  private bring(): void {
+    const v = this.world.view, { w, h } = v.size;
+    const sel = picked.value, s = site.value;
+    if (!sel || held.value) return;
+    const phone = w < 700;
+    const box = phone ? { x0: 12, x1: w - 12, y0: 60, y1: h - 12 } : { x0: 92, x1: w - Math.min(372, w * 0.45) - 20, y0: 20, y1: h - 20 };
+    let at: { x: number; y: number; w: number; l: number; rot: number; h: number } | undefined;
+    if (sel.kind === 'plant') {
+      const p = s.planted.get(sel.id);
+      if (p) { const [x, y] = toGarden(p.bed, p.planting.x, p.planting.y); const r = Math.max(14, p.crop.body.spreadIn / 2); at = { x, y, rot: 0, w: p.planting.w + r, l: p.planting.l + r, h: soilDepth(p.bed) + (phone ? 6 : sizeOn(p.crop.body, p.life, day.value).h) }; }
+    } else if (sel.kind === 'spot') {
+      const b = s.beds.get(sel.id);
+      if (b) { const [x, y] = toGarden(b, sel.x, sel.y); at = { x, y, rot: 0, w: 30, l: 30, h: b.h }; }
+    } else at = sel.kind === 'bed' ? s.beds.get(sel.id) : s.garden.props.find((p) => p.id === sel.id);
+    if (!at) return;
+    const a = (at.rot * Math.PI) / 180, one = at;
+    const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => {
+      const x = (i! * one.w) / 2, y = (j! * one.l) / 2;
+      const gx = (one.x + x * Math.cos(a) - y * Math.sin(a)) * FT, gz = (one.y + x * Math.sin(a) + y * Math.cos(a)) * FT;
+      return [[gx, 0, gz], [gx, Math.min(one.h, 48) * FT, gz]] as [number, number, number][];
+    });
+    if (v.show(pts, box)) this.world.poke();
   }
 
   /** Where the plant in hand would do well, or how many hours of sun the soil gets. */
@@ -233,7 +250,7 @@ export class Stage {
       const m = list.find((x) => !x.done);
       if (m) {
         m.run(5);
-        this.paint(m.bed.id, m.nx, m.ny, (i) => { const c = m.cells[i]!; return c < 0 ? [0.3, 0.3, 0.3, 0] : c === 0 ? [0.55, 0.1, 0.16, 0.72] : [0.3 + 0.28 * (1 - c), 0.62, 0.16, 0.16 + 0.62 * c]; });
+        this.paint(m.bed.id, m.nx, m.ny, (i) => { const c = m.cells[i]!; return c < 0 ? [0.3, 0.3, 0.3, 0] : m.later[i] && !(h?.what === 'plant' && h.moving) ? [0.93, 0.6, 0.07, 0.62] : c === 0 ? [0.55, 0.1, 0.16, 0.72] : [0.3 + 0.28 * (1 - c), 0.62, 0.16, 0.16 + 0.62 * c]; });
         this.world.poke();
       }
     }
@@ -274,7 +291,7 @@ export class Stage {
   pickAt(x: number, y: number): Pick | null {
     const v = this.world.view;
     const s = site.value;
-    let best: Pick | null = null, score = 1;
+    let best: Pick | null = null, score = Infinity;
     for (const p of s.planted.values()) {
       const size = sizeOn(p.crop.body, p.life, day.value);
       if (size.h <= 0) continue;
@@ -287,31 +304,109 @@ export class Stage {
         const dy = y > a.y ? (y - a.y) / (r * 0.5) : y < top ? (top - y) / (r * 0.4) : 0;
         const q = Math.hypot((x - a.x) / r, dy);
         // Prefer the plant nearer to you when two overlap.
-        const k = q - a.y * 0.0004;
+        // and the one whose middle you hit rather than one whose edge you brushed.
+        const k = q + (0.35 * Math.abs(y - (a.y + top) / 2)) / Math.max(24, a.y - top) - a.y * 0.0004;
         if (q < 1 && k < score) { score = k; best = { kind: 'plant', id: p.planting.id }; }
       }
     }
     if (best) return best;
     const soil = this.soilAt(x, y);
     if (soil) return { kind: 'spot', id: soil.bed.id, x: Math.round(soil.x), y: Math.round(soil.y) };
-    for (const b of [...s.beds.values()].reverse()) {
-      // The walls: try a few heights between the ground and the rim.
-      for (const k of [1, 0.66, 0.33, 0]) {
-        const p = v.hit(x, y, b.h * k * FT);
-        if (!p) continue;
-        const [lx, ly] = toBed(b, p.x / FT, p.z / FT);
-        if (Math.abs(lx) <= b.w / 2 + 1 && Math.abs(ly) <= b.l / 2 + 1) return { kind: 'bed', id: b.id };
+    // The walls of beds and everything else in the yard: whichever box the line of sight meets first.
+    const ray = v.ray(x, y);
+    let far = Infinity, hit: Pick | null = null;
+    const look = (t: Bed | Prop, slack: number) => {
+      const r = (t.rot * Math.PI) / 180, c = Math.cos(r), n = Math.sin(r);
+      const ox = ray.origin.x / FT - t.x, oz = ray.origin.z / FT - t.y;
+      const o = [ox * c + oz * n, ray.origin.y / FT, -ox * n + oz * c], d = [ray.direction.x * c + ray.direction.z * n, ray.direction.y, -ray.direction.x * n + ray.direction.z * c];
+      // A tree is mostly air: take the trunk and the heart of its crown.
+      const k = t.kind === 'prop' && t.what === 'tree' ? 0.55 : 1;
+      const half = [(t.w * k) / 2 + slack, 0, (t.l * k) / 2 + slack];
+      let near = 0, end = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const lo = i === 1 ? -1 : -half[i]!, hi = i === 1 ? Math.max(3, t.h) + slack : half[i]!;
+        if (Math.abs(d[i]!) < 1e-9) { if (o[i]! < lo || o[i]! > hi) return; continue; }
+        const p = (lo - o[i]!) / d[i]!, q = (hi - o[i]!) / d[i]!;
+        near = Math.max(near, Math.min(p, q)); end = Math.min(end, Math.max(p, q));
       }
-    }
-    for (const b of [...s.garden.props].reverse()) {
-      const a = v.project(b.x * FT, 0, b.y * FT), t = v.project(b.x * FT, b.h * FT, b.y * FT);
-      const e = v.project((b.x + Math.cos(v.now.yaw) * Math.max(b.w, 10) * 0.5) * FT, 0, b.y * FT);
-      if (x > a.x - Math.abs(e.x - a.x) - 6 && x < a.x + Math.abs(e.x - a.x) + 6 && y > t.y - 6 && y < a.y + 14) return { kind: 'prop', id: b.id };
-    }
-    return null;
+      if (near < end && near < far) { far = near; hit = { kind: t.kind, id: t.id }; }
+    };
+    // Small things get a little extra, for fingers.
+    for (const b of s.beds.values()) look(b, Math.max(b.w, b.l) < 34 ? 3 : 1);
+    // A crown hangs over half the yard, so a tree is only what you meant when nothing else is under the finger.
+    for (const o of s.garden.props) if (o.what !== 'tree') look(o, Math.min(o.w, o.l) < 8 ? 3 : 0);
+    if (!hit) for (const o of s.garden.props) if (o.what === 'tree') look(o, 0);
+    return hit;
+  }
+  /** What a press means: while arranging beds, a plant or its soil stands for the bed it is in. */
+  private aimAt(x: number, y: number): Pick | null {
+    const t = this.pickAt(x, y);
+    if (!t || step.value !== 'beds' || t.kind === 'bed' || t.kind === 'prop') return t;
+    const id = t.kind === 'plant' ? site.value.planted.get(t.id)?.bed.id : t.id;
+    return id ? { kind: 'bed', id } : null;
+  }
+  /** Whether dragging this moves it. Otherwise the drag moves the view. */
+  private movable(t: Pick, touch: boolean): boolean {
+    const sel = picked.value;
+    if (sel && sel.id === t.id && sel.kind === t.kind) return t.kind !== 'spot';
+    if (t.kind === 'spot') return false;
+    if (t.kind === 'plant') return !touch;
+    const one = t.kind === 'bed' ? site.value.beds.get(t.id) : garden.value.props.find((p) => p.id === t.id);
+    // A finger has to pan as well, so big things need picking first. Pots never fill the screen.
+    return one !== undefined && step.value === 'beds' && (!touch || Math.max(one.w, one.l) < 40);
   }
 
   // ---- Holding ----
+  private press: { make: () => Held; e: PointerEvent; el: HTMLElement; timer: number; off: () => void } | null = null;
+  /**
+   * A press on a shelf. With a mouse, pull it out. With a finger, up and down scrolls the shelf: a pull
+   * sideways or a short hold picks the thing up, and a tap takes it in hand.
+   */
+  pick(make: () => Held, e: PointerEvent, inHand = false): void {
+    if (e.button !== 0) return;
+    this.letGo();
+    const el = e.currentTarget as HTMLElement;
+    const touch = e.pointerType !== 'mouse';
+    if (!touch) e.preventDefault();
+    // Once it is in hand the page must not scroll under it. The listener sits on the pressed thing
+    // itself, which keeps getting touches even after the shelf redraws without it.
+    const still = (t: TouchEvent) => { if (this.mode === 'carry') t.preventDefault(); };
+    const src = e.target as HTMLElement;
+    src.addEventListener('touchmove', still, { passive: false });
+    const moved = (m: PointerEvent) => {
+      if (m.pointerId !== e.pointerId || !this.press) return;
+      const dx = m.clientX - e.clientX, dy = m.clientY - e.clientY;
+      if (touch ? Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3 : Math.hypot(dx, dy) > 5) this.pull();
+      else if (touch && Math.abs(dy) > 12) this.letGo();
+    };
+    const up = (m: PointerEvent) => {
+      if (m.pointerId !== e.pointerId || !this.press) return;
+      const h = this.press.make;
+      this.letGo();
+      // A second tap on what is already in hand puts it back.
+      if (m.type === 'pointerup') { if (inHand) this.drop(); else this.take(h()); }
+    };
+    addEventListener('pointermove', moved, true);
+    addEventListener('pointerup', up, true);
+    addEventListener('pointercancel', up, true);
+    this.press = {
+      make, e, el, timer: touch ? window.setTimeout(() => this.pull(), 280) : 0,
+      off: () => { removeEventListener('pointermove', moved, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); setTimeout(() => src.removeEventListener('touchmove', still), 20000); },
+    };
+  }
+  private pull(): void {
+    const p = this.press;
+    if (!p) return;
+    this.letGo();
+    if (p.el.hasPointerCapture?.(p.e.pointerId)) p.el.releasePointerCapture(p.e.pointerId);
+    this.take(p.make(), p.e);
+  }
+  private letGo(): void {
+    if (!this.press) return;
+    clearTimeout(this.press.timer);
+    this.press.off();
+    this.press = null;
+  }
   /** Take something off the shelf. With an event, the same press can drag it straight out. */
   take(h: Held, e?: PointerEvent): void {
     picked.value = null;
@@ -361,7 +456,8 @@ export class Stage {
       const spot = this.snap(h.planting, under.bed, under.x, under.y, patch);
       const q: Planting = { ...h.planting, ...patch, bedId: under.bed.id, x: spot.x, y: spot.y };
       if (h.over === under.bed.id && h.planting.x === q.x && h.planting.y === q.y && h.verdict) return;
-      held.value = { ...h, over: under.bed.id, planting: q, verdict: judge(siteOf(this.mapBase()), q) };
+      const base = siteOf(this.mapBase()), verdict = judge(base, q);
+      held.value = { ...h, over: under.bed.id, planting: q, verdict, later: verdict.ok || h.moving ? null : followOn(base, q, verdict) };
       return;
     }
     const p = this.groundAt(x, y);
@@ -381,17 +477,13 @@ export class Stage {
   }
   /** Whole inches, and into line with a neighbor when it is nearly there. */
   private snap(p: Planting, bed: Bed, x: number, y: number, patch: { w: number; l: number }): { x: number; y: number } {
-    const lim = (v: number, half: number, size: number) => (half * 2 <= size ? 0 : Math.max(-half + size / 2, Math.min(half - size / 2, v)));
-    const inner = soilOutline(bed);
-    const hw = Math.max(...inner.map((q) => q[0])), hl = Math.max(...inner.map((q) => q[1]));
-    const small = patch.w < 1.5 * (p.spacing ?? 99);
-    let sx = Math.round(lim(x, hw, small ? Math.min(patch.w, 7) : patch.w)), sy = Math.round(lim(y, hl, small ? Math.min(patch.l, 7) : patch.l));
     const lines: { axis: 'x' | 'y'; at: number }[] = [];
     const mates = (site.value.byBed.get(bed.id) ?? []).filter((o) => o.planting.id !== p.id);
     const near = (v: number, list: number[]) => list.filter((q) => Math.abs(q - v) <= 2).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
     const ax = near(x, [0, ...mates.map((m) => m.planting.x)]), ay = near(y, [0, ...mates.map((m) => m.planting.y)]);
-    if (ay !== undefined) { sy = Math.round(ay); lines.push({ axis: 'y', at: sy }); }
-    if (ax !== undefined) { sx = Math.round(ax); lines.push({ axis: 'x', at: sx }); }
+    const [sx, sy] = standAt(bed, { ...patch, plantId: p.plantId, ...(p.spacing ? { spacing: p.spacing } : {}) }, ax ?? x, ay ?? y);
+    if (ay !== undefined && sy === Math.round(ay)) lines.push({ axis: 'y', at: sy });
+    if (ax !== undefined && sx === Math.round(ax)) lines.push({ axis: 'x', at: sx });
     this.marks.guide(bed, lines);
     return { x: sx, y: sy };
   }
@@ -430,11 +522,32 @@ export class Stage {
       return true;
     }
     if (!h.over || !h.verdict) return false;
-    return this.plant(h.planting, h.verdict, h.moving, force);
+    return this.plant(h.planting, h.verdict, h.moving, force, h.later ?? null);
+  }
+
+  /** Set the held bed or thing on open grass beside what is already there, for anyone who would rather not aim. */
+  setDown(): void {
+    const h = held.value;
+    if (!h || h.what === 'plant') return;
+    const t = h.what === 'bed' ? h.bed : h.prop;
+    const g = garden.value;
+    const all = [...g.beds, ...g.props];
+    const half = (o: Bed | Prop) => (Math.round(o.rot / 90) % 2 ? [o.l / 2, o.w / 2] : [o.w / 2, o.l / 2]) as [number, number];
+    const [aw, al] = half(t);
+    const free = (x: number, y: number) => all.every((o) => { const [bw, bl] = half(o); return Math.abs(o.x - x) >= aw + bw + 23 || Math.abs(o.y - y) >= al + bl + 23; });
+    const from = g.beds.at(-1) ?? { x: 0, y: 0, rot: 0, w: 0, l: 0 } as Bed;
+    const [fw, fl] = g.beds.length ? half(from) : [-aw - 30, 0];
+    const spots: [number, number][] = [[from.x + fw + 30 + aw, from.y + fl - al], [from.x - fw - 30 - aw, from.y + fl - al], [from.x, from.y + fl + 30 + al], [from.x, from.y - fl - 30 - al]];
+    for (let r = 48; r < 900; r += 24) for (let i = 0; i < 16; i++) spots.push([from.x + r * Math.cos((i / 8) * Math.PI), from.y + r * Math.sin((i / 8) * Math.PI)]);
+    const [x, y] = (g.beds.length ? spots.find(([a, b]) => free(a, b)) : free(0, 0) ? [0, 0] : spots.find(([a, b]) => free(a, b))) ?? [0, 0];
+    const at = { x: Math.round(x!), y: Math.round(y!) };
+    held.value = h.what === 'bed' ? { ...h, bed: { ...h.bed, ...at } } : { ...h, prop: { ...h.prop, ...at } };
+    this.place();
+    this.whole();
   }
 
   /** Put a planting in the ground if it will do well there; otherwise hop to the nearest place it will. */
-  plant(p: Planting, verdict: Verdict, moving: boolean, force = false): boolean {
+  plant(p: Planting, verdict: Verdict, moving: boolean, force = false, later: Follow | null = null): boolean {
     const c = crop(p.plantId)!;
     const name = c.plant.name.toLowerCase();
     const label = moving ? `moving the ${name}` : `planting the ${name}`;
@@ -443,21 +556,48 @@ export class Stage {
       if (!force) delete clean.forced;
       change(label, withPlanting(garden.value, clean));
     };
+    // Its card opens next and says the same things, so only speak when there is no card.
+    const aloud = held.value !== null && !moving;
+    const many = planted(p, site.value.beds.get(p.bedId) ?? YARD, garden.value)?.at.length ?? 1;
+    const count = many > 1 ? `${many} ${plural(c.plant.name)} planted. ` : '';
     const again = () => { this.hovering = false; if (held.value) { const t = held.value; if (t.what === 'plant' && !moving) held.value = { ...t, planting: { ...t.planting, id: nextId() }, verdict: null, over: null }; else held.value = null; } };
     if (verdict.ok || force) {
       put(force ? { ...p, forced: true } : p);
       again();
       const nice = verdict.goods.find((g) => g.code === 'friend') ?? verdict.goods[0];
       const care = verdict.cautions[0];
-      if (verdict.ok && care) say(care.text, 'plain');
-      else if (verdict.ok && nice) say(nice.text, 'good');
+      if (!aloud || !verdict.ok) { /* the card says it */ }
+      else if (care) say(count + care.text, 'plain');
+      else if (nice || count) say((count + (nice?.text ?? '')).trim(), 'good');
       if (moving) picked.value = { kind: 'plant', id: p.id };
       return true;
     }
     const why = verdict.blocks[0]?.text ?? 'It will not do well there.';
     const base = siteOf(this.mapBase());
+    if (later) {
+      // The soil is only busy for now: plant it to follow what is there.
+      const q = later.planting, one = planted(q, base.beds.get(q.bedId) ?? YARD, garden.value)!;
+      put(q);
+      again();
+      const first = plural(later.after.crop.plant.name), pick = one.phases?.harvest;
+      const sow = one.phases?.indoor ? `Start the seed inside on ${dayWords(one.phases.indoor.start)}, plant it out on ${dayWords(one.life.in)}` : `${q.method === 'direct' ? 'Sow it' : 'Plant it'} on ${dayWords(one.life.in)}`;
+      say(`The ${first} come out around ${dayWords(later.free)}, so this goes in after them. ${sow}${pick ? `, and pick from ${dayWords(pick.start)}` : ''}.`, 'good', [
+        { label: 'Undo', run: undo },
+        { label: 'Find it a place for now', run: () => {
+          undo();
+          const now = nearestGood(siteOf(garden.value), p, 4000);
+          if (!now) { say(`There is no room for it before the ${first} come out.`, 'no'); return; }
+          change(label, withPlanting(garden.value, now.planting));
+          picked.value = { kind: 'plant', id: now.planting.id };
+        } },
+      ]);
+      showDay(Math.max(one.life.in + 30, pick?.start ?? 0), 1400);
+      return true;
+    }
     const near = nearestGood(base, p, 90);
-    const anyway = { label: 'Plant it where I pointed', run: () => { change(`planting the ${name} anyway`, withPlanting(garden.value, { ...p, forced: true })); } };
+    const was = garden.value;
+    // One undo should take the plant away again, so the first try is taken back before this one is made.
+    const anyway = { label: 'Plant it where I pointed', run: () => { if (garden.value !== was) undo(); change(`planting the ${name} anyway`, withPlanting(garden.value, { ...p, forced: true })); } };
     if (near) {
       put(near.planting);
       again();
@@ -490,6 +630,19 @@ export class Stage {
     else say(v.blocks[0]?.text ?? 'It will not do well there.', 'no');
   }
 
+  /** A quarter turn, or a nudge of a few degrees, for whatever is in hand or picked. */
+  turn(by: number): void {
+    const to = (r: number) => (((by % 90 ? Math.round(r / by) * by : Math.round(r / 90) * 90) + by) % 360 + 360) % 360;
+    const h = held.value, s = picked.value, g = garden.value;
+    if (h?.what === 'bed') { const bed = { ...h.bed, rot: to(h.bed.rot) }; held.value = { ...h, bed }; if (draft.value) draft.value = withBed(g, bed); return; }
+    if (h?.what === 'prop') { const prop = { ...h.prop, rot: to(h.prop.rot) }; held.value = { ...h, prop }; if (draft.value) draft.value = withProp(g, prop); return; }
+    if (h) return;
+    const b = s?.kind === 'bed' ? g.beds.find((x) => x.id === s.id) : undefined;
+    if (b) { change(`turning ${b.name}`, withBed(g, { ...b, rot: to(b.rot) }), `turn:${b.id}`); return; }
+    const o = s?.kind === 'prop' ? g.props.find((x) => x.id === s.id) : undefined;
+    if (o) change(`turning the ${o.name.toLowerCase()}`, withProp(g, { ...o, rot: to(o.rot) }), `turn:${o.id}`);
+  }
+
   // ---- Fingers ----
   private down(e: PointerEvent): void {
     const p = this.local(e);
@@ -506,7 +659,7 @@ export class Stage {
     if (e.button === 2 || e.button === 1 || e.altKey) { this.mode = 'orbit'; return; }
     this.mode = 'maybe';
     if (held.value) { this.grab = { dx: 0, dy: 0 }; if (e.pointerType === 'mouse') this.hover(p.x, p.y); this.target = null; return; }
-    this.target = this.pickAt(p.x, p.y);
+    this.target = looking.value ? null : this.aimAt(p.x, p.y);
   }
   private move(e: PointerEvent): void {
     const f = this.fingers.get(e.pointerId);
@@ -514,7 +667,7 @@ export class Stage {
     if (!f) {
       // A mouse with something in hand: it follows without a button down.
       if (e.pointerType === 'mouse' && held.value && e.target === this.canvas) { this.at = { ...p, over: true }; this.grab = { dx: 0, dy: 0 }; this.hover(p.x, p.y); }
-      else if (e.target === this.canvas && e.pointerType === 'mouse') this.canvas.style.cursor = this.pickAt(p.x, p.y) ? 'pointer' : 'grab';
+      else if (e.target === this.canvas && e.pointerType === 'mouse' && !looking.value) { const t = this.aimAt(p.x, p.y); this.canvas.style.cursor = !t ? 'grab' : this.movable(t, false) ? 'move' : 'pointer'; }
       return;
     }
     const was = { x: f.x, y: f.y };
@@ -549,9 +702,7 @@ export class Stage {
     if (this.mode === 'maybe' && far > (f.touch ? 9 : 4)) {
       this.moved = true;
       const t = this.target;
-      const sel = picked.value;
-      // With a mouse, drag anything. With a finger, only what is already selected, or every pan would move a bed.
-      const mine = t && (t.kind === 'spot' ? false : !f.touch || (sel && sel.id === t.id));
+      const mine = t !== null && this.movable(t, f.touch);
       if (held.value && !f.touch) this.mode = 'pan';
       else if (mine && t && !held.value) { this.lift(t, f); this.mode = 'move'; } else this.mode = 'pan';
     }
@@ -621,7 +772,6 @@ export class Stage {
       }
       const t = this.target;
       picked.value = t;
-      if (t?.kind === 'spot' && step.value === 'beds') picked.value = { kind: 'bed', id: t.id };
       if (!t) { picked.value = null; hint.value = null; }
     }
   }

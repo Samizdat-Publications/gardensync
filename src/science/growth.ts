@@ -13,7 +13,13 @@ export interface Life {
   perennial: boolean;
   /** Went in as a plant, not a seed. */
   asPlant: boolean;
+  /** Good growing days it has had by a date, and the date it has had so many. Calendar days when absent. */
+  age?: (day: DayNum) => number;
+  when?: (days: number) => DayNum;
 }
+export const ageOn = (life: Life, day: DayNum): number => (day < life.in ? day - life.in : life.age ? life.age(day) : day - life.in);
+/** The date this plant is as far along as `days` of good growing weather would bring it. */
+export const whenAged = (life: Life, days: number): DayNum => (life.when ? life.when(days) : life.in + Math.round(days));
 
 const MID = { 'fast-early': 0.42, steady: 0.5, late: 0.6 } as const;
 
@@ -50,7 +56,7 @@ const GONE: Size = { h: 0, r: 0, g: 0, stage: 0 };
 
 export function sizeOn(body: Body, life: Life, day: DayNum): Size {
   if (day < life.in || (life.out !== null && day >= life.out)) return GONE;
-  let g = grown(body, day - life.in, life.asPlant);
+  let g = grown(body, ageOn(life, day), life.asPlant);
   if (life.perennial && day - life.in > 200) g = Math.max(g * yearlyLeaf(dayOfYear(day)), 0.08);
   const h = body.heightIn * Math.pow(g, 0.92);
   const r = (body.spreadIn / 2) * Math.pow(g, 0.8);
@@ -81,8 +87,8 @@ export function flowerDays(body: Body, life: Life, day: DayNum): { start: DayNum
   const f = body.flowers;
   if (!f) return null;
   if (typeof f.startDay === 'number' && typeof f.endDay === 'number') {
-    const end = life.in + f.endDay;
-    return { start: life.in + f.startDay, end: life.out === null ? end : Math.min(end, life.out) };
+    const end = whenAged(life, f.endDay);
+    return { start: whenAged(life, f.startDay), end: life.out === null ? end : Math.min(end, life.out) };
   }
   const jan1 = day - dayOfYear(day) + 1;
   const at = (md: string) => {

@@ -2,12 +2,15 @@
 // only ever replaced, never changed in place, so undo is a list of earlier documents.
 import { batch, computed, effect, signal } from '@preact/signals';
 import * as v from 'valibot';
-import { dayFromParts, isIsoDate, isoFromLocal, partsFromDay, toDay, toIso, type DayNum } from '../domain/dates';
+import { dayFromParts, daysInMonth, isIsoDate, isoFromLocal, partsFromDay, toDay, toIso, type DayNum } from '../domain/dates';
 import { emptyGarden, exampleGarden, setYearNow } from '../garden/home';
 import { GardenSchema, type Bed, type Garden, type Planting, type Prop } from '../garden/model';
 import { siteOf } from '../garden/site';
 import { readV8 } from '../platform/v8';
 import { judge, type Verdict } from '../science/fit';
+import { setLastYear } from '../science/rotation';
+import type { Follow } from '../science/follow';
+import { setToday } from '../science/timing';
 import { nextJob, planJobs, type Job } from '../science/plan';
 
 const KEY = 'gardensync.9';
@@ -17,6 +20,7 @@ const LAST = 'gardensync.9.last';
 const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('today');
 export const today = signal<DayNum>(toDay(asked && isIsoDate(asked) ? asked : isoFromLocal(new Date())));
 setYearNow(partsFromDay(today.value).year);
+setToday(today.value);
 /** From October on, people are planning next year. */
 export function planYear(): number {
   const p = partsFromDay(today.value);
@@ -40,16 +44,35 @@ export const brought = mine || typeof localStorage === 'undefined' ? null : read
 const saved = mine ?? brought?.garden ?? null;
 export const fresh = signal(saved === null);
 export const garden = signal<Garden>(saved ?? emptyGarden(planYear()));
-export const lastYear = signal<Garden | null>(typeof localStorage === 'undefined' ? null : load(LAST));
+/** Every year that has been closed, newest first. Each is kept whole, to look back at and to plan around. */
+const YEARS = 'gardensync.9.year.';
+function loadYears(): Garden[] {
+  if (typeof localStorage === 'undefined') return [];
+  const out = new Map<string, Garden>();
+  const add = (g: Garden | null) => { if (g) out.set(`${g.id}.${g.year}`, g); };
+  add(load(LAST));
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(YEARS)) add(load(k)); } } catch { /* private window */ }
+  return [...out.values()].sort((a, b) => b.year - a.year);
+}
+const closed = signal<Garden[]>(loadYears());
+export const years = computed(() => closed.value.filter((g) => g.id === garden.value.id && g.year < garden.value.year));
+export const lastYear = computed<Garden | null>(() => years.value.find((g) => g.year === garden.value.year - 1) ?? null);
+/** Keep a finished year for good. */
+export function keepYear(g: Garden): void {
+  closed.value = [g, ...closed.value.filter((x) => x.id !== g.id || x.year !== g.year)].sort((a, b) => b.year - a.year);
+  try { localStorage.setItem(`${YEARS}${g.id}.${g.year}`, JSON.stringify(g)); } catch { saveFailed.value = true; }
+}
+/** An earlier year on screen, to look at and not to touch. */
+export const looking = signal<Garden | null>(null);
 /** The garden as it looks mid-drag. Never saved. */
 export const draft = signal<Garden | null>(null);
 /** The first thing a newcomer sees: somebody's garden in full summer, before any of the tools. */
 export const intro = signal(saved === null);
 const shownOff = saved === null ? ((g: Garden): Garden => ({ ...g, props: g.props.filter((p) => p.what !== 'tree') }))(exampleGarden(planYear())) : null;
-export const doc = computed(() => draft.value ?? (intro.value && shownOff ? shownOff : garden.value));
-export const site = computed(() => siteOf(doc.value));
+export const doc = computed(() => looking.value ?? draft.value ?? (intro.value && shownOff ? shownOff : garden.value));
+export const site = computed(() => { setLastYear(looking.value ? null : lastYear.value); return siteOf(doc.value); });
 /** The settled garden, for anything slow enough to skip while dragging. */
-export const settled = computed(() => siteOf(garden.value));
+export const settled = computed(() => { setLastYear(lastYear.value); return siteOf(garden.value); });
 export const jobs = computed<Job[]>(() => planJobs(settled.value));
 export const upNext = computed(() => nextJob(jobs.value, today.value));
 export const saveFailed = signal(false);
@@ -60,14 +83,21 @@ const ahead = signal<Step[]>([]);
 export const canUndo = computed(() => past.value.at(-1)?.label ?? null);
 export const canRedo = computed(() => ahead.value.at(-1)?.label ?? null);
 
-/** Change the garden. The label finishes the sentence "Undo ...". */
-export function change(label: string, next: Garden | ((g: Garden) => Garden)): void {
+let joined = { key: '', at: 0 };
+/**
+ * Change the garden. The label finishes the sentence "Undo ...". Changes that share a `join` key and
+ * come quickly after each other, like holding down a plus button, count as one.
+ */
+export function change(label: string, next: Garden | ((g: Garden) => Garden), join = ''): void {
   const g = garden.value;
   const n = typeof next === 'function' ? next(g) : next;
   batch(() => {
     draft.value = null;
+    looking.value = null;
     if (n === g) return;
-    past.value = [...past.value.slice(-79), { before: g, label }];
+    const t = Date.now();
+    if (!(join && joined.key === join && t - joined.at < 1400 && past.value.length)) past.value = [...past.value.slice(-79), { before: g, label }];
+    joined = { key: join, at: t };
     ahead.value = [];
     garden.value = n;
     fresh.value = false;
@@ -76,10 +106,12 @@ export function change(label: string, next: Garden | ((g: Garden) => Garden)): v
 export function undo(): void {
   const s = past.value.at(-1);
   if (!s) return;
+  joined = { key: '', at: 0 };
   batch(() => {
     past.value = past.value.slice(0, -1);
     ahead.value = [...ahead.value, { before: garden.value, label: s.label }];
     draft.value = null;
+    looking.value = null;
     garden.value = s.before;
     tidySelection();
   });
@@ -90,6 +122,7 @@ export function redo(): void {
   batch(() => {
     ahead.value = ahead.value.slice(0, -1);
     past.value = [...past.value, { before: garden.value, label: s.label }];
+    looking.value = null;
     garden.value = s.before;
     tidySelection();
   });
@@ -121,8 +154,21 @@ export function saveNow(): void {
   clearTimeout(timer);
   if (!fresh.value) save(garden.value);
 }
+const BEFORE = 'gardensync.9.before';
+/** The last garden that was cleared away, kept so that a wrong tap is never the end of it. */
+export const before = signal<Garden | null>(typeof localStorage === 'undefined' ? null : load(BEFORE));
+export const EXAMPLE = 'Example backyard';
+/** True while the garden on screen is the one we made, not theirs. */
+export const isExample = computed(() => garden.value.name === EXAMPLE);
+function setAside(): void {
+  const g = garden.value;
+  if (!g.beds.length || g.name === EXAMPLE) return;
+  before.value = g;
+  try { localStorage.setItem(BEFORE, JSON.stringify(g)); } catch { /* the undo button still has it */ }
+}
 /** Put a whole garden in place: opened from a file, the example, or a clean slate. */
 export function open(g: Garden, label = 'opening a garden'): void {
+  setAside();
   batch(() => {
     picked.value = null;
     held.value = null;
@@ -132,12 +178,13 @@ export function open(g: Garden, label = 'opening a garden'): void {
 }
 export function nextYear(): void {
   const g = garden.value;
-  try { localStorage.setItem(LAST, JSON.stringify(g)); } catch { saveFailed.value = true; }
-  lastYear.value = g;
+  keepYear(g);
   const year = g.year + 1;
   const at = siteOf(g);
   change('starting a new year', {
     ...g, year, done: {}, picked: [],
+    // Whatever grew something has soil in it already.
+    beds: g.beds.map((b) => (!b.full && at.byBed.get(b.id)?.length ? { ...b, full: true } : b)),
     plantings: g.plantings.flatMap((p) => {
       const one = at.planted.get(p.id);
       if (!one || p.actual?.failed) return [];
@@ -153,12 +200,39 @@ export function nextYear(): void {
 export type StepName = 'beds' | 'plants' | 'year';
 export const step = signal<StepName>('beds');
 /** An empty yard starts in June, green and ready; a planned one starts today. */
-export const day = signal<DayNum>(garden.value.beds.length ? today.value : dayFromParts(garden.value.year, 6, 12));
+const within = (d: DayNum, y: number) => Math.max(dayFromParts(y, 1, 1), Math.min(dayFromParts(y, 12, 31), d));
+/** Today, or the nearest day of the year being planned. */
+export const home = computed(() => within(today.value, garden.value.year));
+export const day = signal<DayNum>(garden.value.beds.length ? home.value : dayFromParts(garden.value.year, 6, 12));
+let planned = garden.value.year;
+// The calendar follows the garden into another year, or the beds would be drawn on a day before anything was planted.
+effect(() => {
+  const y = garden.value.year;
+  if (y === planned) return;
+  planned = y;
+  const p = partsFromDay(day.peek());
+  day.value = dayFromParts(y, p.month, Math.min(p.day, daysInMonth(y, p.month)));
+});
+let cameFrom: DayNum | null = null;
+/** Open an earlier year, or null to come back to this one. */
+export function lookAt(g: Garden | null): void {
+  stopGlide();
+  batch(() => {
+    picked.value = null;
+    held.value = null;
+    hint.value = null;
+    draft.value = null;
+    toast.value = null;
+    if (g && !looking.value) cameFrom = day.value;
+    looking.value = g;
+    day.value = g ? dayFromParts(g.year, 7, 24) : cameFrom ?? home.value;
+  });
+}
 export type Pick = { kind: 'bed' | 'prop' | 'plant'; id: string } | { kind: 'spot'; id: string; x: number; y: number };
 export const picked = signal<Pick | null>(null);
 
 export type Held =
-  | { what: 'plant'; plantId: string; planting: Planting; over: string | null; verdict: Verdict | null; moving: boolean }
+  | { what: 'plant'; plantId: string; planting: Planting; over: string | null; verdict: Verdict | null; moving: boolean; later?: Follow | null }
   | { what: 'bed'; preset: string; size: number; bed: Bed; moving: boolean }
   | { what: 'prop'; prop: Prop; moving: boolean };
 /** In the gardener's hand: following the pointer until it is put down. */
@@ -166,13 +240,21 @@ export const held = signal<Held | null>(null);
 /** True while a press is carrying it, rather than waiting for a tap. */
 export const dragging = signal(false);
 
-export interface Toast { id: number; text: string; tone: 'plain' | 'no' | 'good'; act?: { label: string; run: () => void } }
+/** On a phone: how much of the screen the shelf takes. */
+export const sheet = signal<'low' | 'mid' | 'tall'>('mid');
+
+export interface Act { label: string; run: () => void }
+export interface Toast { id: number; at: number; text: string; tone: 'plain' | 'no' | 'good'; acts: Act[] }
 export const toast = signal<Toast | null>(null);
 let toastN = 0;
-export function say(text: string, tone: Toast['tone'] = 'plain', act?: Toast['act'], ms = 6500): void {
+/** Refusals, and anything with a button, stay until the next tap. The rest leave by themselves once read. */
+export const stays = (t: Toast) => t.tone === 'no' || t.acts.length > 0;
+export function say(text: string, tone: Toast['tone'] = 'plain', act?: Act | Act[], ms?: number): void {
   const id = ++toastN;
-  toast.value = { id, text, tone, ...(act ? { act } : {}) };
-  setTimeout(() => { if (toast.value?.id === id) toast.value = null; }, act ? ms + 3500 : ms);
+  const t: Toast = { id, at: Date.now(), text, tone, acts: act ? [act].flat() : [] };
+  toast.value = t;
+  // About as long as it takes to read twice.
+  setTimeout(() => { if (toast.value?.id === id) toast.value = null; }, ms ?? (stays(t) ? 45000 : Math.max(5000, 2500 + text.length * 75)));
 }
 
 export type Sheet = null | 'settings' | 'print' | 'fill';
@@ -205,7 +287,7 @@ export function showDay(to: DayNum, ms = 900): void {
 }
 export function stopGlide(): void { cancelAnimationFrame(glide); }
 /** The height of summer: most things are at full size. */
-export const highSummer = computed(() => dayFromParts(garden.value.year, 7, 24));
+export const highSummer = computed(() => dayFromParts(doc.value.year, 7, 24));
 
 // ---- Reading ----
 export const selectedPlanted = computed(() => {

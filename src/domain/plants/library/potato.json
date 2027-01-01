@@ -6,8 +6,8 @@
   "family": "Solanaceae",
   "lifecycle": "annual",
   "frost": "half-hardy",
-  "temp": { "minC": 10, "maxC": 21 },
-  "soilMinC": 10,
+  "temp": { "minC": 10, "maxC": 24 },
+  "soilMinC": 7,
   "sun": "full",
   "water": "medium",
   "density": { "perSquare": 1 },
@@ -17,17 +17,19 @@
   "shadeTolerant": false,
   "maturity": { "days": 90, "from": "transplant" },
   "methods": {
-    "plant": { "weeks": [-4, 0], "what": "seed potatoes" }
+    "plant": { "weeks": [-3, 1], "what": "seed potatoes" }
   },
   "harvest": { "type": "once", "windowDays": 28 },
   "yield": { "amount": 1000, "unit": "g", "per": "plant" },
   "glyph": { "form": "tuber", "color": "#b8935a" },
   "notes": {
-    "sowing": "Plant seed potatoes, whole or cut into pieces with two or three eyes, {cm:10} to {cm:15} deep, from 4 weeks before your last frost up to the frost date, once the soil is at least {c:10}. Sprouting them in a bright, cool room for 4 to 6 weeks first gives an earlier crop.",
+    "sowing": "Plant seed potatoes, whole or cut into pieces with two or three eyes, {cm:10} to {cm:15} deep, from 3 weeks before your last frost to a week after it, once the soil is at least {c:7} and crumbles in your hand. Sprouting them in a bright, cool room for 4 to 6 weeks first gives an earlier crop.",
     "care": "Earth up when shoots reach about {cm:23}, leaving the tips showing, and repeat every few weeks until the ridge is {cm:20} to {cm:30} high: exposed tubers turn green and toxic. Cover new shoots if frost is forecast. Water about {cm:2.5} a week.",
     "harvest": "Dig new potatoes 7 to 8 weeks after planting, around flowering. For storage, wait until the tops die back, cure at {c:15} to {c:18} for 10 days, then store cool and dark."
   },
   "sources": [
+    { "title": "Penn State Extension: Potatoes in the garden and the kitchen", "url": "https://extension.psu.edu/potatoes-in-the-garden-and-the-kitchen" },
+    { "title": "Ohio State University Extension, Fairfield County: Ohio gardening calendar", "url": "https://fairfield.osu.edu/sites/fairfield/files/imce/AgPDFs/OH%20Garden_20Calendar_2.pdf" },
     { "title": "University of Minnesota Extension: Growing potatoes in home gardens", "url": "https://extension.umn.edu/vegetables/growing-potatoes" },
     { "title": "Royal Horticultural Society: How to grow potatoes", "url": "https://www.rhs.org.uk/vegetables/potatoes/grow-your-own" },
     { "title": "North Dakota State University Extension: Dakota Gardener: How to plant potatoes", "url": "https://www.ag.ndsu.edu/news/columns/dakota-gardener/dakota-gardener-how-to-plant-potatoes" },

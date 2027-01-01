@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils } from './three-extras';
 import type { Bed, Material } from '../garden/model';
-import { outline, soilDepth, WALL, type Pt } from '../garden/shapes';
+import { outline, boxDepth, soilDepth, WALL, type Pt } from '../garden/shapes';
 import { FT, soilSurface, surface } from './paint';
 import type { Art } from './art';
 
@@ -27,7 +27,7 @@ const SKIN: Record<Material, Skin> = {
   brick: { tex: 'brick', u: 2, v: 1.6, tint: '#b8563c', rim: 'flat' },
   stone: { tex: 'stone', u: 2.6, v: 2.6, rim: 'flat' },
   terracotta: { tex: 'terracotta', u: 1.6, v: 1.6, rim: 'lip', taper: 0.72 },
-  glazed: { tex: 'terracotta', u: 1.6, v: 1.6, tint: '#3f7f86', rim: 'lip', taper: 0.76 },
+  glazed: { tex: 'painted', u: 1.6, v: 1.6, tint: '#2f5f9e', rim: 'lip', taper: 0.76 },
   plastic: { tex: 'painted', u: 9, v: 30, tint: '#5f6a58', rim: 'lip', taper: 0.84 },
   bucket: { tex: 'painted', u: 9, v: 30, tint: '#ffffff', rim: 'lip', taper: 0.86 },
   fabric: { tex: 'fabric', u: 1.4, v: 1.4, rim: 'fold', taper: 0.96 },
@@ -213,7 +213,7 @@ export function buildBed(b: Bed, art: Art): BedMesh {
   const both = surface({ map, ...(tint ? { tint } : {}), side: THREE.DoubleSide, ground: 0.2 });
   const parts: THREE.BufferGeometry[] = [];
   const table = b.preset === 'table-bed';
-  const y0 = table ? b.h - 10 : 0;
+  const y0 = table ? b.h - boxDepth(b) : 0;
   const top = b.h;
   const taper = skin.taper ?? 1;
   const soilY = b.material === 'mound' ? Math.max(0.6, b.h) : soilDepth(b);

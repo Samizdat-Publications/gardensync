@@ -277,7 +277,7 @@ describe('Edinburgh (short, cool season)', () => {
     const potato = win(sched('potato', 'edinburgh'), 'spring', 'plant')!;
     expect(potato.bedIn.start).toBeLessThanOrEqual(d('2027-03-31'));
     expect(potato.harvest.start).toBeGreaterThanOrEqual(d('2027-06-01'));
-    expect(potato.harvest.end).toBeLessThanOrEqual(d('2027-07-31'));
+    expect(potato.harvest.end).toBeLessThanOrEqual(d('2027-09-10'));
   });
 });
 

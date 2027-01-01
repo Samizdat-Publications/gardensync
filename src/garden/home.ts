@@ -80,8 +80,8 @@ export function exampleGarden(year: number, climate: Town = eastCanton()): Garde
   // Tall things along the north, so nobody stands in their shade.
   const a = bed('wood-bed', 0, -66, -44, 'Salsa bed');
   for (const x of [-36, -12, 12, 36]) plant(a, 'tomato', x, -12, 20, 20);
-  for (const x of [-38, -22]) plant(a, 'pepper', x, 13, 15, 16);
-  plant(a, 'basil', -3, 13, 20, 12);
+  for (const x of [-38, -20]) plant(a, 'pepper', x, 13, 16, 16);
+  plant(a, 'basil', -1, 13, 18, 12);
   plant(a, 'marigold', 13, 15, 10, 10);
   plant(a, 'onion', 33, 13, 24, 16);
 

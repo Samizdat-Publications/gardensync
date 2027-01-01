@@ -33,8 +33,8 @@
   "methods": {
     "indoor": {
       "ageWeeks": [
-        8,
-        12
+        7,
+        10
       ]
     },
     "transplant": {
@@ -71,11 +71,15 @@
     "color": "#c9873a"
   },
   "notes": {
-    "sowing": "Start seed indoors 8 to 12 weeks before planting out, {cm:1.3} deep. Plant transplants or sets 2 to 4 weeks before your last frost, sets {cm:2} deep with the tips showing. Small sets bolt less than large ones.",
+    "sowing": "Start seed indoors 7 to 10 weeks before planting out, {cm:1.3} deep. Plant transplants or sets 2 to 4 weeks before your last frost, sets {cm:2} deep with the tips showing. Small sets bolt less than large ones.",
     "care": "Bulbs form in response to day length: choose long-day types for high latitudes, short-day types near the tropics, and intermediate types in between. Plants need plenty of leaf before bulbing starts, so plant early, keep weeded, and stop watering once bulbs swell.",
     "harvest": "Lift when about half the tops have fallen over. Cure in a warm, airy, dry place for 2 to 4 weeks until the necks are tight, then store cool and dry."
   },
   "sources": [
+    {
+      "title": "Ohio State University Extension: Growing onions in the garden",
+      "url": "https://cfaes.osu.edu/fact-sheet/growing-onions-garden"
+    },
     {
       "title": "University of Minnesota Extension: Growing onions in home gardens",
       "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-onions"

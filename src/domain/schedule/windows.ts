@@ -3,6 +3,7 @@
 // This is the code behind every date the gardener sees. It follows docs/v8/SCHEDULE_SPEC.md section
 // by section; the "Changes during build" section at the end of that file lists every place it differs
 // from the first draft and why. All arithmetic is on integer day numbers.
+import { afterGoodDays } from './warmth';
 import { nextMonthDayAfter, type DayNum, type DayRange } from '../dates';
 import type { ClimateProfile } from '../climate/types';
 import type { Plant } from '../plants/schema';
@@ -51,7 +52,7 @@ const DEFAULT_AGE_WEEKS = 4;
 /** Harvests shorter than this are not viable (section 4). */
 const MIN_HARVEST_DAYS = 7;
 /** Fall factor: shortening days slow growth (section 6). */
-const FALL_EXTRA_DAYS = 14;
+export const FALL_EXTRA_DAYS = 14;
 /** Tender fall crops get at least this much picking before frost (section 6). */
 const TENDER_FALL_PICKING = 21;
 /** Flowering point as a share of the time from bed-in to first harvest (section 5.5). */
@@ -66,6 +67,14 @@ const IN_RANGE_SHARE = 0.85;
 const NEAR_PEAK_C = 2;
 /** A spring window pushed past its published end keeps this many days (section 5.4). */
 const MIN_WINDOW_DAYS = 14;
+/**
+ * The top few inches of soil in spring sun run warmer than the air's daily mean, a raised bed more so.
+ * With this, squash and cucumbers land just after the middle of May in north-east Ohio, where Ohio
+ * State's calendar has them (docs/v9/research/extension-numbers.md). Crops content with 16 C are held
+ * back by cold nights rather than cold soil, so they still wait for the air.
+ */
+const SOIL_OVER_AIR_C = 2;
+const airFor = (soilC: number) => (soilC >= 18 ? soilC - SOIL_OVER_AIR_C : soilC);
 /** A tender planting is too cool when more than this share of its days to harvest sit below its range. */
 const COOL_SHARE = 0.5;
 
@@ -131,6 +140,16 @@ export function daysToHarvest(plant: Plant, method: Method): number {
   if (method === 'plant') return days;
   if (from === 'transplant') return method === 'transplant' ? days : days + 7 * ageMin;
   return method === 'direct' ? days : Math.max(MIN_DAYS_AFTER_TRANSPLANT, days - 7 * ageMin + 7);
+}
+
+/**
+ * First day of harvest for a planting bedded in on day d: its days to harvest counted in good growing
+ * days (warmth.ts). A fall planting starts in warm soil and slows at the end instead, which
+ * FALL_EXTRA_DAYS stands for.
+ */
+function readyOn(ctx: Ctx, method: Method, d: DayNum, fall: boolean): DayNum {
+  const days = daysToHarvest(ctx.plant, method);
+  return fall ? d + days + FALL_EXTRA_DAYS : afterGoodDays(ctx.plant, ctx.temps, d, days);
 }
 
 // ---- Section 4: caps and harvests -----------------------------------------------------------------
@@ -210,7 +229,7 @@ function temperatureCap(ctx: Ctx, M: DayNum): Cap {
 
 function harvestFor(ctx: Ctx, refs: SeasonRefs, method: Method, d: DayNum, fall: boolean): HarvestResult {
   const { plant, temps } = ctx;
-  let M = d + daysToHarvest(plant, method) + (fall ? FALL_EXTRA_DAYS : 0);
+  let M = readyOn(ctx, method, d, fall);
   const temperature = ctx.mode === 'temperature';
   const frost = temperature ? temperatureCap(ctx, M) : frostCap(ctx, refs);
   if (!frost) return { ok: false, reason: { code: 'needs-town' } };
@@ -265,7 +284,7 @@ type HeatFail = { what: 'fruit-set' | 'bolting'; tempC: number } | null;
 function heatFail(ctx: Ctx, method: Method, d: DayNum, fall: boolean): HeatFail {
   const { plant, temps } = ctx;
   if (!temps) return null;
-  const M = d + daysToHarvest(plant, method) + (fall ? FALL_EXTRA_DAYS : 0);
+  const M = readyOn(ctx, method, d, fall);
   const fs = plant.fruitSetMaxC;
   if (fs !== undefined) {
     // Fall windows wait out the heat in harvestFor instead of being dropped.
@@ -289,7 +308,7 @@ function heatFail(ctx: Ctx, method: Method, d: DayNum, fall: boolean): HeatFail 
 function tooCool(ctx: Ctx, method: Method, d: DayNum, fall: boolean): boolean {
   const { plant, temps } = ctx;
   if (plant.frost !== 'tender' || !temps) return false;
-  const M = d + daysToHarvest(plant, method) + (fall ? FALL_EXTRA_DAYS : 0);
+  const M = readyOn(ctx, method, d, fall);
   let cool = 0;
   for (let x = d; x <= M; x++) if (tMean(temps, x) < plant.temp.minC - 1) cool++;
   return cool > COOL_SHARE * (M - d + 1);
@@ -398,7 +417,7 @@ function springWindow(ctx: Ctx, method: Method, out: Built): ScheduleWindow | nu
   // Soil guard. Direct sowing: spec 5.3. Tender transplants and plantings: the same cold soil stalls them.
   const soil = soilNeed(plant, method);
   if (temps && soil !== null) {
-    const warm = firstMeanAtLeast(temps, refs.start, refs.W, soil);
+    const warm = firstMeanAtLeast(temps, refs.start, refs.W, airFor(soil));
     if (warm === null) {
       if (method === 'direct') {
         out.notViable.push({ kind: 'spring', method, reason: { code: 'soil-never-warm', tempC: soil, method } });
@@ -527,7 +546,7 @@ function fallWindow(ctx: Ctx, method: Method, spring: ScheduleWindow | undefined
   const soil = plant.soilMinC;
   if (method === 'direct' && soil !== undefined && soil >= 10 && ctx.temps) {
     // Seed sown into soil that never warms enough does not come up in autumn either.
-    if (firstMeanAtLeast(ctx.temps, refs.start, refs.end, soil) === null) {
+    if (firstMeanAtLeast(ctx.temps, refs.start, refs.end, airFor(soil)) === null) {
       out.notViable.push({ kind: 'fall', method, reason: { code: 'soil-never-warm', tempC: soil, method } });
       return null;
     }
@@ -595,7 +614,7 @@ function addSuccession(ctx: Ctx, windows: ScheduleWindow[]): void {
   const last = fb ? fb.latest : cap ? cap.day - daysToHarvest(plant, method) - MIN_HARVEST_DAYS : spring.bedIn.end;
   const warm =
     temps && method === 'direct' && plant.soilMinC !== undefined && plant.soilMinC >= 10
-      ? firstMeanAtLeast(temps, refs.start, refs.W, plant.soilMinC)
+      ? firstMeanAtLeast(temps, refs.start, refs.W, airFor(plant.soilMinC))
       : null;
 
   const groups: DayNum[][] = [];

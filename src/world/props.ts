@@ -7,7 +7,7 @@ import { FRAG_PARS, FT, VERT_PARS, shared, surface, withLights } from './paint';
 
 /** Shares of the year's looks, 0 to 1. What is left over is summer. */
 export interface Season { dormant: number; snow: number; spring: number; fall: number }
-export interface PropMesh { group: THREE.Group; key: string; season?: (s: Season) => void }
+export interface PropMesh { group: THREE.Group; key: string; season?: (s: Season) => void; /** 0 solid to 1 see-through, for a crown hanging in front of the beds. */ thin?: (v: number) => void }
 
 export function propKey(p: Prop): string {
   return [p.what, p.w, p.l, p.h, p.color ?? ''].join('|');
@@ -372,10 +372,12 @@ function shed(k: Kit, p: Prop): void {
   window_(k, -w * 0.25, f + dh * 0.64, b, ww, Math.min(ww * 1.1, dh * 0.42));
 }
 
+/** Soft gray-green clapboard: plainly a house, and quiet behind flowers. */
+const HOUSE = '#c9d2cb';
 /** A piece of the house: stone foot, siding, one window, and the eave with its gutter. */
 function wall(k: Kit, p: Prop): void {
   const { w, l, h } = p;
-  const { look, uv } = siding(p);
+  const { look, uv } = siding({ ...p, color: p.color ?? HOUSE });
   const b = l / 2, foot = Math.min(16, h * 0.13), eave = Math.min(12, h * 0.12);
   const rise = Math.min(h * 0.16, (l + eave) * 0.5), top = h - rise;
   k.block({ tex: 'stone', ground: 0.3 }, [0, foot / 2, 0], w, foot, l, 3);
@@ -621,6 +623,7 @@ function tree(p: Prop, art: Art): PropMesh {
     uFall: { value: art.picture('things/tree-fall.webp') },
     uWinter: { value: art.picture('things/tree-winter.webp') },
     uMix: { value: mix },
+    uThin: { value: 0 },
     uSize: { value: new THREE.Vector3(W, H, spread / 2) },
     uSunDir: shared.uSun,
   };
@@ -632,9 +635,10 @@ function tree(p: Prop, art: Art): PropMesh {
     fragmentShader: /* glsl */ `
       ${FRAG_PARS}
       ${TREE_SAMPLE}
+      uniform float uThin;
       void main() {
         vec4 t = tree(uNoise, vP);
-        float a = clamp((t.a - 0.4) / max(fwidth(t.a), 0.02) + 0.5, 0.0, 1.0);
+        float a = clamp((t.a - 0.4) / max(fwidth(t.a), 0.02) + 0.5, 0.0, 1.0) * (1.0 - 0.76 * uThin * smoothstep(0.0, 0.07, vUp));
         if (a < 0.02) discard;
         vec3 paint = t.rgb * mix(0.72, 1.0, smoothstep(0.0, 0.12, vUp));
         float n = texture2D(uNoise, vP * 2.3).g;
@@ -666,11 +670,37 @@ function tree(p: Prop, art: Art): PropMesh {
   return {
     group, key: propKey(p),
     season: (s) => { mix.set(s.spring, Math.max(0, 1 - s.spring - s.fall - s.dormant), s.fall, s.dormant); },
+    thin: (v) => { own.uThin.value = v; },
   };
 }
 
+/** Poured concrete in panels, or paving slabs when it has been given a color. Lies almost flat on the grass. */
+function patio(k: Kit, p: Prop): void {
+  const look: Look = { tex: 'stone', tint: p.color ?? '#e4e1d8', ground: 0.02 };
+  const nx = Math.max(1, Math.round(p.w / 48)), nz = Math.max(1, Math.round(p.l / 48));
+  const a = p.w / nx, b = p.l / nz, h = Math.max(0.8, p.h);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    k.block(look, [-p.w / 2 + a * (i + 0.5), h / 2 + k.off(0.06), -p.l / 2 + b * (j + 0.5)], a - 0.7, h, b - 0.7, 5.5);
+  }
+}
+
+/** A deck or balcony railing: posts, two rails and slim pickets that let most of the light through. */
+function railing(k: Kit, p: Prop): void {
+  const look: Look = p.color ? { ...WHITE, tint: p.color } : WHITE;
+  const { w, h } = p, bays = Math.max(1, Math.ceil(w / 72));
+  for (let i = 0; i <= bays; i++) {
+    const x = -w / 2 + 1.75 + (i / bays) * (w - 3.5);
+    k.board(look, [x, 0, 0], [x, h + 1, 0], 3.5, 3.5, X);
+    k.block(look, [x, h + 1.5, 0], 4.6, 1, 4.6);
+  }
+  k.board(look, [-w / 2, h - 1, 0], [w / 2, h - 1, 0], 2.2, 3.2, Y);
+  k.board(look, [-w / 2, 4, 0], [w / 2, 4, 0], 2.2, 1.6, Y);
+  const n = Math.max(2, Math.round(w / 5));
+  for (let i = 1; i < n; i++) { const x = -w / 2 + (w / n) * i; k.board(look, [x, 4, 0], [x, h - 1.5, 0], 1.2, 1.2, X); }
+}
+
 const BUILD: Record<Exclude<Prop['what'], 'tree'>, (k: Kit, p: Prop) => void> = {
-  aframe, trellis, arch, fence, shed, wall, barrel, compost, bench, path, spigot,
+  aframe, trellis, arch, fence, shed, wall, barrel, compost, bench, path, spigot, patio, railing,
 };
 
 export function buildProp(p: Prop, art: Art): PropMesh {

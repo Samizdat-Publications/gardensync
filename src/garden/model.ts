@@ -37,13 +37,17 @@ export const BedSchema = v.object({
   arm: v.optional(Size),
   material: v.picklist(MATERIALS),
   color: v.optional(v.string()),
+  /** Depth of the box itself, when it stands on legs. */
+  box: v.optional(v.pipe(v.number(), v.minValue(3), v.maxValue(60))),
+  /** Already has its soil, so the shopping list leaves it out. */
+  full: v.optional(v.boolean()),
   /** Open to the ground below, so roots can go deeper than the walls. */
   open: v.boolean(),
   note: v.optional(v.pipe(v.string(), v.maxLength(2000))),
 });
 export type Bed = v.InferOutput<typeof BedSchema>;
 
-export const PROPS = ['trellis', 'aframe', 'arch', 'fence', 'shed', 'wall', 'tree', 'barrel', 'compost', 'bench', 'path', 'spigot'] as const;
+export const PROPS = ['trellis', 'aframe', 'arch', 'fence', 'shed', 'wall', 'tree', 'barrel', 'compost', 'bench', 'path', 'spigot', 'patio', 'railing'] as const;
 export type PropKind = (typeof PROPS)[number];
 export const PropSchema = v.object({
   id: Id,

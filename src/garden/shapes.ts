@@ -107,17 +107,23 @@ export function soilOutline(b: Bed): Pt[] {
 /** Pots and buckets narrow toward the bottom; beds do not. */
 const TAPER: Partial<Record<Material, number>> = { terracotta: 0.78, glazed: 0.8, bucket: 0.88, plastic: 0.82 };
 
-/** Soil depth, inches: soil sits an inch or two below the rim. */
+/** Height of the soil's surface above the ground, inches: it sits an inch or two below the rim. */
 export function soilDepth(b: Bed): number {
   return b.h <= 2 ? b.h : Math.max(1, b.h - (b.h > 14 ? 2 : 1));
 }
+/** The box of a bed on legs is much shallower than the bed is tall. */
+export const boxDepth = (b: Bed): number => Math.min(b.h, b.box ?? (b.preset === 'table-bed' ? 10 : b.h));
+/** How thick the layer of soil is, inches. */
+export function soilThick(b: Bed): number {
+  return boxDepth(b) < b.h ? Math.max(1, boxDepth(b) - 1) : soilDepth(b);
+}
 /** Depth roots can use: beds open to the ground get a foot of whatever is below. */
 export function rootDepth(b: Bed): number {
-  return soilDepth(b) + (b.open ? 12 : 0);
+  return soilThick(b) + (b.open ? 12 : 0);
 }
 export function soilCubicFeet(b: Bed): number {
   const t = TAPER[b.material] ?? 1;
-  return (polyArea(soilOutline(b)) * soilDepth(b) * (1 + t + t * t)) / 3 / 1728;
+  return (polyArea(soilOutline(b)) * soilThick(b) * (1 + t + t * t)) / 3 / 1728;
 }
 export function soilGallons(b: Bed): number {
   return soilCubicFeet(b) * 7.48052;

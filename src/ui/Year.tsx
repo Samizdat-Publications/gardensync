@@ -12,12 +12,12 @@ import { rotationWarnings } from '../science/rotation';
 import { shoppingList, SHOP_GROUP_NAMES, type ShopGroup } from '../science/shopping';
 import { trial } from '../science/suggest';
 import { judge } from '../science/fit';
-import { waterBeds, weekPlan } from '../science/water';
+import { normalDay, waterBeds, weekPlan } from '../science/water';
 import { cap, dayShort, dayWords, monthWords } from '../science/words';
 import { forecast } from './weather-now';
 import { printPlan } from './print';
 import { Fig, Icon, money } from './parts';
-import { change, day, garden, jobs, lastYear, picked, settled, showDay, step, today, upNext, withPlanting } from './store';
+import { change, day, garden, jobs, lastYear, lookAt, nextYear, picked, planYear, say, settled, sheet, showDay, step, today, undo, upNext, withPlanting, years } from './store';
 
 type Part = 'jobs' | 'water' | 'shopping' | 'harvest';
 export const part = signal<Part>('jobs');
@@ -27,6 +27,12 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WARM: Job['kind'][] = ['indoor', 'sow', 'setout', 'buyplant', 'plantset'];
 /** Ticking a job also writes down the day it really happened, and the later jobs move with it. */
 export function tick(j: Job, on: boolean): void {
+  write(j, on);
+  if (!on || !j.every) return;
+  const now = jobs.value.find((x) => x.id === j.id);
+  if (now && !now.done) say(`Done for now. Next time: ${dayWords(now.day)}.`, 'good', { label: 'Undo', run: undo }, 6000);
+}
+function write(j: Job, on: boolean): void {
   const g = garden.value;
   const iso = toIso(today.value);
   const done = { ...g.done };
@@ -48,8 +54,10 @@ export function tick(j: Job, on: boolean): void {
   change(on ? 'ticking a job' : 'clearing a tick', { ...g, done, plantings });
 }
 
+const everyWords = (j: Job) => `every ${j.every!.days === 7 ? 'week' : `${Math.round(j.every!.days / 7)} weeks`} until ${dayWords(j.every!.until)}`;
 function whenWords(j: Job): string {
   const t = today.value;
+  if (j.every && j.day <= t && j.until >= t) return `This week, then ${everyWords(j)}`;
   if (j.day <= t && j.until >= t) return j.until - t < 3 ? 'Now, and soon' : `Any day now, until ${dayWords(j.until)}`;
   const d = j.day - t;
   if (d > 0 && d <= 1) return 'Tomorrow';
@@ -71,7 +79,11 @@ function Next({ j }: { j: Job }) {
       <p class="next-why">{j.why}</p>
       <div class="row">
         <button type="button" class="do loud" onClick={() => tick(j, true)}><Icon n="check" />Done</button>
-        <button type="button" onClick={() => showDay(Math.max(j.day, dayFromParts(garden.value.year, 1, 1)))}>See it in the garden</button>
+        <button type="button" onClick={() => {
+          // On a phone the shelf covers the garden, so it has to get out of the way first.
+          sheet.value = 'low';
+          showDay(Math.max(j.day, dayFromParts(garden.value.year, 1, 1)));
+        }}>See it in the garden</button>
       </div>
     </section>
   );
@@ -87,7 +99,7 @@ function Row({ j }: { j: Job }) {
       )}
       <button type="button" class="job-main" aria-expanded={open} onClick={() => { setOpen(!open); if (!open) { showDay(j.day); if (j.plantings[0]) picked.value = null; } }}>
         <b>{j.title}</b>
-        <span>{j.until - j.day > 6 && j.kind !== 'clear' ? `${dayShort(j.day)} to ${dayShort(j.until)}` : dayShort(j.day)}{late ? '. Late, but worth doing if you still can' : ''}{j.where && !late ? `, ${j.where}` : ''}</span>
+        <span>{j.every && !j.done ? `${dayShort(j.day)}, then ${everyWords(j)}` : j.until - j.day > 6 && j.kind !== 'clear' ? `${dayShort(j.day)} to ${dayShort(j.until)}` : dayShort(j.day)}{late ? '. Late, but worth doing if you still can' : ''}{j.where && !late ? `, ${j.where}` : ''}</span>
       </button>
       {open && <div class="job-more"><ol>{j.steps.map((s) => <li key={s}>{s}</li>)}</ol>{j.why && <p>{j.why}</p>}</div>}
     </li>
@@ -109,7 +121,12 @@ function Jobs() {
     }
     return [...m.values()];
   }, [all]);
-  if (!all.length) return <p class="lead">Once you have planted something, everything you need to do all year shows up here, in order.</p>;
+  const turn = planYear() > y && (
+    <section class="newyear"><h2>Ready for {y + 1}?</h2><p>Your beds and everything that lives from year to year stay where they are. {y} is kept, so you can look back at it, and the planner knows what grew where.</p>
+      <button type="button" class="do" onClick={() => { nextYear(); say(`This is ${y + 1}. Everything you planted in ${y} is kept under My year.`, 'good', { label: 'Undo', run: undo }); }}>Plan {y + 1} in these beds</button></section>
+  );
+  const back = years.value.length > 0 && <div class="row out">{years.value.slice(0, 4).map((g) => <button type="button" key={g.year} onClick={() => lookAt(g)}>Look back at {g.year}</button>)}</div>;
+  if (!all.length) return <>{turn}<p class="lead">Once you have planted something, everything you need to do all year shows up here, in order.</p>{back}</>;
   const nowMonth = partsFromDay(today.value);
   const old = (at: DayNum) => { const p = partsFromDay(at); return p.year < nowMonth.year || (p.year === nowMonth.year && p.month < nowMonth.month); };
   const gone = months.filter((m) => old(m.at)), coming = months.filter((m) => !old(m.at));
@@ -118,10 +135,8 @@ function Jobs() {
   );
   return (
     <>
+      {turn}
       {next ? <Next j={next} /> : <p class="lead">Nothing left to do this year. Sit down for a minute.</p>}
-      {rot.map((r) => <p class="why" key={r.bedId + r.family}><Icon n="turn" size={20} />{r.text}</p>)}
-      {coming.map(block)}
-      {gone.length > 0 && <details class="gone"><summary>Earlier this year</summary>{gone.map(block)}</details>}
       <div class="row out">
         <button type="button" onClick={() => printPlan()}><Icon n="print" />Print for the fridge</button>
         <button type="button" onClick={() => {
@@ -130,9 +145,14 @@ function Jobs() {
           a.href = URL.createObjectURL(blob);
           a.download = `garden-${y}.ics`;
           a.click();
+          say(`Saved garden-${y}.ics to your downloads. Open it, and your calendar offers to add all ${all.length} jobs, each with its steps.`, 'good');
           setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         }}><Icon n="calendar" />Put in my calendar</button>
       </div>
+      {rot.map((r) => <p class="why" key={r.bedId + r.family}><Icon n="turn" size={20} />{r.text}</p>)}
+      {coming.map(block)}
+      {gone.length > 0 && <details class="gone"><summary>Earlier this year</summary>{gone.map(block)}</details>}
+      {back}
     </>
   );
 }
@@ -145,35 +165,47 @@ function Water() {
   const beds = waterBeds(s, at, w);
   const week = weekPlan(s, at, w);
   const need = beds.filter((b) => b.gallons > 0.05).sort((a, b) => b.gallons - a.gallons);
+  const alive = (id: string) => (s.byBed.get(id) ?? []).some((p) => at + 6 >= p.life.in && (p.life.out === null || at < p.life.out));
+  const fine = beds.filter((b) => b.gallons <= 0.05 && alive(b.bedId));
+  const growing = beds.some((b) => alive(b.bedId));
   const total = need.reduce((t, b) => t + b.gallons, 0);
+  const dry = waterBeds(s, at, Array.from({ length: 7 }, (_, i) => ({ ...(w?.find((o) => o.day === at + i) ?? normalDay(s, at + i)), rainIn: 0 }))).reduce((t, b) => t + b.gallons, 0);
+  const hot = Array.from({ length: 7 }, (_, i) => (w?.find((o) => o.day === at + i) ?? normalDay(s, at + i)).maxF);
+  const pots = [...s.beds.values()].some((b) => !b.open && b.w * b.l < 900 && alive(b.id));
   const most = Math.max(1, ...week.map((d) => d.gallons));
   const rain = w?.filter((o) => o.day >= at && o.day < at + 7).reduce((t, o) => t + o.rainIn, 0);
   return (
     <>
       <h1>{total < 0.3 ? 'No watering needed this week' : total < 1.5 ? 'Just a splash of water this week' : `About ${Math.round(total)} gallons this week`}</h1>
-      <p class="lead">{live ? (rain !== undefined ? (rain < 0.05 ? 'No rain in the forecast for the next 7 days.' : `The forecast has ${rain.toFixed(1)} inches of rain in the next 7 days, and that is already taken off.`) : 'Worked out from a usual week here. The live forecast did not load.') : `A usual week around ${dayWords(at)}. Slide the yardstick to see any other.`}</p>
+      <p class="lead">{!growing ? `Nothing is in the ground around ${dayWords(at)}.` : live ? (rain !== undefined ? (rain < 0.05 ? (total < 0.3 ? 'The soil is still damp enough, even with no rain in the forecast.' : 'No rain in the forecast for the next 7 days.') : `The forecast has ${rain.toFixed(1)} inches of rain in the next 7 days, and that is already taken off.`) : 'Worked out from a usual week here. The live forecast did not load.') : `A usual week around ${dayWords(at)}. Slide along the ruler at the bottom of the screen for any other week.`}</p>
+      {growing && dry > Math.max(total * 1.12, total + 1.5) && <p class="lead">If it does not rain at all, make that about {Math.round(dry)} gallons.</p>}
+      {pots && Math.max(...hot) >= 80 && <p class="lead">Put a finger in the pots every morning when it is hot. Dry to the first knuckle means water now, whatever it says here.</p>}
       {total >= 1.5 && (
         <div class="week" role="img" aria-label={week.map((d) => `${dayShort(d.day)}: ${Math.round(d.gallons)} gallons`).join(', ')}>
           {week.map((d) => <div key={d.day}><span>{d.gallons >= 0.5 ? Math.round(d.gallons) : ''}</span><i style={{ height: `${(d.gallons / most) * 74 + (d.gallons > 0 ? 4 : 0)}px` }} /><small>{DAYS[weekday(d.day)]}</small></div>)}
         </div>
       )}
-      <ul class="lines">{need.map((b) => <li key={b.bedId}><button type="button" onClick={() => { picked.value = { kind: 'bed', id: b.bedId }; }}><b>{b.name}</b><em>{b.gallons < 3 ? `${Math.round(b.gallons * 10) / 10}` : Math.round(b.gallons)} gal</em><span>{cap(b.howOften)}. {b.why}</span></button></li>)}</ul>
+      <ul class="lines">{need.map((b) => <li key={b.bedId}><button type="button" onClick={() => { picked.value = { kind: 'bed', id: b.bedId }; }}><b>{b.name}</b><em>{b.gallons < 3 ? `${Math.round(b.gallons * 10) / 10}` : Math.round(b.gallons)} gal</em><span>{cap(b.howOften)}. {b.why}</span></button></li>)}
+        {fine.map((b) => <li key={b.bedId}><button type="button" onClick={() => { picked.value = { kind: 'bed', id: b.bedId }; }}><b>{b.name}</b><em>none</em><span>{b.why}</span></button></li>)}</ul>
     </>
   );
 }
 function Shopping() {
   const s = settled.value;
   const list = shoppingList(s);
+  const boxes = garden.value.beds.filter((b) => !(b.open && b.material === 'mound'));
   const groups = [...new Set(list.lines.map((l) => l.group))] as ShopGroup[];
   const done = garden.value.done;
   const left = list.lines.filter((l) => done[`buy:${l.id}`] === undefined);
   const cost = left.reduce((t, l) => t + (l.cost ?? 0), 0);
   const tickIt = (id: string) => { const d = { ...done }; const k = `buy:${id}`; if (d[k]) delete d[k]; else d[k] = toIso(today.value); change('ticking the shopping', { ...garden.value, done: d }); };
-  if (!list.lines.length) return <p class="lead">Nothing to buy yet. Plan a bed or plant something and the list writes itself.</p>;
+  if (!list.lines.length && !boxes.length) return <p class="lead">Nothing to buy yet. Plan a bed or plant something and the list writes itself.</p>;
   return (
     <>
       <h1>{left.length === 0 ? 'You have everything' : left.length === list.lines.length ? `About ${money(cost)} in all` : `About ${money(cost)} still to buy`}</h1>
       <p class="lead">{list.prices} Tick off what you already have.</p>
+      {boxes.length > 0 && <label class="tick"><input type="checkbox" checked={boxes.every((b) => b.full)} onChange={(e) => { const full = e.currentTarget.checked; change(full ? 'marking every bed as full' : 'marking every bed as empty', { ...garden.value, beds: garden.value.beds.map((b) => { const { full: _, ...rest } = b; return full ? { ...rest, full } : rest; }) }); }} />My {boxes.every((b) => !b.open) ? 'pots' : boxes.some((b) => !b.open) ? 'beds and pots' : 'beds'} are already full of soil</label>}
+      {boxes.length > 0 && <p class="small">The {boxes.every((b) => !b.open) ? 'pots' : 'beds and pots'} themselves are not in this total.</p>}
       {groups.map((g) => (
         <section class="month" key={g}><h2>{SHOP_GROUP_NAMES[g]}</h2>
           <ul>{list.lines.filter((l) => l.group === g).map((l) => {
@@ -215,12 +247,12 @@ function Harvest() {
       {empty.length > 0 && <h2 class="shelf-head">Empty soil you could use</h2>}
       {empty.map((g) => (
         <section class="gap" key={`${g.bedId}${g.from}`}>
-          <p><b>{g.bed}</b>: {Math.round(g.area)} square feet sit empty from {dayWords(g.from)} to {dayWords(g.to)}.</p>
+          <p><b>{g.bed}</b>: {Math.round(g.area) === 1 ? '1 square foot sits' : `${Math.round(g.area)} square feet sit`} empty from {dayWords(g.from)} to {dayWords(g.to)}.</p>
           <div class="row">{g.ideas.map((i) => {
             const c = crop(i.plantId)!;
             return <button type="button" key={i.plantId} onClick={() => {
               const bed = s.beds.get(g.bedId)!;
-              const p = { ...trial(c, bed, i.x, i.y, s.garden.year), method: i.method, anchor: { kind: 'pinned' as const, bedIn: toIso(i.plantOn) } };
+              const p = { ...trial(c, bed, i.x, i.y, s.garden), method: i.method, anchor: { kind: 'pinned' as const, bedIn: toIso(i.plantOn) } };
               const v = judge(s, p);
               change(`planting ${c.plant.name.toLowerCase()}`, withPlanting(garden.value, v.ok ? p : { ...p, forced: true }));
               step.value = 'plants';

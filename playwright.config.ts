@@ -1,36 +1,40 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// End-to-end tests run against the production build (vite preview), not the dev server,
+// End-to-end tests run against the production build, served with the live site's own security headers,
 // so what passes here is what ships.
 const browsers = (process.env.E2E_BROWSERS ?? 'chromium,firefox,webkit').split(',');
 
+// Headless Chromium draws WebGL in software unless told otherwise; this PC has a graphics card.
+const gpu = process.env.CI ? {} : { launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] } };
+
 export default defineConfig({
+  timeout: process.env.CI ? 120_000 : 60_000,
   testDir: 'tests/e2e',
   testIgnore: '**/shots.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   // WebKit with axe times out under full parallel load on this PC; half the cores is dependable.
-  workers: process.env.CI ? undefined : '50%',
+  workers: process.env.CI ? undefined : 4,
   reporter: process.env.CI ? 'github' : 'line',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     // Page routing cannot see requests from a page the service worker controls (WebKit), so mocks
     // would leak to the real network. Only the offline spec turns the service worker on.
     serviceWorkers: 'block',
   },
   webServer: {
-    command: 'npm run preview',
-    url: 'http://localhost:4173',
+    command: 'node tools/serve.mjs dist 4173',
+    url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
   projects: [
     ...browsers.map((name) => ({
       name,
-      use: { ...devices[name === 'chromium' ? 'Desktop Chrome' : name === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'] },
+      use: { ...(name === 'chromium' ? gpu : {}), ...devices[name === 'chromium' ? 'Desktop Chrome' : name === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'] },
     })),
-    ...(browsers.includes('chromium') ? [{ name: 'phone', use: { ...devices['Pixel 7'] } }] : []),
+    ...(browsers.includes('chromium') ? [{ name: 'phone', use: { ...devices['Pixel 7'], ...gpu } }] : []),
   ],
 });

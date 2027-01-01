@@ -1,13 +1,15 @@
 // The plant shelf: everything stands on nursery boards at its real relative height. Take one and
 // carry it to a bed.
 import { signal } from '@preact/signals';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { newPlanting } from '../garden/home';
 import { allCrops, crop, type Crop } from '../science/body';
 import { bestSpot, helperIdeas, startPatch, type HelperIdea } from '../science/suggest';
-import { heightWords } from '../science/words';
+import { timed } from '../science/timing';
+import { dayWords, heightWords, plural } from '../science/words';
+import { ExampleBar } from './Beds';
 import { Fig, Icon } from './parts';
-import { garden, held, hint, picked, say, settled, showDay, highSummer, type Held } from './store';
+import { day, garden, held, hint, picked, say, settled, showDay, highSummer, today, type Held } from './store';
 import type { Stage } from './stage';
 
 type Kind = 'vegetable' | 'herb' | 'fruit' | 'flower';
@@ -17,11 +19,10 @@ const KINDS: { id: Kind; label: string }[] = [{ id: 'vegetable', label: 'Vegetab
 const FRONT = ['tomato', 'pepper', 'cucumber', 'lettuce', 'bush-bean', 'zucchini', 'carrot', 'onion', 'pea', 'kale', 'potato', 'spinach', 'pole-bean', 'broccoli', 'radish', 'beet', 'garlic', 'hot-pepper', 'basil', 'parsley', 'cilantro', 'chives', 'dill', 'thyme', 'strawberry', 'raspberry', 'blueberry', 'melon', 'marigold', 'zinnia', 'sweet-alyssum', 'nasturtium', 'borage', 'sunflower', 'cosmos', 'calendula'];
 const rank = (id: string) => { const i = FRONT.indexOf(id); return i < 0 ? 99 : i; };
 
-export function take(stage: Stage, c: Crop, e?: PointerEvent): void {
+function inHand(c: Crop): Held {
   const { w, l } = startPatch(c, null);
-  const planting = newPlanting(c.id, 'yard', 0, 99999, w, l, garden.value.year);
-  const h: Held = { what: 'plant', plantId: c.id, planting, over: null, verdict: null, moving: false };
-  stage.take(h, e);
+  const planting = timed(newPlanting(c.id, 'yard', 0, 99999, w, l, garden.value.year), garden.value);
+  return { what: 'plant', plantId: c.id, planting, over: null, verdict: null, moving: false };
 }
 /** How tall to draw a plant on the shelf: real differences, gently squeezed so a radish still shows. */
 const shelfSize = (c: Crop) => 46 + 54 * Math.sqrt(Math.min(84, c.body.heightIn) / 84);
@@ -29,21 +30,10 @@ const shelfSize = (c: Crop) => 46 + 54 * Math.sqrt(Math.min(84, c.body.heightIn)
 export function Plantling({ c, stage, note }: { c: Crop; stage: Stage; note?: string }) {
   const h = held.value;
   const on = h?.what === 'plant' && h.plantId === c.id;
-  const start = useRef<{ x: number; y: number } | null>(null);
   return (
     <button type="button" class={`plantling${on ? ' on' : ''}`} aria-pressed={on} title={`${heightWords(c.body.heightIn)} tall, ${heightWords(c.body.spreadIn)} across`}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        start.current = { x: e.clientX, y: e.clientY };
-        if (e.pointerType === 'mouse') { e.preventDefault(); if (!on) take(stage, c, e); else stage.drop(); }
-      }}
-      onPointerMove={(e) => {
-        // A finger pulled sideways out of the shelf takes the plant along; up and down still scrolls.
-        if (e.pointerType === 'mouse' || !start.current || held.value) return;
-        if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 12) { e.currentTarget.releasePointerCapture?.(e.pointerId); take(stage, c, e); }
-      }}
-      onPointerUp={() => { start.current = null; }} onPointerCancel={() => { start.current = null; }}
-      onClick={(e) => { const p = (e as unknown as PointerEvent).pointerType; if (p !== 'mouse') { if (on) stage.drop(); else take(stage, c); } }}>
+      onPointerDown={(e) => stage.pick(() => inHand(c), e, on)}
+      onClick={(e) => { if (e.detail !== 0) return; if (on) stage.drop(); else stage.take(inHand(c)); }}>
       <span class="stand"><Fig id={c.id} size={shelfSize(c)} /></span>
       <span class="board" />
       <span class="plant-name">{c.plant.name}</span>
@@ -60,7 +50,7 @@ export function Helpers({ stage }: { stage: Stage }) {
     const t = setTimeout(() => setIdeas(helperIdeas(s)), 30);
     return () => clearTimeout(t);
   }, [s]);
-  if (!s.planted.size) return <p class="lead">Plant some vegetables first. Then this shelf tells you which flowers would help them, and where each one should go.</p>;
+  if (!s.planted.size) return null;
   if (!ideas) return <p class="lead">Looking at what you have planted…</p>;
   if (!ideas.length) return <p class="lead">Your garden is well looked after: everything that needs bees has them. Add flowers anywhere you like.</p>;
   return (
@@ -74,7 +64,7 @@ export function Helpers({ stage }: { stage: Stage }) {
             <div>
               <h3>{i.title}</h3>
               <p>{i.why}</p>
-              <p class="proof">{i.evidence === 'tested' ? 'Backed by field trials' : 'Garden lore, never proven'}{i.url && <>. <a href={i.url} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
+              <p class="proof">{i.evidence === 'tested' ? 'Backed by research' : 'Garden lore, never proven'}{i.url && <>. <a href={i.url} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
               <button type="button" class="do" onClick={() => { hint.value = null; stage.plant(i.planting, i.verdict, false); picked.value = { kind: 'plant', id: i.planting.id }; showDay(highSummer.value); }}>Plant it in {bed?.name ?? 'the bed'}</button>
             </div>
           </article>
@@ -103,24 +93,27 @@ export function PlantsPanel({ stage }: { stage: Stage }) {
         )}
       </div>
       <div class="scroll">
+        <ExampleBar />
         {garden.value.beds.length === 0 && <p class="lead">You need somewhere to plant first. Put down a bed or a pot under Beds.</p>}
         {!find && kind === 'flower' && <Helpers stage={stage} />}
-        {!find && kind === 'flower' && <h2 class="shelf-head">All the flowers</h2>}
+        {!find && kind === 'flower' && settled.value.planted.size > 0 && <h2 class="shelf-head">All the flowers</h2>}
         <div class="shelf">
           {list.map((x) => <Plantling key={x.id} c={x} stage={stage} />)}
         </div>
+        {!find && kind === 'flower' && !settled.value.planted.size && <p class="lead after">Once you have vegetables in, this shelf also tells you which flowers would help them most, and where to put each one.</p>}
         {list.length === 0 && <p class="lead">Nothing by that name here yet. Try a plainer one: squash, bean, pepper.</p>}
       </div>
       {c && h?.what === 'plant' && (
         <div class="in-hand">
-          <div><b>{c.plant.name}</b><span>Grows {heightWords(c.body.heightIn)} tall and {heightWords(c.body.spreadIn)} across. Wants {c.body.sunHours.good} hours of sun{c.body.sunHours.min < c.body.sunHours.good - 1 ? `, gets by on ${c.body.sunHours.min}` : ''}.</span></div>
-          <button type="button" class="do" disabled={!garden.value.beds.length} onClick={() => {
+          <div><b>{c.plant.name}</b><span>Grows {heightWords(c.body.heightIn)} tall and {heightWords(c.body.spreadIn)} across. Wants {c.body.sunHours.good} hours of sun{c.body.sunHours.min < c.body.sunHours.good - 1 ? `, gets by on ${c.body.sunHours.min}` : ''}.{Math.abs(day.value - today.value) > 20 && ` The garden shows ${dayWords(day.value)}, when ${plural(c.plant.name)} are full grown.`}</span></div>
+          {garden.value.beds.length > 0 && <p class="fit-key"><i class="good" />Good spot<i class="later" />Free later on<i class="bad" />Not here</p>}
+          <div class="in-hand-do"><button type="button" class="do" disabled={!garden.value.beds.length} onClick={() => {
             const b = bestSpot(settled.value, c);
             if (!b) { say(`There is no good spot left for ${c.plant.name.toLowerCase()}. Add a bed, or make room.`, 'no'); return; }
             stage.drop();
             stage.plant(b.planting, b.verdict, false);
             picked.value = { kind: 'plant', id: b.planting.id };
-          }}>Put it in the best spot</button>
+          }}>Put it in the best spot</button><button type="button" class="back" onClick={() => stage.drop()}>Put it back</button></div>
         </div>
       )}
     </div>

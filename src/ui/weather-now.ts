@@ -12,7 +12,7 @@ export function watchWeather(): void {
     forecast.value = null;
     if (!s) return;
     const [lat, lon] = s.split(',').map(Number) as [number, number];
-    void fetchWeather(lat, lon).then((w) => { if (spot.peek() === s) forecast.value = w; });
+    void fetchWeather(lat, lon).then((w) => { if (spot.peek() === s) forecast.value = w && w[0] && Math.abs(w[0].day - today.value) < 9 ? w : null; });
   });
 }
 export const now = computed(() => forecast.value?.find((w) => w.day === today.value) ?? null);

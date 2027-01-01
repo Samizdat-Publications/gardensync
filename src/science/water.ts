@@ -14,7 +14,7 @@
 import { dayFromParts, dayOfYear, daysInMonth, weekday, type DayNum } from '../domain/dates';
 import { eastCantonNormals, type DailyNormals } from '../domain/climate/normals';
 import type { Bed, Material } from '../garden/model';
-import { polyArea, soilCubicFeet, soilDepth, soilOutline } from '../garden/shapes';
+import { polyArea, soilCubicFeet, soilGallons, soilOutline, soilThick } from '../garden/shapes';
 import type { Planted, Site } from '../garden/site';
 import { sizeOn } from './growth';
 import { cap, plural } from './words';
@@ -107,8 +107,10 @@ function useOn(site: Site, bed: Bed, day: DayNum, et0In: number): Use {
   for (const p of site.byBed.get(bed.id) ?? []) {
     if (day < p.life.in || (p.life.out !== null && day >= p.life.out)) continue;
     growing = true;
-    if (!p.life.asPlant && day < p.life.in + SPROUT_DAYS) sprouting = true;
-    const c = cover(p, day, small);
+    if (p.planting.method === 'direct' && day < p.life.in + SPROUT_DAYS) sprouting = true;
+    // Roots short of room make a small plant: its leaves stop where the soil runs out.
+    const short = closed(bed) ? Math.min(1, soilGallons(bed) / Math.max(0.1, p.crop.body.minGallons * p.at.length)) : 1;
+    const c = cover(p, day, small) * short;
     const { heightIn, spreadIn } = p.crop.body;
     const exposed = 1 + 1.2 * Math.min(1.2, heightIn / spreadIn) * small;
     const use = c * Math.min(KC_CEILING, kcOn(p, day) * exposed);
@@ -142,13 +144,13 @@ function reserve(bed: Bed, lead: Planted | null, covered: number): number {
   const roots = lead ? lead.crop.body.rootDepthIn : 10;
   if (closed(bed)) {
     // Potting mix gives up about a fifth of its volume easily. Roots only reach so far across a trough.
-    const reach = Math.min(1, Math.max(0.35, (covered * 1.6) / area)) * Math.min(1, roots / soilDepth(bed));
+    const reach = Math.min(1, Math.max(0.35, (covered * 1.6) / area)) * Math.min(1, roots / soilThick(bed));
     return soilCubicFeet(bed) * 7.48 * 0.2 * reach;
   }
   // Loam holds about 0.17 in of water per inch of depth, and 40% of it is easy to take (FAO-56 table
   // 22: 0.3 to 0.5 for vegetables). Most roots that matter are in the top 18 inches.
   const ground = bed.h <= 2 ? 12 : 0;
-  return area * Math.min(18, roots, soilDepth(bed) + 12 + ground) * 0.17 * 0.4 * GAL_PER_IN_SQFT;
+  return area * Math.min(18, roots, soilThick(bed) + 12 + ground) * 0.17 * 0.4 * GAL_PER_IN_SQFT;
 }
 
 // Watering days are fixed days of the week (or every other calendar day), so the plan does not slide

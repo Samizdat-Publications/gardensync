@@ -38,6 +38,38 @@ function sameBed(last: Garden, bed: Bed): Bed | undefined {
   return last.beds.find((b) => b.id === bed.id) ?? (name ? last.beds.find((b) => b.name.trim().toLowerCase() === name) : undefined);
 }
 
+let past: Garden | null = null;
+/** The garden of the year before the one being planned. Unset in tests and in a first year. */
+export function setLastYear(g: Garden | null): void { past = g; }
+const grewMemo = new WeakMap<Garden, Map<string, Map<Family, { ids: string[]; plantings: Set<string> }>>>();
+function grewIn(last: Garden, bed: Bed): Map<Family, { ids: string[]; plantings: Set<string> }> {
+  let m = grewMemo.get(last);
+  if (!m) grewMemo.set(last, (m = new Map()));
+  const key = `${bed.id}|${bed.name}`;
+  let out = m.get(key);
+  if (out) return out;
+  m.set(key, (out = new Map()));
+  const old = sameBed(last, bed);
+  for (const p of old ? last.plantings.filter((x) => x.bedId === old.id) : []) {
+    const f = grows(p);
+    if (!f) continue;
+    const e = out.get(f) ?? { ids: [], plantings: new Set<string>() };
+    if (!e.ids.includes(p.plantId)) e.ids.push(p.plantId);
+    e.plantings.add(p.id);
+    out.set(f, e);
+  }
+  return out;
+}
+/** Why this plant should not follow what was in the same soil last year, if there is a reason. */
+export function repeats(bed: Bed, p: Planting): string | null {
+  const f = past && grows(p);
+  if (!past || !f) return null;
+  const e = grewIn(past, bed).get(f);
+  if (!e || e.plantings.has(p.id)) return null;
+  const same = e.ids.length === 1 && e.ids[0] === p.plantId;
+  return `${cap(names(e.ids))} grew here in ${past.year}${same ? '' : `, and ${names([p.plantId])} are the same family`}. ${MATTERS[f]}. ${bed.open ? 'Another bed is safer, and three years is a good gap.' : 'Use fresh potting mix, or another pot.'}`;
+}
+
 export function rotationWarnings(last: Garden | null, now: Garden): RotationWarning[] {
   if (!last) return [];
   const out: RotationWarning[] = [];

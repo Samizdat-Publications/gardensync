@@ -130,14 +130,14 @@ export class Marks {
     this.rings.geometry.instanceCount = list.length;
     A.needsUpdate = C.needsUpdate = true;
   }
-  /** A chalk line on the ground round the thing being worked on. */
+  /** A chalk line round the thing being worked on: along the rim of a bed, on the ground round anything else. */
   outline(t: Bed | Prop | null, color: THREE.Color = CHALK.white): void {
     this.pick.visible = t !== null;
     if (!t) return;
-    const pad = -2.6;
+    const pad = t.kind === 'bed' ? -0.9 : -2.6, y0 = t.kind === 'bed' ? t.h * FT + 0.03 : 0.05;
     const pts: Pt[] = t.kind === 'bed' ? outline(t, pad) : [[-t.w / 2 + pad, -t.l / 2 + pad], [t.w / 2 - pad, -t.l / 2 + pad], [t.w / 2 - pad, t.l / 2 - pad], [-t.w / 2 + pad, t.l / 2 - pad]];
     this.pick.geometry.dispose();
-    this.pick.geometry = ribbon(pts.map(([x, y]) => [x * FT, 0.05, y * FT]), 0.13, true);
+    this.pick.geometry = ribbon(pts.map(([x, y]) => [x * FT, y0, y * FT]), 0.13, true);
     this.pick.position.set(t.x * FT, 0, t.y * FT);
     this.pick.rotation.y = (-t.rot * Math.PI) / 180;
     (this.pick.material.uniforms.uColor!.value as THREE.Color).copy(color);

@@ -99,7 +99,9 @@ export class Ground {
     c.fillStyle = '#000';
     c.fillRect(0, 0, MASK, MASK);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const b of g.beds) {
+    // Bark goes round beds. Pots stand straight on the grass or the patio.
+    const beds = g.beds.filter((b) => Math.max(b.w, b.l) >= 34);
+    for (const b of beds) {
       const r = Math.hypot(b.w, b.l) / 2;
       x0 = Math.min(x0, b.x - r); x1 = Math.max(x1, b.x + r);
       y0 = Math.min(y0, b.y - r); y1 = Math.max(y1, b.y + r);
@@ -115,8 +117,7 @@ export class Ground {
     c.translate(-cx, -cy);
     c.fillStyle = c.strokeStyle = '#fff';
     c.lineJoin = 'round';
-    for (const b of g.beds) {
-      const small = Math.max(b.w, b.l) < 34;
+    for (const b of beds) {
       c.save();
       c.translate(b.x, b.y);
       c.rotate((b.rot * Math.PI) / 180);
@@ -124,7 +125,7 @@ export class Ground {
       outline(b).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.closePath();
       c.fill();
-      c.lineWidth = (small ? pathIn * 0.55 : pathIn) * 2;
+      c.lineWidth = pathIn * 2;
       c.stroke();
       c.restore();
     }
