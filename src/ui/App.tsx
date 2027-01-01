@@ -9,12 +9,12 @@ import { sizeOn } from '../science/growth';
 import { cap, hoursWords, ftIn, dayShort, dayWords, plural } from '../science/words';
 import { BedsPanel } from './Beds';
 import { Inspector, resizeBed } from './Inspector';
-import { Icon, ours } from './parts';
+import { download, Icon, ours } from './parts';
 import { PlantsPanel } from './Plants';
 import { Stage } from './stage';
 import { Stick } from './Stick';
 import {
-  brought, canRedo, canUndo, doc, intro, home, looking, lookAt, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, part, picked, redo, removeThing, sheet, stays, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
+  unread, brought, canRedo, canUndo, doc, intro, home, looking, lookAt, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, part, picked, redo, removeThing, sheet, stays, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
 } from './store';
 import { coldNight, now, watchWeather } from './weather-now';
 
@@ -267,8 +267,16 @@ function later(load: () => Promise<ComponentType>, sorry: () => void): { Page: C
   const get = () => (coming ??= load().then((c) => { Got = c; }, (e: unknown) => { coming = null; throw e; }));
   const Page = () => {
     const [, redraw] = useState(0);
+    // Half a second of nothing is fine, more wants a word, and a file that never comes wants a way out.
+    const [slow, setSlow] = useState(0);
+    useEffect(() => {
+      if (Got) return undefined;
+      const t = [setTimeout(setSlow, 700, 1), setTimeout(setSlow, 9000, 2)];
+      return () => t.forEach(clearTimeout);
+    }, []);
     useEffect(() => { if (!Got) get().then(() => redraw(1), () => { say('That page did not load. Check your connection and try again.', 'no'); sorry(); }); }, []);
-    return Got ? <Got /> : null;
+    if (Got) return <Got />;
+    return slow ? <div class="slow" role="status"><p>{slow === 1 ? 'One moment…' : 'This is taking too long. Your garden is saved, so it is safe to load the page again.'}</p>{slow === 2 && <button type="button" class="do" onClick={() => { saveNow(); location.reload(); }}>Load the page again</button>}</div> : null;
   };
   return { Page, fetch: () => { get().catch(() => {}); } };
 }
@@ -366,6 +374,8 @@ export function App() {
         )}
         {stage && !h && !looking.value && <Inspector stage={stage} />}
         {t && <div class={`toast ${t.tone}`} role="status" data-panel key={t.id}><p>{t.text}</p>{t.acts.length > 0 && <div>{t.acts.map((a) => <button type="button" key={a.label} onClick={() => { toast.value = null; a.run(); }}>{a.label}</button>)}</div>}</div>}
+        {unread.value && !saveFailed.value && <div class="toast no save" role="alert"><p>{unread.value.part ? 'Part of your saved garden could not be read. What could be is here, and the whole save is set aside.' : 'Your saved garden could not be read. It is set aside, not thrown away.'}</p>
+          <div><button type="button" onClick={() => download('garden that would not open.json', unread.value!.raw)}>Save it as a file</button><button type="button" onClick={() => { unread.value = null; }}>All right</button></div></div>}
         {saveFailed.value && <div class="toast no save" role="alert">This browser is not letting the garden be saved. Save a copy under Settings.</div>}
       </main>
       <Stick />

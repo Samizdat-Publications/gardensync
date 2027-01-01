@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import * as v from 'valibot';
 import { toIso } from '../domain/dates';
 import { eastCanton, emptyGarden, exampleGarden } from '../garden/home';
-import { GardenSchema, type Garden, type Town } from '../garden/model';
+import { GardenSchema, type Town } from '../garden/model';
+import { readGarden, tooBig } from '../garden/safe';
 import { searchPlaces, type PlaceHit } from '../platform/openmeteo';
 import { OpenMeteoError } from '../platform/openmeteo';
 import { fetchTown } from '../platform/town';
@@ -11,8 +12,8 @@ import { APP_VERSION } from '../version';
 import { dayWords } from '../science/words';
 import { dayFromParts, daysInMonth } from '../domain/dates';
 import { adjustFrost, resetFrost } from '../domain/climate/adjust';
-import { Icon } from './parts';
-import { before, change, dialog, garden, isExample, keepYear, lookAt, nextYear, open, planYear, say, step, today, undo, years } from './store';
+import { download, Icon } from './parts';
+import { before, change, dialog, garden, isExample, bringYears, lookAt, nextYear, open, planYear, say, step, today, undo, years } from './store';
 
 const md = (s: string | null) => (s ? dayWords(dayFromParts(2001, +s.slice(0, 2), +s.slice(3))) : null);
 
@@ -136,13 +137,7 @@ export function Settings() {
           <h2>Keep a copy</h2>
           <p>Your garden is saved in this browser on this device, nowhere else. Save a copy to move it or to be safe.</p>
           <div class="row">
-            <button type="button" onClick={() => {
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...garden.value, earlier: years.value })], { type: 'application/json' }));
-              a.download = `${g.name.replace(/[^\w -]/g, '').trim() || 'garden'} ${g.year}.garden.json`;
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-            }}>Save a copy</button>
+            <button type="button" onClick={() => download(`${g.name.replace(/[^\w -]/g, '').trim() || 'garden'} ${g.year}.garden.json`, JSON.stringify({ ...garden.value, earlier: years.value }))}>Save a copy</button>
             <label class="file-button">Open a copy<input type="file" accept=".json,application/json" onChange={async (e) => {
               const f = e.currentTarget.files?.[0];
               e.currentTarget.value = '';
@@ -150,14 +145,15 @@ export function Settings() {
               try {
                 if (f.size > 8e6) throw new Error('too big');
                 const data: unknown = JSON.parse(await f.text());
-                const now = v.safeParse(GardenSchema, data);
-                const old = now.success ? null : (await import('../platform/old')).fromOld(data, planYear());
-                if (!now.success && !old) throw new Error('not a garden');
-                open(old ? old.garden : now.output as Garden, 'opening a copy');
+                const now = readGarden(data);
+                const old = now ? null : (await import('../platform/old')).fromOld(data, planYear());
+                const g = now ?? old?.garden;
+                if (!g || tooBig(g)) throw new Error('not a garden');
+                open(g, 'opening a copy');
                 const back = v.safeParse(v.object({ earlier: v.pipe(v.array(GardenSchema), v.maxLength(40)) }), data);
-                if (back.success) back.output.earlier.forEach(keepYear);
+                const left = back.success ? bringYears(back.output.earlier) : 0;
                 close();
-                say(`Your garden is open.${old ? ` ${old.left.slice(0, 2).join(' ')}` : ''}`.trim(), 'good', { label: 'Undo', run: undo });
+                say(`Your garden is open.${old ? ` ${old.left.slice(0, 2).join(' ')}` : ''}${left ? ` This browser had no room for ${left === 1 ? 'one earlier year' : `${left} earlier years`}.` : ''}`.trim(), 'good', { label: 'Undo', run: undo });
               } catch { setErr('That file is not a garden saved from here.'); }
             }} /></label>
           </div>
@@ -166,7 +162,7 @@ export function Settings() {
           <h2>Year by year</h2>
           <p>This is your garden for {g.year}. When you start {g.year + 1}, your beds and everything that lives from year to year stay put, and {g.year} is kept to look back at.</p>
           <div class="row">
-            <button type="button" onClick={() => { nextYear(); close(); say(`Welcome to ${garden.value.year}. Beds and perennials stayed; the rest is yours to plan.`, 'good', { label: 'Undo', run: undo }); }}>Plan {g.year + 1} in these beds</button>
+            <button type="button" onClick={() => { const ok = nextYear(); close(); if (ok) say(`Welcome to ${garden.value.year}. Beds and perennials stayed; the rest is yours to plan.`, 'good', { label: 'Undo', run: undo }); }}>Plan {g.year + 1} in these beds</button>
             {years.value.slice(0, 6).map((y) => <button type="button" key={y.year} onClick={() => { lookAt(y); close(); }}>Look back at {y.year}</button>)}
           </div>
         </section>}

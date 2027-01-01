@@ -6,6 +6,7 @@ import { dayFromParts, daysInMonth, isIsoDate, isoFromLocal, partsFromDay, toDay
 import { emptyGarden, exampleGarden, setYearNow } from '../garden/home';
 import { turnYear } from '../garden/next';
 import { GardenSchema, type Bed, type Garden, type Planting, type Prop } from '../garden/model';
+import { readGarden, rescue, tooBig } from '../garden/safe';
 import { siteOf } from '../garden/site';
 import { judge, troubleWith, type Trouble, type Verdict } from '../science/fit';
 import { setLastYear } from '../science/rotation';
@@ -28,17 +29,31 @@ export function planYear(): number {
 }
 
 // ---- The document ----
+export const saveFailed = signal(false);
+/** The browser's own storage, or null where it is switched off. Only asking for it can throw. */
+const disk: Storage | null = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
 function load(key: string): Garden | null {
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const r = v.safeParse(GardenSchema, JSON.parse(raw));
-    return r.success ? r.output : null;
+    const raw = disk?.getItem(key);
+    return raw ? readGarden(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
 }
-const mine = typeof localStorage === 'undefined' ? null : load(KEY);
+/** A save that could not be read, word for word. It is set aside, never written over. */
+const UNREAD = 'gardensync.9.unread';
+export const unread = signal<{ raw: string; part: boolean } | null>(null);
+function loadMine(): Garden | null {
+  const raw = (() => { try { return disk?.getItem(KEY) ?? null; } catch { return null; } })();
+  const g = load(KEY);
+  if (g || !raw) return g;
+  let some: Garden | null = null;
+  try { some = rescue(JSON.parse(raw)); } catch { /* not even JSON */ }
+  try { disk?.setItem(UNREAD, raw); } catch { /* it is still in hand below */ }
+  unread.value = { raw, part: some !== null };
+  return some;
+}
+const mine = loadMine();
 export const fresh = signal(mine === null);
 export const garden = signal<Garden>(mine ?? emptyGarden(planYear()));
 /** What could not come along from an older version, in plain sentences; null when nothing was brought. */
@@ -46,9 +61,9 @@ export let brought: string[] | null = null;
 /** A garden made with version 7 or 8 in this same browser opens by itself. The old save is left where it was. */
 export async function bringOld(): Promise<void> {
   try {
-    if (mine || !['gardensync.v8.doc', 'gardensync_state'].some((k) => localStorage.getItem(k))) return;
-    const old = (await import('../platform/old')).readOld(localStorage, planYear());
-    if (!old) return;
+    if (mine || !disk || !['gardensync.v8.doc', 'gardensync_state'].some((k) => disk.getItem(k))) return;
+    const old = (await import('../platform/old')).readOld(disk, planYear());
+    if (!old || tooBig(old.garden)) return;
     brought = old.left;
     garden.value = old.garden;
     fresh.value = intro.value = false;
@@ -57,20 +72,30 @@ export async function bringOld(): Promise<void> {
 /** Every year that has been closed, newest first. Each is kept whole, to look back at and to plan around. */
 const YEARS = 'gardensync.9.year.';
 function loadYears(): Garden[] {
-  if (typeof localStorage === 'undefined') return [];
+  if (!disk) return [];
   const out = new Map<string, Garden>();
   const add = (g: Garden | null) => { if (g) out.set(`${g.id}.${g.year}`, g); };
   add(load(LAST));
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(YEARS)) add(load(k)); } } catch { /* private window */ }
+  try { for (let i = 0; i < disk.length; i++) { const k = disk.key(i); if (k?.startsWith(YEARS)) add(load(k)); } } catch { /* private window */ }
   return [...out.values()].sort((a, b) => b.year - a.year);
 }
 const closed = signal<Garden[]>(loadYears());
 export const years = computed(() => closed.value.filter((g) => g.id === garden.value.id && g.year < garden.value.year));
 export const lastYear = computed<Garden | null>(() => years.value.find((g) => g.year === garden.value.year - 1) ?? null);
-/** Keep a finished year for good. */
-export function keepYear(g: Garden): void {
+/** Keep a finished year for good. False when the browser had no room for it. */
+export function keepYear(g: Garden): boolean {
+  try {
+    if (!disk) return false;
+    disk.setItem(`${YEARS}${g.id}.${g.year}`, JSON.stringify(g));
+  } catch { return false; }
   closed.value = [g, ...closed.value.filter((x) => x.id !== g.id || x.year !== g.year)].sort((a, b) => b.year - a.year);
-  try { localStorage.setItem(`${YEARS}${g.id}.${g.year}`, JSON.stringify(g)); } catch { saveFailed.value = true; }
+  return true;
+}
+/** Earlier years that came with a file. A year this browser already holds is left as it is. Returns how many did not fit. */
+export function bringYears(list: Garden[]): number {
+  const g = garden.value;
+  const wanted = list.filter((x) => x.id === g.id && x.year < g.year && !tooBig(x) && !closed.value.some((c) => c.id === x.id && c.year === x.year));
+  return wanted.filter((x) => !keepYear(x)).length;
 }
 /** An earlier year on screen, to look at and not to touch. */
 export const looking = signal<Garden | null>(null);
@@ -85,7 +110,6 @@ export const site = computed(() => { setLastYear(looking.value ? null : lastYear
 export const settled = computed(() => { setLastYear(lastYear.value); return siteOf(garden.value); });
 export const jobs = computed<Job[]>(() => planJobs(settled.value));
 export const upNext = computed(() => nextJob(jobs.value, today.value));
-export const saveFailed = signal(false);
 
 interface Step { before: Garden; label: string }
 const past = signal<Step[]>([]);
@@ -105,6 +129,8 @@ export function change(label: string, next: Garden | ((g: Garden) => Garden), jo
     draft.value = null;
     looking.value = null;
     if (n === g) return;
+    // Nothing is taken in that could not be read back tomorrow.
+    if (tooBig(n) && !tooBig(g)) { setTimeout(() => say('That is more than one garden can hold, so it was left out.', 'no')); return; }
     const t = Date.now();
     if (!(join && joined.key === join && t - joined.at < 1400 && past.value.length)) past.value = [...past.value.slice(-79), { before: g, label }];
     joined = { key: join, at: t };
@@ -147,27 +173,48 @@ function tidySelection(): void {
 }
 
 let timer = 0;
+/** The garden another window just saved. It is on disk already. */
+let heard: Garden | null = null;
 effect(() => {
   const g = garden.value;
-  if (typeof localStorage === 'undefined' || fresh.peek()) return;
+  if (!disk) { if (!fresh.peek()) saveFailed.value = true; return; }
+  if (fresh.peek() || g === heard) return;
   clearTimeout(timer);
   timer = setTimeout(save, 400, g) as unknown as number;
 });
 function save(g: Garden): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(g));
+    if (!disk || !v.is(GardenSchema, g)) throw new Error('this would not open again');
+    disk.setItem(KEY, JSON.stringify(g));
     saveFailed.value = false;
   } catch {
     saveFailed.value = true;
   }
 }
+// The same garden open in two windows: whichever is worked in last, the other follows, so neither saves over the other.
+if (typeof addEventListener === 'function') addEventListener('storage', (e) => {
+  if (e.key !== KEY || !e.newValue) return;
+  const g = load(KEY);
+  if (!g) return;
+  clearTimeout(timer);
+  const label = 'what you did in the other window';
+  batch(() => {
+    if (!fresh.value && past.value.at(-1)?.label !== label) past.value = [...past.value.slice(-79), { before: garden.value, label }];
+    ahead.value = [];
+    draft.value = null;
+    looking.value = null;
+    heard = garden.value = g;
+    fresh.value = intro.value = false;
+    tidySelection();
+  });
+});
 export function saveNow(): void {
   clearTimeout(timer);
   if (!fresh.value) save(garden.value);
 }
 const BEFORE = 'gardensync.9.before';
 /** The last garden that was cleared away, kept so that a wrong tap is never the end of it. */
-export const before = signal<Garden | null>(typeof localStorage === 'undefined' ? null : load(BEFORE));
+export const before = signal<Garden | null>(load(BEFORE));
 export const EXAMPLE = 'Example backyard';
 /** True while the garden on screen is the one we made, not theirs. */
 export const isExample = computed(() => garden.value.name === EXAMPLE);
@@ -175,7 +222,7 @@ function setAside(): void {
   const g = garden.value;
   if (!g.beds.length || g.name === EXAMPLE) return;
   before.value = g;
-  try { localStorage.setItem(BEFORE, JSON.stringify(g)); } catch { /* the undo button still has it */ }
+  try { disk?.setItem(BEFORE, JSON.stringify(g)); } catch { /* the undo button still has it */ }
 }
 /** Put a whole garden in place: opened from a file, the example, or a clean slate. */
 export function open(g: Garden, label = 'opening a garden'): void {
@@ -187,10 +234,12 @@ export function open(g: Garden, label = 'opening a garden'): void {
     change(label, g);
   });
 }
-export function nextYear(): void {
+/** Turn to the next year, once this one is safely kept. */
+export function nextYear(): boolean {
   const g = garden.value;
-  keepYear(g);
+  if (!keepYear(g)) { say(`This browser has no room left to keep ${g.year}, so nothing was changed. Save a copy under Settings first.`, 'no'); return false; }
   change('starting a new year', turnYear(g));
+  return true;
 }
 
 // ---- What is on screen ----
@@ -264,8 +313,8 @@ export const sunMap = signal(false);
 export const hour = signal(8.9);
 /** Extra things to draw: where a suggested plant would go. */
 export const hint = signal<Planting | null>(null);
-export const wantsLights = signal(typeof localStorage !== 'undefined' && localStorage.getItem('gardensync.9.lights') === '1');
-effect(() => { try { localStorage.setItem('gardensync.9.lights', wantsLights.value ? '1' : '0'); } catch { /* private window */ } });
+export const wantsLights = signal((() => { try { return disk?.getItem('gardensync.9.lights') === '1'; } catch { return false; } })());
+effect(() => { try { disk?.setItem('gardensync.9.lights', wantsLights.value ? '1' : '0'); } catch { /* private window */ } });
 
 const calmQuery = typeof matchMedia === 'undefined' ? null : matchMedia('(prefers-reduced-motion: reduce)');
 export const calm = signal(calmQuery?.matches ?? false);

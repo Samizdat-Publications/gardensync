@@ -125,3 +125,12 @@ export function Plain({ text }: { text: string }) {
     </>
   );
 }
+
+/** Hand a text file to the browser's own downloads. */
+export function download(name: string, text: string): void {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}

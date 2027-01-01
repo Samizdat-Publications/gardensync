@@ -18,10 +18,13 @@ export async function quietNet(page: Page): Promise<void> {
 }
 /** Open a page. About one load in fifty stalls on this PC whatever serves the files, so a stalled one is opened again. */
 export async function visit(page: Page, url: string): Promise<void> {
-  for (let i = 0; i < 2; i++) {
-    try { await page.goto(url, { timeout: 15_000 }); return; } catch { await page.waitForTimeout(500); }
+  for (let i = 0; ; i++) {
+    try {
+      await page.goto(url, { timeout: 15_000, waitUntil: 'domcontentloaded' });
+      await page.locator('#app > *').first().waitFor({ timeout: 15_000 });
+      return;
+    } catch (e) { if (i === 2) throw e; await page.waitForTimeout(500); }
   }
-  await page.goto(url, { timeout: 25_000 });
 }
 export async function start(page: Page, today = SUMMER): Promise<void> {
   await quietNet(page);

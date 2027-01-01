@@ -37,6 +37,62 @@ test('a broken save does not stop the app from opening', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('gardensync.9', '{"schema":9,"beds":"no"'); localStorage.setItem('gardensync.v8.doc', 'not json'); });
   await visit(page, '/');
   await expect(page.getByRole('button', { name: 'Build my garden' })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('It is set aside, not thrown away');
+  expect(await page.evaluate(() => localStorage.getItem('gardensync.9.unread'))).toBe('{"schema":9,"beds":"no"');
+  const wait = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save it as a file' }).click();
+  expect(readFileSync(await (await wait).path(), 'utf8')).toBe('{"schema":9,"beds":"no"');
+});
+
+test('one bad planting does not cost the whole garden', async ({ page }) => {
+  await example(page);
+  await expect.poll(async () => (await saved(page))?.beds.length).toBeGreaterThan(3);
+  const g = (await saved(page))! as unknown as { plantings: { w: unknown }[] };
+  const all = g.plantings.length;
+  g.plantings[0]!.w = 'wide';
+  await page.evaluate((s) => { window.addEventListener('pagehide', () => localStorage.setItem('gardensync.9', s)); }, JSON.stringify(g));
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('Part of your saved garden could not be read');
+  await page.getByRole('button', { name: 'All right' }).click();
+  await expect.poll(async () => (await saved(page))?.plantings.length).toBe(all - 1);
+});
+
+test('a browser that keeps nothing still opens the app, and says so', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }); });
+  await quietNet(page);
+  await visit(page, '/?today=2027-02-20');
+  await page.getByRole('button', { name: 'Try it with this one' }).click();
+  await expect(page.getByPlaceholder('Find a plant')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('not letting the garden be saved');
+});
+
+test('the same garden in two windows stays one garden', async ({ page, context }) => {
+  await example(page);
+  await expect.poll(async () => (await saved(page))?.beds.length).toBeGreaterThan(3);
+  const two = await context.newPage();
+  await quietNet(two);
+  await visit(two, '/?today=2027-02-20');
+  await two.getByRole('button', { name: 'Beds', exact: true }).click();
+  await page.getByRole('button', { name: 'Beds', exact: true }).click();
+  const n = await page.locator('.mine li').count(), beds = (await saved(page))!.beds.length;
+  await expect(two.locator('.mine li')).toHaveCount(n);
+  await page.locator('.mine button').first().click();
+  await page.locator('.tag').getByRole('button', { name: 'Remove' }).click();
+  await expect(two.locator('.mine li')).toHaveCount(n - 1);
+  await two.locator('.mine button').first().click();
+  await two.locator('.tag').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('.mine li')).toHaveCount(n - 2);
+  await expect.poll(async () => (await saved(page))?.beds.length).toBe(beds - 2);
+});
+
+test('a year is not turned when there is no room to keep it', async ({ page }) => {
+  await example(page);
+  await page.goto('/?today=2028-01-10');
+  await page.getByRole('button', { name: 'My year' }).click();
+  await page.evaluate(() => { const put = Storage.prototype.setItem; Storage.prototype.setItem = function (k: string, x: string) { if (k.includes('.year.')) throw new DOMException('full', 'QuotaExceededError'); put.call(this, k, x); }; });
+  await page.getByRole('button', { name: 'Plan 2028 in these beds' }).click();
+  await expect(page.locator('.toast')).toContainText('no room left to keep 2027');
+  expect((await saved(page))?.year).toBe(2027);
 });
 
 test('a saved copy opens again just as it was', async ({ page }) => {
@@ -82,4 +138,16 @@ test('a new year keeps the old one to look back at, and it can not be changed', 
   expect(await saved(page)).toEqual(now);
   await page.getByRole('button', { name: 'Back to 2028' }).first().click();
   await expect(page.getByRole('heading', { name: 'Your garden in 2027' })).toBeHidden();
+});
+
+test('a page that never arrives says so and offers a way out', async ({ page }) => {
+  await page.route(/assets\/Year-.*\.js/, () => {});
+  await example(page);
+  await page.getByRole('button', { name: 'My year' }).click();
+  await expect(page.locator('.slow')).toContainText('One moment');
+  await expect(page.getByRole('button', { name: 'Load the page again' })).toBeVisible({ timeout: 15_000 });
+  await page.unroute(/assets\/Year-.*\.js/);
+  await page.getByRole('button', { name: 'Load the page again' }).click();
+  await page.getByRole('button', { name: 'My year' }).click();
+  await expect(page.getByRole('tab', { name: 'Jobs' })).toBeVisible();
 });

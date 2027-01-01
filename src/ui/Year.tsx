@@ -165,7 +165,7 @@ function Jobs() {
   }, [all]);
   const turn = planYear() > y && (
     <section class="newyear"><h2>Ready for {y + 1}?</h2><p>Your beds and everything that lives from year to year stay where they are. {y} is kept, so you can look back at it, and the planner knows what grew where.</p>
-      <button type="button" class="do" onClick={() => { nextYear(); say(`This is ${y + 1}. Everything you planted in ${y} is kept under My year.`, 'good', { label: 'Undo', run: undo }); }}>Plan {y + 1} in these beds</button></section>
+      <button type="button" class="do" onClick={() => { if (nextYear()) say(`This is ${y + 1}. Everything you planted in ${y} is kept under My year.`, 'good', { label: 'Undo', run: undo }); }}>Plan {y + 1} in these beds</button></section>
   );
   const back = years.value.length > 0 && <div class="row out">{years.value.slice(0, 4).map((g) => <button type="button" key={g.year} onClick={() => lookAt(g)}>Look back at {g.year}</button>)}</div>;
   if (!all.length) return <>{turn}<p class="lead">Once you have planted something, everything you need to do all year shows up here, in order.</p>{back}</>;
