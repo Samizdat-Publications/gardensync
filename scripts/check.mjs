@@ -1,11 +1,13 @@
 // `npm run check`: the one command that says whether the app is releasable.
-// Prints ALL GREEN or FAILED. Pass --quick to run end-to-end tests in Chromium only.
-import { spawnSync } from 'node:child_process';
+// Prints ALL GREEN or FAILED. Pass --quick to run end-to-end tests in Chromium only, or --no-e2e to leave
+// them out (CI runs each browser as its own job). Steps that do not need each other run side by side.
+import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const quick = process.argv.includes('--quick');
+const noE2e = process.argv.includes('--no-e2e');
 const isWin = process.platform === 'win32';
 // Playwright's Firefox build will not start on Stewart's Windows machine (a side-by-side runtime
 // error), so locally Firefox is left to CI, which runs all three browsers on Linux.
@@ -19,13 +21,17 @@ const BUDGET_TOTAL_KB = 390;
 
 function run(cmd, args, env = {}) {
   // On Windows npx is a .cmd file, so it needs a shell; pass one command string to avoid DEP0190.
-  const res = spawnSync(isWin ? [cmd, ...args].join(' ') : cmd, isWin ? [] : args, {
-    shell: isWin,
-    encoding: 'utf8',
-    env: { ...process.env, FORCE_COLOR: '0', ...env },
-    maxBuffer: 64 * 1024 * 1024,
+  return new Promise((done) => {
+    const child = spawn(isWin ? [cmd, ...args].join(' ') : cmd, isWin ? [] : args, {
+      shell: isWin,
+      env: { ...process.env, FORCE_COLOR: '0', ...env },
+    });
+    let out = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.stderr.on('data', (d) => (out += d));
+    child.on('error', (e) => done({ ok: false, out: `${out}${e}` }));
+    child.on('close', (code) => done({ ok: code === 0, out }));
   });
-  return { ok: res.status === 0, out: `${res.stdout ?? ''}${res.stderr ?? ''}` };
 }
 
 function budget() {
@@ -45,32 +51,40 @@ function budget() {
   return { ok: entry <= BUDGET_ENTRY_KB && total <= BUDGET_TOTAL_KB, out: lines.join('\n') };
 }
 
-const steps = [
-  ['typecheck', () => run('npx', ['tsc', '--noEmit', '-p', 'tsconfig.json'])],
-  ['unit (America/New_York)', () => run('npx', ['vitest', 'run'], { TZ: 'America/New_York' })],
-  ['unit (Australia/Melbourne)', () => run('npx', ['vitest', 'run'], { TZ: 'Australia/Melbourne' })],
-  ['build', () => run('npx', ['vite', 'build'])],
-  ['bundle budget', budget],
+// Each row runs at once; the next row waits for it.
+const rows = [
   [
-    `e2e (${e2eBrowsers.replaceAll(',', ', ')}${process.env.CI || quick ? '' : '; firefox runs in CI'})`,
-    () => run('npx', ['playwright', 'test'], { E2E_BROWSERS: e2eBrowsers }),
+    ['typecheck', () => run('npx', ['tsc', '--noEmit', '-p', 'tsconfig.json'])],
+    ['unit (America/New_York)', () => run('npx', ['vitest', 'run'], { TZ: 'America/New_York' })],
+    ['unit (Australia/Melbourne)', () => run('npx', ['vitest', 'run'], { TZ: 'Australia/Melbourne' })],
+    ['build', () => run('npx', ['vite', 'build'])],
   ],
+  [['bundle budget', budget]],
 ];
+if (!noE2e)
+  rows.push([
+    [
+      `e2e (${e2eBrowsers.replaceAll(',', ', ')}${process.env.CI || quick ? '' : '; firefox runs in CI'})`,
+      () => run('npx', ['playwright', 'test'], { E2E_BROWSERS: e2eBrowsers }),
+    ],
+  ]);
 
-let failed = null;
-for (const [name, fn] of steps) {
-  const t0 = Date.now();
-  const res = fn();
-  const secs = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`${res.ok ? 'PASS' : 'FAIL'}  ${name}  (${secs}s)`);
-  if (name === 'bundle budget') console.log(res.out.split('\n').map((l) => `      ${l}`).join('\n'));
-  if (!res.ok) {
-    failed = name;
-    const tail = res.out.trim().split('\n').slice(-80).join('\n');
-    console.log(`\n----- ${name} output (last 80 lines) -----\n${tail}\n`);
-    break;
-  }
+const failed = [];
+for (const row of rows) {
+  await Promise.all(
+    row.map(async ([name, fn]) => {
+      const t0 = Date.now();
+      const res = await fn();
+      console.log(`${res.ok ? 'PASS' : 'FAIL'}  ${name}  (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+      if (name === 'bundle budget') console.log(res.out.split('\n').map((l) => `      ${l}`).join('\n'));
+      if (res.ok) return;
+      failed.push(name);
+      const tail = res.out.trim().split('\n').slice(-80).join('\n');
+      console.log(`\n----- ${name} output (last 80 lines) -----\n${tail}\n`);
+    }),
+  );
+  if (failed.length) break;
 }
 
-console.log(failed ? `\nFAILED at: ${failed}` : '\nALL GREEN');
-process.exit(failed ? 1 : 0);
+console.log(failed.length ? `\nFAILED at: ${failed.join(', ')}` : noE2e ? '\nGREEN, browser tests left out' : '\nALL GREEN');
+process.exit(failed.length ? 1 : 0);
