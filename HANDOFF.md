@@ -1,10 +1,35 @@
 # Handoff
 
-Newest first. Read this, then [PROGRESS.md](PROGRESS.md), then [docs/v8/PLAN.md](docs/v8/PLAN.md),
-then [docs/STEWART_FEEDBACK.md](docs/STEWART_FEEDBACK.md) (Stewart's notes outrank any critic), then
-[review/LEDGER.md](review/LEDGER.md).
+Newest first. Read this, then [PROGRESS.md](PROGRESS.md), then
+[docs/v9/CONCEPT.md](docs/v9/CONCEPT.md) and [docs/v9/DECISIONS.md](docs/v9/DECISIONS.md), then
+[docs/STEWART_FEEDBACK.md](docs/STEWART_FEEDBACK.md) (Stewart's notes outrank any critic).
 
-## 8.4 released (2026-10-31): start here
+## 9.0 preview (2027-01-01): start here
+
+**State:** branch `v9`, local only. It has not been pushed: `origin` is public, and Stewart has not said
+yes to that. `master` and https://gardensync-e4e.pages.dev are still 8.4. Every planned screen works.
+Checks: see the top of PROGRESS.md.
+
+**Art:** 79 plants need paintings. Which are done is in the table `src/world/sprites.json`; a plant
+without its own picture borrows a near relative's. Studio: `D:\AI\projects\gardensync\studio`.
+When new sheets land in `studio\out\plants\deliverables`:
+1. `python tools/art/slice.py D:/AI/projects/gardensync/studio/out/plants/deliverables`
+2. `python tools/art/shelf.py`
+3. Bed thumbnails only if the beds changed: `node tools/thumbs.mjs`, then `python tools/art/beds.py`.
+Antigravity runs only with `--mode auto`; the image allowance resets weekly.
+
+**Waiting for Stewart:** try the preview; yes or no to pushing `v9`; yes to release. At release: merge,
+version 9.0.0, production deploy, tag, GitHub release, new landing page (`site/` still shows 8.4).
+
+**Known gaps:** inches only; the year ruler is January to December, which cuts a southern summer in two;
+frost dates for towns on a big lake or up a hill can be off by two weeks or more (Settings lets you set
+your own, and says so); Safari on a real iPhone or iPad, pinch zoom with real fingers, a screen reader
+and the printed fridge page on a real printer are UNVERIFIED.
+
+**Watch out:** the 8.x importer on `master` (`src/domain/doc/migrate-v7.ts`) lays beds that stood upright
+in 7.x on their side. 9.0 reads 7.x files correctly; the live 8.4 does not. Not fixed there.
+
+## 8.4 released (2026-10-31)
 
 **State:** 8.4 is on `master`, tagged v8.4.0, released, live at https://gardensync-e4e.pages.dev, and
 the landing page at https://gardensync-landing.pages.dev shows it (new clips, stills and social card).

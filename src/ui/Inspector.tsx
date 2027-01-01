@@ -406,6 +406,9 @@ function PlantCard({ p }: { p: Planted }) {
           <p class="small">{p.at.length === 1 ? 'Room for 1 plant' : `${p.at.length} plants, ${Math.round(p.spacing * 2) / 2} inches apart`}{grid.nx > 1 && grid.ny > 1 && grid.nx * grid.ny === p.at.length ? `, in ${grid.ny} rows of ${grid.nx}` : ''}. Make the patch bigger to fit more.</p>
         </div>
       )}
+      <details class="sources"><summary>Where these numbers come from</summary>
+        <ul>{c.plant.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}</ul>
+      </details>
     </Card>
   );
 }

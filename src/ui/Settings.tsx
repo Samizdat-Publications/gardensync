@@ -7,6 +7,7 @@ import { GardenSchema, type Garden, type Town } from '../garden/model';
 import { searchPlaces, type PlaceHit } from '../platform/openmeteo';
 import { OpenMeteoError } from '../platform/openmeteo';
 import { fetchTown } from '../platform/town';
+import { APP_VERSION } from '../version';
 import { dayWords } from '../science/words';
 import { dayFromParts, daysInMonth } from '../domain/dates';
 import { adjustFrost, resetFrost } from '../domain/climate/adjust';
@@ -179,6 +180,7 @@ export function Settings() {
           {sure && <div class="sure"><p>This clears {g.beds.length} {g.beds.length === 1 ? 'bed' : 'beds'} and everything planted in them. The garden you have now is kept, and you can bring it back from here.</p>
             <div class="row"><button type="button" class="do loud" onClick={clear}>Clear it</button><button type="button" onClick={() => setSure(false)}>Keep my garden</button></div></div>}
         </section>
+        <section class="about"><p class="small">Weather and place names from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Planting guidance from university extension services and the Royal Horticultural Society, named on each plant's card. GardenSync {APP_VERSION}.</p></section>
       </div>
     </dialog>
   );

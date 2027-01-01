@@ -1,6 +1,6 @@
 // Build, then deploy dist/ to Cloudflare Pages.
 //
-//   npm run deploy:preview      branch preview at https://v8.gardensync-e4e.pages.dev
+//   npm run deploy:preview      branch preview at https://v9.gardensync-e4e.pages.dev
 //   npm run deploy:production   the live app at https://gardensync-e4e.pages.dev (release only)
 //
 // wrangler runs from inside dist/ so Pages never picks up the landing page's function in
@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 
 const target = process.argv[2] ?? 'preview';
-const branches = { preview: 'v8', production: 'master' };
+const branches = { preview: 'v9', production: 'master' };
 if (!(target in branches)) {
   console.error('Usage: node scripts/deploy.mjs preview|production');
   process.exit(1);
@@ -23,4 +23,4 @@ const step = (cmd, args, cwd) => {
 
 step('npx', ['vite', 'build']);
 step('npx', ['wrangler', 'pages', 'deploy', '.', '--project-name=gardensync', `--branch=${branches[target]}`, '--commit-dirty=true'], 'dist');
-console.log(target === 'production' ? '\nLive: https://gardensync-e4e.pages.dev' : '\nPreview: https://v8.gardensync-e4e.pages.dev');
+console.log(target === 'production' ? '\nLive: https://gardensync-e4e.pages.dev' : '\nPreview: https://v9.gardensync-e4e.pages.dev');

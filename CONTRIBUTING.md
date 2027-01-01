@@ -20,21 +20,18 @@ catch date bugs), the production build, the bundle size budget and the Playwrigh
 
 ## How the code is laid out
 
-- `src/domain/` is pure TypeScript: no DOM, no network, no `Date` arithmetic. Dates are integer day
-  numbers and ISO strings; lengths are centimetres. Everything here has unit tests in `tests/unit/`.
-- `src/platform/` is the only code that touches storage, the network or the canvas.
-- `src/ui/` is Preact. State is one immutable garden document; the only way to change it is
-  `dispatch(op)` with an op from `src/domain/doc/ops.ts`. Selection, zoom and the day on view are
-  separate signals and are never saved.
+- `src/domain/`, `src/garden/` and `src/science/` are pure TypeScript: no DOM, no network, no `Date`
+  arithmetic. Dates are integer day numbers and ISO strings. They have unit tests in `tests/unit/`.
+- `src/world/` draws the garden with three.js and decides nothing.
+- `src/platform/` is the only code that talks to the weather service or reads old saves.
+- `src/ui/` is Preact. State is one immutable garden document, replaced by `change(label, garden)`.
 
 A few rules the tests and review hold to:
 
-- Never put user or model text into `innerHTML` or `dangerouslySetInnerHTML`.
-- Everything read from storage, a file, a share link or the assistant goes through the schema in
-  `src/domain/doc/schema.ts`.
-- The assistant key never goes into exports, share links or logs.
+- Never put user text into `innerHTML` or `dangerouslySetInnerHTML`.
+- Everything read from storage or a file goes through the schema in `src/garden/model.ts`.
 - No em dashes in anything a person reads (interface text, docs, commit messages).
-- US English in the interface; metric and imperial are both first class.
+- US English, and words a grandmother would use.
 
 ## Adding or fixing a plant
 

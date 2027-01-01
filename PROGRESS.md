@@ -1,9 +1,25 @@
-# GardenSync 8.0 progress
+# GardenSync progress
 
-The approved plan is [docs/v8/PLAN.md](docs/v8/PLAN.md). Decisions: [docs/v8/DECISIONS.md](docs/v8/DECISIONS.md).
+## 9.0, the living garden (branch `v9`)
+
+Concept: [docs/v9/CONCEPT.md](docs/v9/CONCEPT.md). Decisions: [docs/v9/DECISIONS.md](docs/v9/DECISIONS.md).
+
+**Now:** built, play tested by four simulated gardeners and an outside design critic, and their findings
+worked through. Waiting on the last plant paintings, then Stewart's look at the preview.
+
+- 2027-01-01: Started over at Stewart's word. New 3D painted garden, 20 kinds of bed and 14 other
+  things for the yard, shade and crowding worked out from real sun and grown sizes, friends and
+  trouble drawn in the garden, flower helper, jobs, water, shopping, harvest, fridge page, calendar
+  file, rotation, past years, harvest log. Opens 7.x and 8.x gardens.
+
+---
+
+# Earlier versions
+
+The 8.0 plan is [docs/v8/PLAN.md](docs/v8/PLAN.md). Decisions: [docs/v8/DECISIONS.md](docs/v8/DECISIONS.md).
 Things only Stewart can do: [docs/v8/NEEDS_STEWART.md](docs/v8/NEEDS_STEWART.md).
 
-## Current phase
+## 8.x releases
 
 **8.0 released (2026-10-28).** Live at https://gardensync-e4e.pages.dev; landing page at
 https://gardensync-landing.pages.dev; public repo https://github.com/Samizdat-Publications/gardensync

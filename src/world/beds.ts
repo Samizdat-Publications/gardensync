@@ -172,19 +172,21 @@ export function bedKey(b: Bed): string {
 function sign(b: Bed, art: Art): THREE.Mesh | null {
   if (b.h < 6 || b.w < 24 || b.material === 'mound' || (ROUND.has(b.shape) && b.w - b.l < 20)) return null;
   const flat = b.shape === 'pill' ? b.w - b.l : b.w;
-  const H = Math.min(4.6, b.h * 0.42);
+  // As tall as the board takes, so it can be read from across the yard. A tank only has the strip above its ridge.
+  const metal = b.material === 'galvanized' || b.material === 'corrugated';
+  const H = metal ? Math.min(6.6, b.h * 0.42) : Math.min(8.4, b.h * 0.72);
   const c = document.createElement('canvas');
   const px = 22;
   const g = c.getContext('2d')!;
-  const big = `600 ${H * 0.8 * px}px ${art.signFont}`;
+  const big = `700 ${H * 0.8 * px}px ${art.signFont}`;
   g.font = big;
   const total = g.measureText(b.name).width;
-  const k = Math.min(1, (flat * 0.84 * px) / total);
+  const k = Math.min(1, (flat * 0.88 * px) / total);
   c.width = Math.ceil(total * k) + 8;
   c.height = Math.ceil(H * px);
   g.scale(k, k);
   g.textBaseline = 'middle';
-  const dark = b.material === 'painted' || b.material === 'block', metal = b.material === 'galvanized' || b.material === 'corrugated';
+  const dark = b.material === 'painted' || b.material === 'block';
   g.fillStyle = dark ? 'rgba(28,40,38,.9)' : 'rgba(252,249,238,.96)';
   g.font = big;
   // Metal is too pale for white and too dark for black, so its letters get an edge.

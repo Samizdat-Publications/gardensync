@@ -8,6 +8,22 @@ Its sibling edition, *A Quiet Almanac*, now lives in its own repository:
 
 ---
 
+## v9.0 preview
+
+**Started over. Your garden is a place now, not a grid.**
+
+- **A painted garden you can walk into.** Your beds stand on a lawn in your own sunlight. Slide the
+  wooden ruler and it grows, flowers, fruits and goes under snow.
+- **The beds you really own,** 20 kinds, to the inch, with the fences, sheds and trees that shade them.
+- **Plants at their grown size.** A spot that is too close, too dark or too shallow is refused, with the
+  reason, and the plant goes to the nearest good one.
+- **Friends, trouble and flowers** are shown in the garden, each marked tested or garden lore.
+- **One job at a time,** with the steps, and whether to buy young plants or start seed.
+- **Water, shopping, harvest, next year,** a page for the fridge and a file for your calendar.
+- Gardens from 7.x and 8.x open as they are. The assistant and share links are gone.
+
+---
+
 ## v8.4 - 2026-10-31
 
 **Herbs that come back, and a planner that fits a laptop.**

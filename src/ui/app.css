@@ -483,3 +483,9 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
   .tools .round { min-width: 38px; }
   .example-bar { gap: 8px; padding-right: 8px; } .example-bar .do { padding-inline: 10px; }
 }
+
+.sources { margin-top: 18px; border-top: 1.5px solid var(--soft); padding-top: 4px; }
+.sources summary { cursor: pointer; padding: 10px 0; color: var(--dim); font-weight: 560; }
+.sources li { padding: 5px 0; line-height: 1.35; }
+.sources a { text-decoration: underline; text-underline-offset: 3px; }
+.about a { text-decoration: underline; text-underline-offset: 3px; }

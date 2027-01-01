@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     preact(),
     // Installable and offline after the first visit. Only the app's own files are cached; weather
-    // and assistant requests always go to the network (and the app says so when it is offline).
+    // requests always go to the network (and the app says so when it is offline).
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
