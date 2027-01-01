@@ -27,6 +27,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // A new version takes over as soon as it has arrived and shows at the next load. Without this it
+        // waits for every tab of the old one to close, and a visitor can be left on the old app for days.
+        skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4_000_000,
         globIgnores: ['404.html'],
