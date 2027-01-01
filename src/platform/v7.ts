@@ -150,7 +150,8 @@ function convert(data: unknown, year: number): Brought | null {
       const is = known(p.plantId, seeds);
       if (!is) { strange.add(words(seeds.get(p.plantId)?.name) || p.plantId.replace(/-/g, ' ')); continue; }
       const g = groups.get(p.plantId) ?? { is, marks: [] };
-      g.marks.push([Math.max(0, num(p.x) ?? 0), Math.max(0, num(p.y) ?? 0)]);
+      // A damaged file can say anything: the biggest bed there is measures 8,000 of its pixels.
+      g.marks.push([clamp(num(p.x) ?? 0, 0, 8000), clamp(num(p.y) ?? 0, 0, 8000)]);
       groups.set(p.plantId, g);
     }
     const alone = groups.size === 1 && [...groups.values()][0]!.marks.length === 1;

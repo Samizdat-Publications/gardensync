@@ -5,7 +5,7 @@ import type { DayNum } from '../domain/dates';
 import type { Planted, Site } from '../garden/site';
 import type { Body, HelpJob } from './body';
 import { flowerDays } from './growth';
-import { dayShort, plural } from './words';
+import { cap, dayShort, plural } from './words';
 
 export type LinkJob = HelpJob | 'company' | 'trouble';
 export interface Link {
@@ -128,10 +128,16 @@ export function between(a: Planted, b: Planted): Link[] {
   const apart = a.bed.id !== b.bed.id && (!a.bed.open || !b.bed.open);
   if (d <= NEAR_IN) {
     const pair = PAIRS.get(pairKey(a.crop.id, b.crop.id));
-    if (pair?.kind === 'bad') { if (!apart) out.push({ from: a.planting.id, to: b.planting.id, job: 'trouble', good: false, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared }); }
+    if (pair?.kind === 'bad') { if (!apart) out.push({ from: a.planting.id, to: b.planting.id, job: 'trouble', good: false, evidence: pair.evidence, text: named(pair.reason, a, b), ...(pair.source ? { url: pair.source.url } : {}), days: shared }); }
     else if (pair && !told) out.push({ from: a.planting.id, to: b.planting.id, job: 'company', good: true, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared });
   }
   return out;
+}
+
+/** "Both get wilt" says nothing until it says which two. */
+function named(reason: string, a: Planted, b: Planted): string {
+  const two = `${cap(plural(a.crop.plant.name))} and ${plural(b.crop.plant.name)}`;
+  return reason.replace(/^Both (are|get)\b/, (_, v: string) => (v === 'are' ? `${two} are both` : `${two} both get`));
 }
 
 const linkMemo = new WeakMap<Site, Link[]>();

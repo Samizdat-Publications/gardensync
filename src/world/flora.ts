@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { DayNum } from '../domain/dates';
 import type { Planted } from '../garden/site';
-import { soilDepth } from '../garden/shapes';
+import { inside, soilDepth, soilOutline, toBed } from '../garden/shapes';
 import { sizeOn, type Size } from '../science/growth';
 import type { Body } from '../science/body';
 import { SPRITES, type Art, type Sheet } from './art';
@@ -141,6 +141,9 @@ function dims(sheet: Sheet, frame: number, size: Size): [number, number] {
   const an = Math.min(1.16, Math.max(0.86, Math.pow(tall / wide, 0.35)));
   return [(H * f.ar) / Math.sqrt(an), H * Math.sqrt(an)];
 }
+/** A pumpkin is not one big clump. It is a middle and the vines that ran out from it: offsets and sizes as shares of its reach. */
+const RUNS: readonly (readonly [number, number, number])[] = [[0, 0, 0.6], [0.56, 0.16, 0.48], [-0.54, 0.3, 0.5], [0.16, -0.5, 0.44], [-0.1, 0.62, 0.46]];
+const sprawls = (b: Body) => b.habit === 'sprawler' && b.spreadIn >= 60;
 function frameOf(stage: number): number {
   return stage < 0.62 ? 0 : stage < 1.6 ? 1 : stage < 2.55 ? 2 : 3;
 }
@@ -150,8 +153,8 @@ function hash(n: number): number {
 }
 
 export interface FloraState {
-  /** Plantings that step back while another is being worked on. Null: nobody does. */
-  quietExcept: Set<string> | null;
+  /** Plantings that step back while another is being worked on, or while they hide it. */
+  quiet: ReadonlySet<string>;
   ghost: Set<string>;
 }
 
@@ -170,7 +173,7 @@ export class Flora {
   private plants: Planted[] = [];
   private day: DayNum = 0;
   private dirty = true;
-  state: FloraState = { quietExcept: null, ghost: new Set() };
+  state: FloraState = { quiet: new Set(), ghost: new Set() };
   /** Set by the first garden, so that opening a saved garden does not pop every plant. */
   private settled = false;
 
@@ -193,11 +196,11 @@ export class Flora {
       if (m.mix < 1) { m.mix = Math.min(1, m.mix + dt * 2.4); moving = true; }
       if (m.born > 0) { m.born += dt; if (m.born > 1.1) m.born = 0; moving = true; }
     }
-    const q = this.state.quietExcept;
+    const q = this.state.quiet;
     for (const p of this.plants) {
       const m = this.moods.get(p.planting.id);
       if (!m) continue;
-      const want = q && !q.has(p.planting.id) ? 1 : 0;
+      const want = q.has(p.planting.id) ? 1 : 0;
       if (Math.abs(m.quiet - want) > 0.004) { m.quiet += (want - m.quiet) * Math.min(1, dt * 9); moving = true; } else m.quiet = want;
     }
     if (moving || this.dirty) this.write();
@@ -248,7 +251,7 @@ export class Flora {
       let e = by.get(s.id);
       if (!e) by.set(s.id, (e = { sheet: s.sheet, list: [], n: 0 }));
       e.list.push(p);
-      e.n += p.at.length;
+      e.n += p.at.length * (sprawls(p.crop.body) ? RUNS.length : 1);
     }
     for (const [id, b] of this.batches) if (!by.has(id)) b.mesh.geometry.instanceCount = 0;
     for (const [id, e] of by) {
@@ -269,6 +272,28 @@ export class Flora {
         const ghost = this.state.ghost.has(key) ? 1 : 0;
         const brown = Math.max(0, Math.min(1, size.stage - 3.25));
         const loose = p.at.length > 1 ? p.spacing * 0.05 : 0;
+        const runs = sprawls(p.crop.body);
+        if (runs) {
+          const poly = soilOutline(p.bed);
+          p.at.forEach(([x, z], i) => {
+            const spin = hash(x * 2.1 + z * 4.7 + i) * 6.283, flip = hash(x + z * 3.1 + i) > 0.5 ? 1 : -1;
+            RUNS.forEach(([ox, oz, k], j) => {
+              const c = Math.cos(spin), d = Math.sin(spin), rx = ox * flip * size.r, rz = oz * size.r;
+              const px = x + rx * c - rz * d, pz = z + rx * d + rz * c;
+              // Runners come after the middle, and hang over the side onto the grass.
+              const part = j === 0 ? 1 : Math.max(0, Math.min(1, (size.g - 0.25) / 0.45));
+              const s1 = hash(px * 3.7 + pz * 1.3 + j), s2 = hash(px * 1.9 - pz * 2.3 + j * 3);
+              const on = j === 0 || inside(poly, ...toBed(p.bed, px, pz));
+              iPos.setXYZ(n, px * FT, on ? y : 0, pz * FT);
+              iA.setXYZW(n, m.prev, aw * k * part, ah * k * part, m.mix);
+              iB.setXYZW(n, m.frame, bw * k * part, bh * k * part, m.born > 0 ? Math.max(0.0001, m.born - s1 * 0.12) : 0);
+              iC.setXYZW(n, size.r * k * part * FT, size.h * part * FT, s1, (s2 > 0.5 ? 1 : -1) * (0.91 + 0.18 * s2));
+              iD.setXYZW(n, m.quiet, brown, 0, ghost);
+              n++;
+            });
+          });
+          continue;
+        }
         p.at.forEach(([x, z], i) => {
           const s1 = hash(x * 3.7 + z * 1.3 + i), s2 = hash(x * 1.9 - z * 2.3 + i * 3);
           iPos.setXYZ(n, (x + (s1 - 0.5) * 2 * loose) * FT, y, (z + (s2 - 0.5) * 2 * loose) * FT);

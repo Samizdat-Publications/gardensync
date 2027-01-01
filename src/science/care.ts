@@ -92,13 +92,13 @@ const RULES: Rule[] = [
     why: 'The stems have grown past the first hill, and the potatoes come up with them.',
   },
   {
-    kind: 'check', who: ['potato'], day: (p, s) => (inNorthAmerica(s) ? p.life.in + 21 : null), every: { days: 7, until: (p, s, d) => Math.min(d + 56, stop(p, s, 14)) },
+    kind: 'check', who: ['potato'], day: (p, s) => (inNorthAmerica(s) ? Math.max(p.life.in + 28, (md(s.garden.climate.lastFrost.p50, s.garden.year) ?? 0) + 14) : null), every: { days: 7, until: (p, s, d) => Math.min(d + 56, stop(p, s, 14)) },
     title: () => 'Look for potato beetles',
     steps: () => ['Start as soon as they are up. Turn the leaves over and look for clumps of bright orange eggs. Squash them.', 'Drop striped beetles and fat red grubs in a cup of soapy water.'],
     why: 'A few now are a few hundred by midsummer, and they can eat a plant to sticks.',
   },
   {
-    kind: 'check', who: SQUASH, day: (p, s) => { const d = inNorthAmerica(s) ? degreeDay(s, 50, 950) : null; return d === null || p.life.in > d + 40 || (p.life.out ?? Infinity) < d ? null : Math.max(d, p.life.in + 14); }, every: { days: 7, until: (_, s, d) => Math.max(d + 14, (degreeDay(s, 50, 950) ?? d) + 42) },
+    kind: 'check', who: SQUASH, day: (p, s) => { const d = inNorthAmerica(s) ? degreeDay(s, 50, 700) : null; return d === null || p.life.in > d + 40 || (p.life.out ?? Infinity) < d ? null : Math.max(d, p.life.in + 14); }, every: { days: 7, until: (_, s, d) => Math.max(d + 14, (degreeDay(s, 50, 700) ?? d) + 42) },
     title: (n) => `Check the ${n} stems for borer eggs`,
     steps: () => ['Look over the bottom foot of each stem. The eggs are flat, brown, and smaller than a pinhead. Scrape them off with a fingernail.', 'Wet sawdust at the base of a stem means one is already inside. Slit the stem lengthwise, take out the grub, and heap damp soil over the cut.'],
     why: 'The squash vine borer is a red and black moth that starts laying about now, once the weather has warmed up enough. One grub can kill a whole plant.',
@@ -106,7 +106,7 @@ const RULES: Rule[] = [
   {
     kind: 'pinch', who: ['tomato'], day: (p) => p.life.in + 21, every: { days: 7, until: (p, s, d) => Math.max(d + 21, stop(p, s, 45)) },
     title: () => 'Tie up the tomatoes and pinch the suckers',
-    steps: () => ['Tie the main stem loosely to its stake every foot. In a cage, tuck stray stems back inside.', 'Suckers are the little shoots in the elbow between a leaf and the main stem. Snap them off while they are small, and take off any leaves that touch the soil.', 'Look for hornworms while you are there: green caterpillars as long as your finger. Pick them off. Leave any that carry what looks like white rice, because those are wasps doing the job for you.'],
+    steps: () => ['Does the tag say determinate, bush or patio? Then tie it up but leave the suckers on: they carry the tomatoes.', 'Tie the main stem loosely to its stake every foot. In a cage, tuck stray stems back inside.', 'Suckers are the little shoots in the elbow between a leaf and the main stem. Snap them off while they are small, and take off any leaves that touch the soil.', 'Look for hornworms while you are there: green caterpillars as long as your finger. Pick them off. Leave any that carry what looks like white rice, because those are wasps doing the job for you.'],
     why: 'They grow several inches a week, and air moving through the leaves is the best protection against blight.',
   },
   {

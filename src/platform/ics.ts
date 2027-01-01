@@ -54,7 +54,7 @@ export function toIcs(jobs: readonly Job[], gardenName: string, year: number): s
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GardenSync//GardenSync 9//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${text(`${gardenName} ${year}`)}`];
   const used = new Map<string, number>();
   for (const j of jobs) {
-    if (j.done) continue;
+    if (j.done || j.idea) continue;
     let id = uid(j, year);
     const n = used.get(id) ?? 0;
     used.set(id, n + 1);

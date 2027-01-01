@@ -54,7 +54,7 @@ export class World {
     this.art = new Art(() => this.poke(), Math.min(8, r.capabilities.getMaxAnisotropy()));
     shared.uNoise.value = noiseTexture();
     this.ground = new Ground({ lawn: this.art.tex('lawn'), mulch: this.art.tex('mulch'), leaves: this.art.tex('leaves') });
-    this.horizon = new Horizon(this.art.picture('sky/horizon.webp'));
+    this.horizon = new Horizon((path) => this.art.picture(path));
     this.flora = new Flora(this.art);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -198,7 +198,7 @@ export class World {
       const d = this.weather[key] - this.sky[key];
       if (Math.abs(d) > 0.003) { this.sky[key] += d * k; busy = true; } else this.sky[key] = this.weather[key];
     }
-    if (this.site && this.props.size) {
+    if (this.site) {
       const want = { ...seasonOf(dayOfYear(this.day), latOf(this.site.garden) < 0), snow: this.sky.snow };
       for (const key of ['spring', 'fall', 'dormant', 'snow'] as const) {
         const d = want[key] - this.year[key];
@@ -213,6 +213,7 @@ export class World {
     shared.uLeaves.value = this.sky.leaves;
     shared.uWet.value = this.sky.wet;
     this.horizon.mesh.visible = this.view.now.pitch < 0.5;
+    this.horizon.show(this.year);
     this.horizon.mesh.position.x = this.view.now.x;
     this.horizon.mesh.position.z = this.view.now.z;
     this.onFrame?.(dt);
@@ -221,7 +222,31 @@ export class World {
   }
 
   private thin = new Map<string, number>();
-  /** A tree between you and a bed turns see-through, so it never hides what you are planting. */
+  /** How much of some bed this thing stands in front of, 0 to 1. A straight look from the eye to the soil. */
+  private blocks(p: Garden['props'][number], g: Garden): number {
+    const eye = this.view.camera.position, a = (p.rot * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const own = (x: number, y: number, z: number): [number, number, number] => { const dx = x / FT - p.x, dz = z / FT - p.y; return [dx * ca + dz * sa, y / FT, -dx * sa + dz * ca]; };
+    const o = own(eye.x, eye.y, eye.z), half = [p.w / 2, 0, p.l / 2];
+    let most = 0;
+    for (const b of g.beds) {
+      const t = (b.rot * Math.PI) / 180, cb = Math.cos(t), sb = Math.sin(t);
+      let n = 0;
+      for (let i = -3; i <= 3; i++) for (const j of [-0.35, 0.35]) for (const up of [0, 10]) {
+        const u = (i / 7) * b.w, v = j * b.l, e = own((b.x + u * cb - v * sb) * FT, (b.h + up) * FT, (b.y + u * sb + v * cb) * FT);
+        let near = 0, end = 0.995;
+        for (let k = 0; k < 3; k++) {
+          const lo = k === 1 ? 0 : -half[k]!, hi = k === 1 ? p.h : half[k]!, d = e[k]! - o[k]!;
+          if (Math.abs(d) < 1e-9) { if (o[k]! < lo || o[k]! > hi) end = -1; continue; }
+          const q = (lo - o[k]!) / d, r = (hi - o[k]!) / d;
+          near = Math.max(near, Math.min(q, r)); end = Math.min(end, Math.max(q, r));
+        }
+        if (near < end) n++;
+      }
+      most = Math.max(most, n / 28);
+    }
+    return most;
+  }
+  /** A tree, a fence or a railing between you and a bed turns see-through, so it never hides what you are planting. */
   private parting(k: number): boolean {
     let busy = false;
     const g = this.site!.garden, eye = this.view.camera.position;
@@ -234,7 +259,7 @@ export class World {
       // Pixels to a foot at the trunk, sideways. The camera always looks level across, so any compass will do.
       const yaw = this.view.now.yaw, side = this.view.project(x + Math.cos(yaw) * r, mid, z - Math.sin(yaw) * r);
       const wide = Math.max(6, Math.hypot(side.x - c.x, side.y - c.y)), tall = Math.max(6, Math.hypot(top.x - c.x, top.y - c.y));
-      const hides = away < r * 1.2 || g.beds.some((b) => {
+      const hides = p.what !== 'tree' ? this.blocks(p, g) > 0.22 : away < r * 1.2 || g.beds.some((b) => {
         const t = (b.rot * Math.PI) / 180, ca = Math.cos(t), sa = Math.sin(t);
         for (let i = -3; i <= 3; i++) for (const j of [-0.45, 0.45]) {
           const u = (i / 6) * b.w, v = j * b.l, bx = (b.x + u * ca - v * sa) * FT, bz = (b.y + u * sa + v * ca) * FT;

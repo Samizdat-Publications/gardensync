@@ -95,6 +95,7 @@ describe('v7 details', () => {
     expect(JSON.stringify(b)).not.toContain('SECRET-VALUE');
     for (const junk of [null, 3, 'x', [], {}, { state: 4 }, { containers: 'no' }, { beds: [1] }]) expect(fromV7(junk, 2027)).toBeNull();
     expect(fromV7({ containers: [null, 5, { type: 'ufo' }, box({ plants: [null as never, { plantId: 7 } as never, { plantId: 'tomato', x: 1e99, y: -5 }] })] }, 2027)!.garden.plantings).toHaveLength(1);
+    for (const at of [{ x: 1e99, y: 0 }, { x: 0, y: 1e99 }, { x: 1e99, y: 1e99 }]) expect(fromV7({ containers: [box({ plants: [{ plantId: 'carrot', ...at }] })] }, 2027)!.garden.plantings).toHaveLength(1);
     expect(fromOld({ schema: 'something else' }, 2027)).toBeNull();
   });
 });

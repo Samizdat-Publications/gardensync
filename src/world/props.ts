@@ -7,7 +7,7 @@ import { FRAG_PARS, FT, VERT_PARS, shared, surface, withLights } from './paint';
 
 /** Shares of the year's looks, 0 to 1. What is left over is summer. */
 export interface Season { dormant: number; snow: number; spring: number; fall: number }
-export interface PropMesh { group: THREE.Group; key: string; season?: (s: Season) => void; /** 0 solid to 1 see-through, for a crown hanging in front of the beds. */ thin?: (v: number) => void }
+export interface PropMesh { group: THREE.Group; key: string; season?: (s: Season) => void; /** 0 solid to 1 see-through, for whatever stands between you and the beds. */ thin?: (v: number) => void }
 
 export function propKey(p: Prop): string {
   return [p.what, p.w, p.l, p.h, p.color ?? ''].join('|');
@@ -707,5 +707,15 @@ export function buildProp(p: Prop, art: Art): PropMesh {
   if (p.what === 'tree') return tree(p, art);
   const k = new Kit(art, 1000 + Math.round(p.w * 7 + p.l * 13 + p.h * 3));
   BUILD[p.what](k, p);
-  return { group: k.build(), key: propKey(p) };
+  const group = k.build();
+  if (p.h < 20 || ['aframe', 'trellis', 'arch'].includes(p.what)) return { group, key: propKey(p) };
+  return {
+    group, key: propKey(p),
+    thin: (v) => group.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (!m?.uniforms?.uThin || m.uniforms.uThin.value === v) return;
+      m.uniforms.uThin.value = v;
+      if (m.transparent !== v > 0) { m.transparent = v > 0; m.needsUpdate = true; }
+    }),
+  };
 }

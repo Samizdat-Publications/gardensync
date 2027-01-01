@@ -1,6 +1,5 @@
 // The point of the whole thing: what to do, and when. The next job first, then the year by month,
 // with water, shopping and harvest worked out from the same plan.
-import { signal } from '@preact/signals';
 import { useMemo, useState } from 'preact/hooks';
 import { dayFromParts, partsFromDay, toIso, weekday, type DayNum } from '../domain/dates';
 import type { Planting } from '../garden/model';
@@ -11,16 +10,16 @@ import { holdFor, type Job } from '../science/plan';
 import { rotationWarnings } from '../science/rotation';
 import { shoppingList, SHOP_GROUP_NAMES, type ShopGroup } from '../science/shopping';
 import { trial } from '../science/suggest';
-import { judge } from '../science/fit';
+import { judge, nearestGood } from '../science/fit';
+import { newPlanting } from '../garden/home';
+import { startPatch } from '../science/suggest';
 import { normalDay, waterBeds, weekPlan } from '../science/water';
-import { cap, dayShort, dayWords, monthWords } from '../science/words';
+import { cap, dayShort, dayWords, listWords, monthWords } from '../science/words';
 import { forecast } from './weather-now';
 import { printPlan } from './print';
-import { Fig, Icon, money } from './parts';
-import { change, day, garden, jobs, lastYear, lookAt, nextYear, picked, planYear, say, settled, sheet, showDay, step, today, undo, upNext, withPlanting, years } from './store';
+import { Fig, Icon, money, Plain } from './parts';
+import { change, day, garden, isExample, jobs, lastYear, lookAt, nextYear, part, picked, planYear, say, settled, sheet, showDay, step, today, undo, upNext, withPlanting, years, type Part } from './store';
 
-type Part = 'jobs' | 'water' | 'shopping' | 'harvest';
-export const part = signal<Part>('jobs');
 const PARTS: { id: Part; label: string }[] = [{ id: 'jobs', label: 'Jobs' }, { id: 'water', label: 'Water' }, { id: 'shopping', label: 'Shopping' }, { id: 'harvest', label: 'Harvest' }];
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -75,8 +74,8 @@ function Next({ j }: { j: Job }) {
         {j.plantId && <span><Fig id={j.plantId} /></span>}
       </div>
       {hold && <p class="why no"><Icon n="no" size={20} />{hold}</p>}
-      <ol>{j.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-      <p class="next-why">{j.why}</p>
+      <ol>{j.steps.map((s) => <li key={s}><Plain text={s} /></li>)}</ol>
+      <p class="next-why"><Plain text={j.why} /></p>
       <div class="row">
         <button type="button" class="do loud" onClick={() => tick(j, true)}><Icon n="check" />Done</button>
         <button type="button" onClick={() => {
@@ -94,15 +93,51 @@ function Row({ j }: { j: Job }) {
   const late = !j.done && j.until < today.value && j.kind !== 'bloom' && j.kind !== 'pick';
   return (
     <li class={`job ${j.kind}${j.done ? ' done' : ''}${late ? ' late' : ''}`}>
-      {j.kind === 'bloom' ? <span class="bloom-dot" aria-hidden="true" /> : (
+      {j.kind === 'bloom' ? <span class="bloom-dot" aria-hidden="true" /> : j.idea ? <span class="idea-dot"><Icon n="plus" size={20} /></span> : (
         <button type="button" class="box" role="checkbox" aria-checked={j.done} aria-label={`${j.title}: done`} onClick={() => tick(j, !j.done)}>{j.done && <Icon n="check" size={20} />}</button>
       )}
       <button type="button" class="job-main" aria-expanded={open} onClick={() => { setOpen(!open); if (!open) { showDay(j.day); if (j.plantings[0]) picked.value = null; } }}>
         <b>{j.title}</b>
-        <span>{j.every && !j.done ? `${dayShort(j.day)}, then ${everyWords(j)}` : j.until - j.day > 6 && j.kind !== 'clear' ? `${dayShort(j.day)} to ${dayShort(j.until)}` : dayShort(j.day)}{late ? '. Late, but worth doing if you still can' : ''}{j.where && !late ? `, ${j.where}` : ''}</span>
+        <span>{j.idea ? 'An idea, if you like. ' : ''}{j.every && !j.done ? `${dayShort(j.day)}, then ${everyWords(j)}` : j.until - j.day > 6 && j.kind !== 'clear' ? `${dayShort(j.day)} to ${dayShort(j.until)}` : dayShort(j.day)}{late ? '. Late, but worth doing if you still can' : ''}{j.where && !late ? `, ${j.where}` : ''}</span>
       </button>
-      {open && <div class="job-more"><ol>{j.steps.map((s) => <li key={s}>{s}</li>)}</ol>{j.why && <p>{j.why}</p>}</div>}
+      {open && <div class="job-more"><ol>{j.steps.map((s) => <li key={s}><Plain text={s} /></li>)}</ol>{j.why && <p><Plain text={j.why} /></p>}{j.idea && <div class="row"><button type="button" class="do" onClick={() => addIdea(j)}>Add it to my plan</button></div>}</div>}
     </li>
+  );
+}
+
+/** Puts a suggested fall planting into the bed it was suggested for. */
+function addIdea(j: Job): void {
+  const s = settled.value, c = j.plantId ? crop(j.plantId) : undefined, bed = s.beds.get(j.beds[0] ?? '');
+  if (!c || !bed) return;
+  const { w, l } = startPatch(c, bed);
+  const p = newPlanting(c.id, bed.id, 0, 0, w, l, s.garden.year, { method: 'plant', anchor: { kind: 'auto', window: 'overwinter', season: s.garden.year + 1, offsetDays: 0 } });
+  const v = judge(s, p), hit = v.ok ? p : nearestGood(s, p, 400)?.planting;
+  if (!hit) { say(`${bed.name} has no room for ${c.plant.name.toLowerCase()} this fall.`, 'no'); return; }
+  change(`adding ${c.plant.name.toLowerCase()}`, withPlanting(garden.value, hit));
+  say(`${c.plant.name} goes into ${s.beds.get(hit.bedId)!.name} this fall. It is in your jobs and your shopping now.`, 'good', { label: 'Undo', run: undo });
+}
+
+/** Nobody should be told to buy a truckload of soil they already have. Asked once. */
+const ASKED = 'ask:soil';
+const boxesOf = () => garden.value.beds.filter((b) => !(b.open && b.material === 'mound'));
+const soilOpen = () => !isExample.value && garden.value.done[ASKED] === undefined && boxesOf().some((b) => !b.full);
+function AskSoil() {
+  const boxes = boxesOf();
+  if (!soilOpen()) return null;
+  const what = boxes.every((b) => !b.open) ? 'pots' : boxes.some((b) => !b.open) ? 'beds and pots' : 'beds';
+  const answer = (full: boolean) => {
+    const g = garden.value;
+    change('saying what has soil in it', { ...g, done: { ...g.done, [ASKED]: toIso(today.value) }, beds: full ? g.beds.map((b) => ({ ...b, full: true })) : g.beds });
+  };
+  return (
+    <section class="ask">
+      <h2>{boxes.length === 1 ? `Is there soil in ${boxes[0]!.name} already?` : `Is there soil in your ${what} already?`}</h2>
+      <div class="row">
+        <button type="button" class="do" onClick={() => answer(true)}>{boxes.length === 1 ? 'Yes' : 'Yes, in all of them'}</button>
+        <button type="button" onClick={() => answer(false)}>{boxes.length === 1 ? 'No, it is new' : 'No, they are new'}</button>
+        {boxes.length > 1 && <button type="button" onClick={() => { answer(false); say('Pick each bed or pot that is full, and tick "Full of soil already" on its card.'); }}>In some</button>}
+      </div>
+    </section>
   );
 }
 
@@ -136,6 +171,7 @@ function Jobs() {
   return (
     <>
       {turn}
+      <AskSoil />
       {next ? <Next j={next} /> : <p class="lead">Nothing left to do this year. Sit down for a minute.</p>}
       <div class="row out">
         <button type="button" onClick={() => printPlan()}><Icon n="print" />Print for the fridge</button>
@@ -145,7 +181,7 @@ function Jobs() {
           a.href = URL.createObjectURL(blob);
           a.download = `garden-${y}.ics`;
           a.click();
-          say(`Saved garden-${y}.ics to your downloads. Open it, and your calendar offers to add all ${all.length} jobs, each with its steps.`, 'good');
+          say(`Saved garden-${y}.ics to your downloads. Open it, and your calendar offers to add all ${all.filter((j) => !j.done && !j.idea).length} jobs, each with its steps.`, 'good');
           setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         }}><Icon n="calendar" />Put in my calendar</button>
       </div>
@@ -197,21 +233,24 @@ function Shopping() {
   const groups = [...new Set(list.lines.map((l) => l.group))] as ShopGroup[];
   const done = garden.value.done;
   const left = list.lines.filter((l) => done[`buy:${l.id}`] === undefined);
-  const cost = left.reduce((t, l) => t + (l.cost ?? 0), 0);
+  const asking = soilOpen() && left.some((l) => l.group === 'soil');
+  const cost = left.filter((l) => !asking || l.group !== 'soil').reduce((t, l) => t + (l.cost ?? 0), 0);
+  const where = (ids: string[]) => { const n = ids.map((id) => s.beds.get(id)?.name).filter(Boolean); return n.length === 0 || n.length === s.beds.size || n.length > 3 ? '' : ` For ${listWords(n as string[])}.`; };
   const tickIt = (id: string) => { const d = { ...done }; const k = `buy:${id}`; if (d[k]) delete d[k]; else d[k] = toIso(today.value); change('ticking the shopping', { ...garden.value, done: d }); };
   if (!list.lines.length && !boxes.length) return <p class="lead">Nothing to buy yet. Plan a bed or plant something and the list writes itself.</p>;
   return (
     <>
-      <h1>{left.length === 0 ? 'You have everything' : left.length === list.lines.length ? `About ${money(cost)} in all` : `About ${money(cost)} still to buy`}</h1>
+      <h1>{left.length === 0 ? 'You have everything' : left.length === list.lines.length ? `About ${money(cost)} in all` : `About ${money(cost)} still to buy`}{asking && ', plus any soil'}</h1>
       <p class="lead">{list.prices} Tick off what you already have.</p>
-      {boxes.length > 0 && <label class="tick"><input type="checkbox" checked={boxes.every((b) => b.full)} onChange={(e) => { const full = e.currentTarget.checked; change(full ? 'marking every bed as full' : 'marking every bed as empty', { ...garden.value, beds: garden.value.beds.map((b) => { const { full: _, ...rest } = b; return full ? { ...rest, full } : rest; }) }); }} />My {boxes.every((b) => !b.open) ? 'pots' : boxes.some((b) => !b.open) ? 'beds and pots' : 'beds'} are already full of soil</label>}
+      <AskSoil />
+      {boxes.length > 0 && !soilOpen() && <label class="tick"><input type="checkbox" checked={boxes.every((b) => b.full)} onChange={(e) => { const full = e.currentTarget.checked; change(full ? 'marking every bed as full' : 'marking every bed as empty', { ...garden.value, beds: garden.value.beds.map((b) => { const { full: _, ...rest } = b; return full ? { ...rest, full } : rest; }) }); }} />My {boxes.every((b) => !b.open) ? 'pots' : boxes.some((b) => !b.open) ? 'beds and pots' : 'beds'} are already full of soil</label>}
       {boxes.length > 0 && <p class="small">The {boxes.every((b) => !b.open) ? 'pots' : 'beds and pots'} themselves are not in this total.</p>}
       {groups.map((g) => (
         <section class="month" key={g}><h2>{SHOP_GROUP_NAMES[g]}</h2>
           <ul>{list.lines.filter((l) => l.group === g).map((l) => {
             const on = done[`buy:${l.id}`] !== undefined;
             return <li class={`job${on ? ' done' : ''}`} key={l.id}><button type="button" class="box" role="checkbox" aria-checked={on} aria-label={`${l.what}: have it`} onClick={() => tickIt(l.id)}>{on && <Icon n="check" size={20} />}</button>
-              <div class="job-main"><b>{cap(l.what)}<em>{l.cost !== null ? money(l.cost) : ''}</em></b><span>{l.many} {l.unit}{l.note ? `. ${l.note}` : ''}</span></div></li>;
+              <div class="job-main"><b>{cap(l.what)}<em>{l.cost !== null ? money(l.cost) : ''}</em></b><span>{l.many} {l.unit}.{l.group === 'seeds' || l.group === 'plants' || l.group === 'sets' ? where(l.beds) : ''}{l.note && <> <Plain text={l.note} /></>}</span></div></li>;
           })}</ul>
         </section>
       ))}

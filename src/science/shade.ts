@@ -13,7 +13,7 @@ export interface Caster {
   density: number;
   /** Solid boxes (sheds, fences) use half sizes and a rotation instead of a radius. */
   box?: { hx: number; hy: number; rot: number };
-  /** Trees have a clear trunk: canopy starts this high. */
+  /** Trees have a clear trunk: the crown starts this high, as wide at the bottom as in the middle. */
   clear?: number;
   /** Tall and narrow, like a caged tomato or a pole of beans: as wide at the top as in the middle. */
   column?: boolean;
@@ -58,8 +58,9 @@ export function passes(c: Caster, x: number, y: number, z: number, s: SunRay): n
     if (to <= from) return 1;
     return Math.pow(1 - c.density, Math.min(1, (to - from) / (2 * c.r)) * 1.25);
   }
-  // A canopy is an upright egg. Light is lost in proportion to how much of it the ray crosses.
-  const low = c.base + (c.clear ?? 0);
+  if (c.clear !== undefined) return Math.pow(1 - c.density, Math.min(1.6, crownPath(c, c.clear, x, y, z, s)));
+  // Leaves of a plant are an upright egg. Light is lost in proportion to how much of it the ray crosses.
+  const low = c.base;
   const rz = (top - low) / 2;
   const r = Math.max(0.5, c.r);
   const ox = (x - c.x) / r, oy = (y - c.y) / r, oz = (z - (low + rz)) / rz;
@@ -75,6 +76,39 @@ export function passes(c: Caster, x: number, y: number, z: number, s: SunRay): n
   const near = Math.max(0, (-B - q) / A);
   const through = Math.min(1, ((far - near) * Math.sqrt(A)) / 2);
   return Math.pow(1 - c.density, through * 1.25);
+}
+
+/**
+ * How much of a tree's crown a ray goes through, where 1 is most of the way from the lowest branches to
+ * the top. The crown is a drum with a dome on it: a maple or an oak with room to spread keeps its wide
+ * skirt low, so standing under the tips of the branches is already standing in the shade.
+ */
+function crownPath(c: Caster, clear: number, x: number, y: number, z: number, s: SunRay): number {
+  const low = c.base + clear, top = c.base + c.h;
+  const tall = top - low, knee = low + tall * 0.5, rz = top - knee;
+  const r = Math.max(0.5, c.r);
+  const px = x - c.x, py = y - c.y;
+  let long = 0;
+  // The drum.
+  const a = s.x * s.x + s.y * s.y, b = px * s.x + py * s.y, k = px * px + py * py - r * r;
+  const d = b * b - a * k;
+  if (a < 1e-9 ? k < 0 : d > 0) {
+    const q = Math.sqrt(Math.max(0, d));
+    const from = Math.max(0, a < 1e-9 ? 0 : (-b - q) / a, (low - z) / s.z);
+    const to = Math.min(a < 1e-9 ? Infinity : (-b + q) / a, (knee - z) / s.z);
+    if (to > from) long += to - from;
+  }
+  // The dome.
+  const ox = px / r, oy = py / r, oz = (z - knee) / rz;
+  const dx = s.x / r, dy = s.y / r, dz = s.z / rz;
+  const A = dx * dx + dy * dy + dz * dz, B = ox * dx + oy * dy + oz * dz, C = ox * ox + oy * oy + oz * oz - 1;
+  const D = B * B - A * C;
+  if (D > 0) {
+    const q = Math.sqrt(D);
+    const from = Math.max(0, (-B - q) / A, (knee - z) / s.z), to = (-B + q) / A;
+    if (to > from) long += to - from;
+  }
+  return long / (0.7 * tall);
 }
 
 /** Direct sun in hours at a point. `skip` leaves one caster out (a plant does not shade itself). */

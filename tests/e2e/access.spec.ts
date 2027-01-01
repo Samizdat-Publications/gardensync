@@ -23,11 +23,11 @@ test('every screen passes the accessibility rules', async ({ page }) => {
   await clean(page, 'beds');
   await page.locator('.mine button').first().click();
   await clean(page, 'bed card');
-  await page.locator('.in-it button').first().click();
+  await page.locator('.tag .plantling').first().click();
   await clean(page, 'plant card');
   await page.getByRole('button', { name: 'Close' }).first().click();
   await page.getByRole('button', { name: 'My year' }).click();
   for (const t of ['Jobs', 'Water', 'Shopping', 'Harvest']) { await page.getByRole('tab', { name: t }).click(); await clean(page, t); }
-  await page.getByRole('button', { name: 'Town, compass, backup' }).click();
+  await page.getByRole('button', { name: 'Settings: town, compass, backup' }).click();
   await clean(page, 'settings');
 });

@@ -1,13 +1,14 @@
 // The hands. Turns fingers and mouse into gardening: pick something up, hold it over the garden,
 // see at once whether it will do well there, put it down. Owns the 3D world.
 import { effect } from '@preact/signals';
-import { dayFromParts } from '../domain/dates';
+import { Vector3 } from 'three';
+import { dayFromParts, type DayNum } from '../domain/dates';
 import type { Bed, Garden, Planting, Prop } from '../garden/model';
 import { inside, soilDepth, soilOutline, toBed, toGarden } from '../garden/shapes';
-import { planted, siteOf, type Planted } from '../garden/site';
+import { planted, siteOf, type Planted, type Site } from '../garden/site';
 import { crop } from '../science/body';
 import { judge, nearestGood, standAt, type Verdict } from '../science/fit';
-import { followOn, type Follow } from '../science/follow';
+import { afterThese, followOn, inTheWay, type Follow } from '../science/follow';
 import { sizeOn } from '../science/growth';
 import { sunHoursAt } from '../science/shade';
 import { castersOn, raysOn } from '../garden/site';
@@ -118,7 +119,7 @@ export class Stage {
       } else for (const [x, y] of p.at) rings.push({ x, y, h: base, r, color, a });
     };
     const quiet = this.world.flora.state;
-    quiet.quietExcept = null;
+    quiet.quiet = new Set();
     if (heldOne && h?.what === 'plant') {
       const v = h.verdict;
       const bad = h.over !== null && v !== null && !v.ok;
@@ -126,15 +127,18 @@ export class Stage {
       if (h.over) for (const o of s.byBed.get(h.over) ?? []) if (o.planting.id !== h.planting.id) space(o, CHALK.white, 0.32);
       if (bad) {
         const who = new Set(v.blocks.flatMap((b) => b.who));
-        if (who.size) quiet.quietExcept = new Set([...who, h.planting.id]);
+        if (who.size) quiet.quiet = new Set([...s.planted.keys()].filter((id) => !who.has(id) && id !== h.planting.id));
       }
     } else if (sel?.kind === 'plant') {
       const p = s.planted.get(sel.id);
-      if (p) space(p, CHALK.white, 1.12);
+      if (p) { space(p, CHALK.white, 1.12); quiet.quiet = this.inFront(s, p, d); }
     } else if (sel?.kind === 'spot') {
       const b = s.beds.get(sel.id);
       if (b) { const [x, y] = toGarden(b, sel.x, sel.y); rings.push({ x, y, h: soilDepth(b), r: 4.5, color: CHALK.sun, a: 1.5 }); }
     }
+    // What just went in, for a moment: otherwise a pepper set down behind the tomatoes seems to have vanished.
+    const just = this.just && this.just.until > performance.now() ? s.planted.get(this.just.id) : undefined;
+    if (just && !heldOne && sel?.kind !== 'plant') { space(just, CHALK.good, 1.2); quiet.quiet = this.inFront(s, just, d); }
     // Things that are planned but not in the ground yet on this day, so nobody thinks they are lost.
     if (step.value === 'plants') for (const p of s.planted.values()) if (d < p.life.in && rings.length < 220) space(p, CHALK.white, 0.3);
     if (step.value === 'plants' && !h) for (const t of sore.value) { const p = s.planted.get(t.planting); if (p && p.planting.id !== (sel?.kind === 'plant' ? sel.id : '')) space(p, CHALK.no, 0.95, false); }
@@ -149,10 +153,38 @@ export class Stage {
     this.washes(sun, h);
     const open = sel && !h ? `${sel.kind}${sel.id}` : '';
     if (open !== this.shown) { this.shown = open; if (open) this.reveal(); }
-    if (this.first) { this.first = false; this.world.view.frame(this.world.focus(s.garden), true); }
+    if (this.first) { this.first = false; this.see(0.72, true); }
+    const edge = this.world.bounds(s.garden);
+    this.world.view.limit = { x0: edge.x0 - 8, x1: edge.x1 + 8, z0: edge.z0 - 10, z1: edge.z1 + 8 };
     // Another garden was opened: show all of it.
     if (s.garden.id !== this.seen) { if (this.seen && !intro.value) setTimeout(() => this.whole()); this.seen = s.garden.id; }
     this.world.poke();
+  }
+
+  private eyed = 0;
+  private eye = '';
+  private just: { id: string; until: number } | null = null;
+  private point(id: string): void {
+    this.just = { id, until: performance.now() + 2400 };
+    setTimeout(() => this.sync(), 2450);
+  }
+  /** The plants that stand between you and this one. */
+  private inFront(s: Site, p: Planted, d: DayNum): Set<string> {
+    const v = this.world.view, out = new Set<string>();
+    const box = (o: Planted) => {
+      const size = sizeOn(o.crop.body, o.life, d), y = soilDepth(o.bed) * FT, r = Math.max(size.r, 3) * FT;
+      return o.at.map(([x, z]) => {
+        const a = v.project(x * FT, y, z * FT), b = v.project(x * FT, y + size.h * FT, z * FT), c = v.project(x * FT + Math.cos(v.now.yaw) * r, y, z * FT - Math.sin(v.now.yaw) * r);
+        const w = Math.hypot(c.x - a.x, c.y - a.y);
+        return { x0: a.x - w, x1: a.x + w, y0: Math.min(b.y, a.y), y1: a.y, far: v.camera.position.distanceTo(new Vector3(x * FT, y, z * FT)) };
+      });
+    };
+    const me = box(p);
+    for (const o of s.planted.values()) {
+      if (o.planting.id === p.planting.id || sizeOn(o.crop.body, o.life, d).h < 4) continue;
+      if (box(o).some((a) => me.some((b) => a.far < b.far - 0.3 && a.x0 < b.x1 - 4 && a.x1 > b.x0 + 4 && a.y0 < b.y1 - 4 && a.y1 > b.y0 - 6))) out.add(o.planting.id);
+    }
+    return out;
   }
 
   private shown = '';
@@ -265,6 +297,14 @@ export class Stage {
       const to = u.uOverlay!.value ? want : 0;
       if (Math.abs(have - to) > 0.005) { u.uOverlayOn!.value = have + (to - have) * Math.min(1, dt * 9); this.world.poke(); } else u.uOverlayOn!.value = to;
     }
+    // What is in the way changes as you walk round it.
+    const who = picked.value?.kind === 'plant' ? picked.value.id : this.just && this.just.until > performance.now() ? this.just.id : null;
+    if (who && !held.value && (this.eyed += dt) > 0.15) {
+      this.eyed = 0;
+      const v = this.world.view.now, key = `${v.x.toFixed(1)},${v.z.toFixed(1)},${v.dist.toFixed(1)},${v.yaw.toFixed(2)},${v.pitch.toFixed(2)}`;
+      const p = site.value.planted.get(who);
+      if (p && key !== this.eye) { this.eye = key; this.world.flora.state.quiet = this.inFront(site.value, p, day.value); this.world.poke(); }
+    }
     dragging.value = this.mode === 'move' || (this.mode === 'carry' && this.moved);
     if (this.life.step(dt)) this.world.poke(1);
     for (const f of this.follow) f();
@@ -356,8 +396,12 @@ export class Stage {
     if (t.kind === 'spot') return false;
     if (t.kind === 'plant') return !touch;
     const one = t.kind === 'bed' ? site.value.beds.get(t.id) : garden.value.props.find((p) => p.id === t.id);
-    // A finger has to pan as well, so big things need picking first. Pots never fill the screen.
-    return one !== undefined && step.value === 'beds' && (!touch || Math.max(one.w, one.l) < 40);
+    if (!one || step.value !== 'beds') return false;
+    if (!touch) return true;
+    // A finger has to move the view as well, so something that fills the screen needs picking first.
+    const v = this.world.view, r = Math.hypot(one.w, one.l) / 2, c = Math.cos(v.now.yaw), n = Math.sin(v.now.yaw);
+    const a = v.project((one.x - r * c) * FT, 0, (one.y + r * n) * FT), b = v.project((one.x + r * c) * FT, 0, (one.y - r * n) * FT);
+    return Math.hypot(b.x - a.x, b.y - a.y) < v.size.w * 0.72;
   }
 
   // ---- Holding ----
@@ -491,6 +535,18 @@ export class Stage {
     this.marks.guide(bed, lines);
     return { x: sx, y: sy };
   }
+  /** The nearest bed to this one and the width of the path between them, in inches. */
+  gap(t: Bed): { name: string; inches: number } | null {
+    const half = (o: Bed) => { const r = (o.rot * Math.PI) / 180, c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)); return [(o.w * c + o.l * n) / 2, (o.w * n + o.l * c) / 2] as const; };
+    const [aw, al] = half(t);
+    let best: { name: string; inches: number } | null = null;
+    for (const o of garden.value.beds) {
+      if (o.id === t.id) continue;
+      const [bw, bl] = half(o), d = Math.hypot(Math.max(0, Math.abs(o.x - t.x) - aw - bw), Math.max(0, Math.abs(o.y - t.y) - al - bl));
+      if (d < 120 && (!best || d < best.inches)) best = { name: o.name, inches: d };
+    }
+    return best;
+  }
   /** Beds line up with each other's edges and keep even paths. */
   private snapThing(t: Bed | Prop, x: number, y: number): { x: number; y: number } {
     const half = (o: Bed | Prop) => (Math.round(o.rot / 90) % 2 ? { w: o.l / 2, l: o.w / 2 } : { w: o.w / 2, l: o.l / 2 });
@@ -568,6 +624,7 @@ export class Stage {
     if (verdict.ok || force) {
       put(force ? { ...p, forced: true } : p);
       again();
+      this.point(p.id);
       const nice = verdict.goods.find((g) => g.code === 'friend') ?? verdict.goods[0];
       const care = verdict.cautions[0];
       if (!aloud || !verdict.ok) { /* the card says it */ }
@@ -576,13 +633,19 @@ export class Stage {
       if (moving) picked.value = { kind: 'plant', id: p.id };
       return true;
     }
-    const why = verdict.blocks[0]?.text ?? 'It will not do well there.';
+    const dark = verdict.blocks[0]?.code === 'crowd' ? verdict.blocks.find((b) => b.code === 'shaded')?.short : undefined;
+    const why = `${verdict.blocks[0]?.text ?? 'It will not do well there.'}${dark ? ` It also ${dark[0]!.toLowerCase()}${dark.slice(1)}` : ''}`;
     const base = siteOf(this.mapBase());
+    const there = moving ? [] : inTheWay(base, p), shown = day.value;
+    // Pointing at soil that is bare on the day you are looking at means then, not in spring.
+    const gone = there.filter((o) => o.life.out! <= shown);
+    if (!later && gone.length) later = afterThese(base, p, gone);
     if (later) {
       // The soil is only busy for now: plant it to follow what is there.
       const q = later.planting, one = planted(q, base.beds.get(q.bedId) ?? YARD, garden.value)!;
       put(q);
       again();
+      this.point(q.id);
       const first = plural(later.after.crop.plant.name), pick = one.phases?.harvest;
       const sow = one.phases?.indoor ? `Start the seed inside on ${dayWords(one.phases.indoor.start)}, plant it out on ${dayWords(one.life.in)}` : `${q.method === 'direct' ? 'Sow it' : 'Plant it'} on ${dayWords(one.life.in)}`;
       say(`The ${first} come out around ${dayWords(later.free)}, so this goes in after them. ${sow}${pick ? `, and pick from ${dayWords(pick.start)}` : ''}.`, 'good', [
@@ -602,16 +665,25 @@ export class Stage {
     const was = garden.value;
     // One undo should take the plant away again, so the first try is taken back before this one is made.
     const anyway = { label: 'Plant it where I pointed', run: () => { if (garden.value !== was) undo(); change(`planting the ${name} anyway`, withPlanting(garden.value, { ...p, forced: true })); } };
+    // It may also be a fine place once what is there has been picked.
+    const then = there.length ? afterThese(base, p, there) : null;
+    const wait = then && { label: `Plant it after the ${plural(then.after.crop.plant.name)}`, run: () => {
+      if (garden.value !== was) undo();
+      this.plant(p, verdict, false, false, then);
+    } };
+    const ways = wait ? [wait, anyway] : anyway;
     if (near) {
       put(near.planting);
       again();
+      this.point(near.planting.id);
       const same = near.planting.bedId === p.bedId;
       const where = same ? `I moved it ${Math.max(1, Math.round(near.moved))} inches to where it will do well.` : `I put it in ${base.beds.get(near.planting.bedId)?.name ?? 'another bed'} instead.`;
-      say(`${why} ${where}`, 'no', anyway);
+      say(`${why} ${where}`, 'no', ways);
       if (moving) picked.value = { kind: 'plant', id: p.id };
       return true;
     }
-    say(`${why} There is no better place for it yet.`, 'no', anyway);
+    // Too late in the year is too late everywhere.
+    say(verdict.blocks[0]?.code === 'late' ? why : `${why} There is no better place for it yet.`, 'no', ways);
     if (moving) this.drop();
     return false;
   }
@@ -796,12 +868,32 @@ export class Stage {
   }
 
   // ---- Looking ----
-  whole(): void { const v = this.world.view; v.want.yaw = 0; v.want.pitch = 0.72; v.frame(this.world.focus(garden.value)); this.world.poke(); }
+  whole(): void { this.see(0.72); }
+  /** Every bed and everything round them, clear of the buttons. A tree across the lawn is left out: it would push the rest into the distance. */
+  private see(pitch: number, snap = false): void {
+    const v = this.world.view, g = garden.value, { w, h } = v.size;
+    v.want.yaw = 0;
+    v.want.pitch = pitch;
+    if (!g.beds.length) { v.frame(this.world.focus(g), snap); this.world.poke(); return; }
+    const phone = w < 700, pts: [number, number, number][] = [];
+    const b = this.world.bounds({ ...g, props: [] }, phone ? 90 : 140);
+    for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) pts.push([x, 0, z]);
+    for (const o of [...g.beds, ...g.props]) {
+      if (o.kind === 'prop' && o.id !== picked.value?.id && (o.what === 'tree' || o.x * FT < b.x0 - 16 || o.x * FT > b.x1 + 16 || o.y * FT < b.z0 - 16 || o.y * FT > b.z1 + 16)) continue;
+      const a = (o.rot * Math.PI) / 180, c = Math.cos(a), n = Math.sin(a);
+      for (const i of [-0.5, 0.5]) for (const j of [-0.5, 0.5]) for (const up of [0, Math.min(o.h, 60)]) pts.push([(o.x + i * o.w * c - j * o.l * n) * FT, up * FT, (o.y + i * o.w * n + j * o.l * c) * FT]);
+    }
+    const card = picked.value && !phone ? Math.min(372, w * 0.45) : 0;
+    v.fit(pts, phone ? { x0: 10, x1: w - 10, y0: 62, y1: Math.max(150, h - 52) } : { x0: v.inset.left + 18, x1: w - 24 - card, y0: 70, y1: h - 58 }, snap);
+    this.world.poke();
+  }
   /** Down on the grass at the front of the garden, at eye height. */
   stand(): void {
     const v = this.world.view;
-    const b = this.world.focus(garden.value);
-    v.want = { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 - 1, yaw: v.want.yaw, pitch: 0.1, dist: Math.max(15, Math.min(38, (b.x1 - b.x0) * 0.82 + 6)) };
+    const b = this.world.bounds({ ...garden.value, props: [] }, 60);
+    // A few steps back from the front row: near enough to touch it, far enough to see along it.
+    const wide = b.x1 - b.x0, dist = Math.max(11, Math.min(26, wide * 0.62)), back = Math.max(6.5, Math.min(13, wide * 0.34));
+    v.want = { x: (b.x0 + b.x1) / 2, z: b.z1 + back - dist, yaw: 0, pitch: 0.1, dist };
     this.world.poke();
   }
   /** The opening: at the edge of somebody's garden while spring turns into summer. */
@@ -841,7 +933,7 @@ export class Stage {
     setTimeout(() => { if (garden.value.id === g) showDay(highSummer.value, 4200); }, 500);
     setTimeout(() => { if (garden.value.id === g && v.want.pitch < 0.2) this.whole(); }, 4900);
   }
-  above(): void { const v = this.world.view; v.want.yaw = 0; v.want.pitch = 1.22; v.frame(this.world.focus(garden.value)); this.world.poke(); }
+  above(): void { this.see(1.22); }
   lookAtBed(id: string): void {
     const b = site.value.beds.get(id);
     if (!b) return;

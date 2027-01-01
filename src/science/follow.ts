@@ -4,7 +4,7 @@ import { partsFromDay, type DayNum } from '../domain/dates';
 import type { Garden, Planting } from '../garden/model';
 import { lifeOf, type Planted, type Site } from '../garden/site';
 import { crop } from './body';
-import { judge, type FitCode, type Verdict } from './fit';
+import { judge, nearestGood, type FitCode, type Verdict } from './fit';
 import { todayIs } from './timing';
 
 export interface Follow {
@@ -57,4 +57,25 @@ export function followOn(site: Site, p: Planting, v: Verdict, { quick = false, p
     if (now.ok) return { planting: q, verdict: now, after, free };
   }
   return null;
+}
+
+/**
+ * The same plant in the soil these leave behind, on the spot or a little to the side. For when somebody
+ * points at a place and means "once that is out", and a neighbor that stays needs a few more inches.
+ */
+export function afterThese(site: Site, p: Planting, these: readonly Planted[]): Follow | null {
+  let after: Planted | null = null;
+  for (const o of these) if (o.life.out !== null && (!after || o.life.out > after.life.out!)) after = o;
+  if (!after) return null;
+  const free = after.life.out!, q = whenFree(p, site.garden, free);
+  if (!q) return null;
+  const v = judge(site, q);
+  if (v.ok) return { planting: q, verdict: v, after, free };
+  const near = nearestGood(site, q, 250, 20);
+  return near && { planting: near.planting, verdict: near.verdict, after, free };
+}
+/** What stands, or will have stood, where this is going. */
+export function inTheWay(site: Site, p: Planting): Planted[] {
+  return (site.byBed.get(p.bedId) ?? []).filter((o) => o.planting.id !== p.id && o.life.out !== null
+    && Math.abs(o.planting.x - p.x) < (o.planting.w + p.w) / 2 && Math.abs(o.planting.y - p.y) < (o.planting.l + p.l) / 2);
 }

@@ -102,6 +102,7 @@ export function surface(o: SurfaceOptions): THREE.ShaderMaterial {
       map: { value: o.map },
       uTint: { value: new THREE.Color(o.tint ?? 0xffffff) },
       uGround: { value: o.ground ?? 0.5 },
+      uThin: { value: 0 },
     }),
     vertexShader: /* glsl */ `
       ${VERT_PARS}
@@ -118,7 +119,7 @@ export function surface(o: SurfaceOptions): THREE.ShaderMaterial {
       }`,
     fragmentShader: /* glsl */ `
       ${FRAG_PARS}
-      uniform sampler2D map; uniform vec3 uTint; uniform float uGround;
+      uniform sampler2D map; uniform vec3 uTint; uniform float uGround, uThin;
       varying vec2 vUv; varying vec3 vN; varying vec3 vW;
       void main() {
         vec3 paint = texture2D(map, vUv).rgb * uTint;
@@ -131,7 +132,7 @@ export function surface(o: SurfaceOptions): THREE.ShaderMaterial {
         float snow = uSnow * smoothstep(0.55, 0.8, n.y) * smoothstep(0.15, 0.5, drift + uSnow * 0.5);
         paint = mix(paint, vec3(0.90, 0.94, 0.98), snow);
         vec3 c = inLight(paint, dot(n, uSun), getShadowMask());
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c, 1.0 - uThin * 0.74);
         #include <colorspace_fragment>
       }`,
   });

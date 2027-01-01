@@ -55,12 +55,18 @@ choice of model is not the cause.
 **Yes, for East Canton.** Keep the data file as measured and apply the correction where the built-in
 town is loaded, and say so on screen:
 
-| Field | Data file | Use |
-|---|---|---|
-| lastFrost p50 | 04-19 | 04-24 |
-| lastFrost p90 (9 years in 10 are past it) | 04-29 | 05-11 |
-| firstFrost p50 | 11-03 | 10-26 |
-| firstFrost p10 | 10-22 | 10-11 |
+| Field | Data file | NCEI table | Use |
+|---|---|---|---|
+| lastFrost p50 | 04-19 | 04-24 | 04-26 |
+| lastFrost p90 (9 years in 10 are past it) | 04-29 | 05-11 | 05-15 |
+| firstFrost p50 | 11-03 | 10-26 | 10-21 |
+| firstFrost p10 | 10-22 | 10-11 | 10-08 |
+
+Changed 2027-01-01 after an expert tester found fall too generous. "Use" is counted straight from the
+station's daily lows (NCEI daily summaries, USW00014895, 1991 to 2020, 30 full years), which lands
+between the NCEI table and the Weather Service averages (April 29, October 19). The same count for
+1997 to 2026 gives Apr 28, May 17, Oct 24 and Oct 10. A light frost (36 F in the shelter) comes sooner:
+half the years by October 9, and in spring the last one is around May 10.
 
 A single "nudge by a week" (`adjustFrost`) cannot do this, because the safe dates are off by more
 than the typical ones. Set the four dates. The `pFrost32` and `pFrost28` arrays are uncorrected: read

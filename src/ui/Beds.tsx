@@ -94,7 +94,7 @@ export function BedsPanel({ stage }: { stage: Stage }) {
             <h2>{gr}</h2>
             <div class="bed-shelf">
               {BED_PRESETS.filter((p) => p.group === gr).map((p) => (
-                <Item key={p.id} stage={stage} img={p.id} label={p.label} plain={p.plain} on={h?.what === 'bed' && h.preset === p.id && !h.moving} make={() => holdBed(p, 0)} />
+                <Item key={p.id} stage={stage} img={p.id} label={p.label} plain={p.plain} on={h?.what === 'bed' && h.preset === p.id && !h.moving} make={() => holdBed(p, p.usual ?? 0)} />
               ))}
             </div>
           </section>

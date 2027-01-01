@@ -1,14 +1,16 @@
 // The plant shelf: everything stands on nursery boards at its real relative height. Take one and
 // carry it to a bed.
 import { signal } from '@preact/signals';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { newPlanting } from '../garden/home';
+import { patchGrid } from '../garden/site';
 import { allCrops, crop, type Crop } from '../science/body';
 import { bestSpot, helperIdeas, startPatch, type HelperIdea } from '../science/suggest';
-import { timed } from '../science/timing';
+import { timed, tooLate } from '../science/timing';
+import { partsFromDay } from '../domain/dates';
 import { dayWords, heightWords, lower, plural } from '../science/words';
 import { ExampleBar } from './Beds';
-import { Fig, Icon } from './parts';
+import { Fig, Icon, Plain } from './parts';
 import { change, day, garden, held, hint, isExample, picked, say, settled, showDay, highSummer, sore, today, undo, type Held } from './store';
 import type { Stage } from './stage';
 
@@ -46,16 +48,17 @@ export function Helpers({ stage }: { stage: Stage }) {
   const s = settled.value;
   const [ideas, setIdeas] = useState<HelperIdea[] | null>(null);
   useEffect(() => {
-    setIdeas(null);
+    // The old answers stay up until the new ones are in, so the list does not jump under your finger.
     const t = setTimeout(() => setIdeas(helperIdeas(s)), 30);
     return () => clearTimeout(t);
   }, [s]);
   if (!s.planted.size) return null;
   if (!ideas) return <p class="lead">Looking at what you have planted…</p>;
-  if (!ideas.length) return <p class="lead">Your garden is well looked after: everything that needs bees has them. Add flowers anywhere you like.</p>;
+  if (!ideas.length) return <p class="lead">Your garden is well looked after: everything that needs bees has them, and the pests have enemies. Add flowers anywhere you like.</p>;
   return (
     <div class="helpers">
       <h2>What would help your garden most</h2>
+      <p class="small">Flowers bring the bees that set fruit on squash, cucumbers and beans, and the insects that eat pests.</p>
       {ideas.map((i) => {
         const bed = s.beds.get(i.planting.bedId);
         return (
@@ -63,7 +66,7 @@ export function Helpers({ stage }: { stage: Stage }) {
             <span class="helper-fig"><Fig id={i.plantId} size={100} /></span>
             <div>
               <h3>{i.title}</h3>
-              <p>{i.why}</p>
+              <p><Plain text={i.why} /></p>
               <p class="proof">{i.evidence === 'tested' ? 'Backed by research' : 'Garden lore, never proven'}{i.url && <>. <a href={i.url} target="_blank" rel="noopener noreferrer">Source</a></>}</p>
               <button type="button" class="do" onClick={() => { hint.value = null; stage.plant(i.planting, i.verdict, false); picked.value = { kind: 'plant', id: i.planting.id }; showDay(highSummer.value); }}>Plant it in {bed?.name ?? 'the bed'}</button>
             </div>
@@ -118,16 +121,23 @@ function Sore({ stage }: { stage: Stage }) {
 
 export function PlantsPanel({ stage }: { stage: Stage }) {
   const [q, setQ] = useState('');
+  // Found, and planted: the whole shelf is wanted again.
+  const had = useRef(0);
+  const size = garden.value.plantings.length;
+  useEffect(() => { if (size > had.current && q) setQ(''); had.current = size; }, [size]);
   const kind = shelfKind.value;
   const all = useMemo(() => allCrops().sort((a, b) => rank(a.id) - rank(b.id) || a.plant.name.localeCompare(b.plant.name)), []);
   const find = q.trim().toLowerCase();
   const list = all.filter((c) => (find ? `${c.plant.name} ${c.plant.latin} ${c.plant.family} ${c.id}`.toLowerCase().includes(find) : c.plant.category === kind));
   const h = held.value;
   const c = h?.what === 'plant' ? crop(h.plantId) : null;
+  const grid = c && h?.what === 'plant' ? patchGrid(h.planting.w, h.planting.l, h.planting.spacing ?? c.body.spacingIn) : null, many = grid ? grid.nx * grid.ny : 1;
+  const late = h?.what === 'plant' ? tooLate(h.planting, garden.value) : null;
+  const gone = useMemo(() => new Set(garden.value.year > partsFromDay(today.value).year ? [] : all.filter((x) => tooLate(newPlanting(x.id, 'yard', 0, 0, 12, 12, garden.value.year), garden.value) !== null).map((x) => x.id)), [garden.value.climate, garden.value.year, today.value]);
   return (
     <div class="panel-body plants">
       <div class="shelf-top">
-        <label class="find"><Icon n="search" size={20} /><input type="search" placeholder="Find a plant" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
+        <label class="find"><Icon n="search" size={20} /><input type="search" placeholder="Find a plant" value={q} onInput={(e) => setQ(e.currentTarget.value)} />{q && <button type="button" class="round" aria-label="Clear" onClick={() => setQ('')}><Icon n="close" size={18} /></button>}</label>
         {!find && (
           <div class="kinds" role="tablist" aria-label="Kind of plant">
             {KINDS.map((k) => <button type="button" role="tab" aria-selected={k.id === kind} key={k.id} onClick={() => { shelfKind.value = k.id; }}>{k.label}</button>)}
@@ -137,20 +147,20 @@ export function PlantsPanel({ stage }: { stage: Stage }) {
       <div class="scroll">
         <ExampleBar />
         {garden.value.beds.length === 0 && <p class="lead">You need somewhere to plant first. Put down a bed or a pot under Beds.</p>}
-        {!find && !h && <Sore stage={stage} />}
+        {!find && <Sore stage={stage} />}
         {!find && kind === 'flower' && <Helpers stage={stage} />}
         {!find && kind === 'flower' && settled.value.planted.size > 0 && <h2 class="shelf-head">All the flowers</h2>}
         <div class="shelf">
-          {list.map((x) => <Plantling key={x.id} c={x} stage={stage} />)}
+          {list.map((x) => <Plantling key={x.id} c={x} stage={stage} {...(gone.has(x.id) ? { note: 'Too late this year' } : {})} />)}
         </div>
         {!find && kind === 'flower' && !settled.value.planted.size && <p class="lead after">Once you have vegetables in, this shelf also tells you which flowers would help them most, and where to put each one.</p>}
         {list.length === 0 && <p class="lead">Nothing by that name here yet. Try a plainer one: squash, bean, pepper.</p>}
       </div>
       {c && h?.what === 'plant' && (
         <div class="in-hand">
-          <div><b>{c.plant.name}</b><span>Grows {heightWords(c.body.heightIn)} tall and {heightWords(c.body.spreadIn)} across. Wants {c.body.sunHours.good} hours of sun{c.body.sunHours.min < c.body.sunHours.good - 1 ? `, gets by on ${c.body.sunHours.min}` : ''}.{Math.abs(day.value - today.value) > 20 && ` The garden shows ${dayWords(day.value)}, when ${plural(c.plant.name)} are full grown.`}</span></div>
-          {garden.value.beds.length > 0 && <p class="fit-key"><i class="good" />Good spot<i class="later" />Free later on<i class="bad" />Not here</p>}
-          <div class="in-hand-do"><button type="button" class="do" disabled={!garden.value.beds.length} onClick={() => {
+          <div><b>{h.planting.w * h.planting.l > 0 && many > 1 ? `${c.plant.name}, ${many} at a time` : c.plant.name}</b><span>Grows {heightWords(c.body.heightIn)} tall and {heightWords(c.body.spreadIn)} across. Wants {c.body.sunHours.good} hours of sun{c.body.sunHours.min < c.body.sunHours.good - 1 ? `, gets by on ${c.body.sunHours.min}` : ''}.{Math.abs(day.value - today.value) > 20 && ` The garden shows ${dayWords(day.value)}, when ${plural(c.plant.name)} are full grown.`}</span></div>
+          {late !== null ? <p class="too-late"><Icon n="calendar" size={20} />Too late to start this year. The next good day is {dayWords(late)}{partsFromDay(late).year > garden.value.year + 1 ? `, ${partsFromDay(late).year}` : ''}.</p> : garden.value.beds.length > 0 && <p class="fit-key"><i class="good" />Good spot<i class="later" />Free later on<i class="bad" />Not here</p>}
+          <div class="in-hand-do"><button type="button" class="do" disabled={!garden.value.beds.length} hidden={late !== null} onClick={() => {
             const b = bestSpot(settled.value, c);
             if (!b) { say(`There is no good spot left for ${c.plant.name.toLowerCase()}. Add a bed, or make room.`, 'no'); return; }
             stage.drop();

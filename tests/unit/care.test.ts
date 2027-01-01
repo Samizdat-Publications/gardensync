@@ -11,7 +11,7 @@ import { planJobs } from '../../src/science/plan';
 
 const YEAR = 2027;
 const open = bedFromPreset(presetById('wood-bed'), 0, { x: 0, y: 0 }, 'b1', 'Back bed');
-const bag = bedFromPreset(presetById('grow-bag'), 0, { x: 90, y: 0 }, 'b2', 'Bag');
+const bag = bedFromPreset(presetById('grow-bag'), 2, { x: 90, y: 0 }, 'b2', 'Bag');
 const at = (id: string, x = 0, bedId = 'b1', more: Partial<Planting> = {}) => newPlanting(id, bedId, x, 0, 18, 18, YEAR, more);
 const make = (plantings: Planting[], more: Partial<Garden> = {}): Garden => ({ ...emptyGarden(YEAR), beds: [open, bag], plantings, ...more });
 const jobs = (g: Garden) => careJobs(siteOf(g), toDay);

@@ -5,6 +5,7 @@ import { dayFromParts, partsFromDay, toIso, type DayNum } from '../domain/dates'
 import { lifeOf } from '../garden/site';
 import type { Garden, Planting } from '../garden/model';
 import { crop, type Crop } from './body';
+import { plural } from './words';
 
 let now: DayNum | null = null;
 /** Tests and imported gardens leave it unset, and then nothing moves. */
@@ -27,10 +28,12 @@ function settle(p: Planting, g: Garden, keep: boolean): Planting | null {
   if (ph.indoor ? ph.indoor.end >= t : ph.bedIn >= t) return p;
   const end = ph.window.bedIn.end;
   if (ph.indoor) {
-    // Too late to raise seedlings on time: the store has already done it.
-    if (!keep && c.plant.methods.transplant) return settle({ ...p, method: 'bought' }, g, keep);
     const weeks = Math.round((ph.bedIn - ph.indoor.end) / 7);
     const go = t + weeks * 7;
+    // A week or two behind is no reason to give up on the packet.
+    if (go <= end && go - ph.bedIn <= 14) return shift(p, go - ph.bedIn);
+    // Too late to raise seedlings on time: the store has already done it.
+    if (!keep && c.plant.methods.transplant) return settle({ ...p, method: 'bought' }, g, keep);
     return go <= end + 7 ? shift(p, go - ph.bedIn) : later(p, c, g, keep);
   }
   if (end >= t) return shift(p, t - ph.bedIn);
@@ -70,4 +73,15 @@ export function tooLate(p: Planting, g: Garden): DayNum | null {
   if (!c || p.anchor.kind !== 'auto' || settle(p, g, false)) return null;
   const ph = lifeOf({ ...p, anchor: { ...p.anchor, season: p.anchor.season + 1, offsetDays: 0 } }, c, g).phases;
   return ph ? ph.indoor?.start ?? ph.bedIn : null;
+}
+
+/** Why this waits for fall when somebody wants it now: spring's chance has gone. Null when it has not. */
+export function waitsForFall(p: Planting, g: Garden): string | null {
+  if (!live(p, g) || p.anchor.kind !== 'auto' || p.anchor.window !== 'fall') return null;
+  const c = crop(p.plantId);
+  const spring = c && lifeOf({ ...p, anchor: { ...p.anchor, window: 'spring', offsetDays: 0 } }, c, g).phases;
+  const fall = c && lifeOf(p, c, g).phases;
+  if (!c || !spring?.window || !fall || spring.window.bedIn.end >= now! || (fall.indoor?.start ?? fall.bedIn) < now! + 14) return null;
+  const many = plural(c.plant.name);
+  return c.plant.frost === 'tender' ? `It is too late for a spring crop of ${many}, so these wait for the next good start.` : `It is getting too hot for ${many} now. These wait for the cool of fall, when they grow best.`;
 }

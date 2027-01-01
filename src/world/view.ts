@@ -67,12 +67,26 @@ export class View {
     this.want.yaw -= dx * 0.006;
     this.want.pitch = clamp(this.want.pitch + dy * 0.005, 0.07, 1.22);
   }
+  /** The garden and a little round it, in feet. The view never wanders off where there is nothing to see. */
+  limit: { x0: number; x1: number; z0: number; z1: number } | null = null;
   /** Drag the ground itself: the point under the finger stays under the finger. */
   pan(fromX: number, fromY: number, toX: number, toY: number): void {
-    const a = this.groundAt(fromX, fromY, this.want), b = this.groundAt(toX, toY, this.want);
-    if (!a || !b) return;
-    this.want.x += a.x - b.x;
-    this.want.z += a.z - b.z;
+    if (this.want.pitch < 0.3) {
+      // Standing in the garden, an inch of screen near the skyline is half a field. Step sideways and forward instead.
+      const { yaw, dist } = this.want, k = (2 * Math.tan((this.camera.fov * Math.PI) / 360) * dist * 0.8) / this.size.h;
+      const side = (fromX - toX) * k, back = (fromY - toY) * k * 1.6;
+      this.want.x += side * Math.cos(yaw) + back * Math.sin(yaw);
+      this.want.z += -side * Math.sin(yaw) + back * Math.cos(yaw);
+    } else {
+      const a = this.groundAt(fromX, fromY, this.want), b = this.groundAt(toX, toY, this.want);
+      if (!a || !b) return;
+      this.want.x += a.x - b.x;
+      this.want.z += a.z - b.z;
+    }
+    if (this.limit) {
+      this.want.x = clamp(this.want.x, this.limit.x0, this.limit.x1);
+      this.want.z = clamp(this.want.z, this.limit.z0, this.limit.z1);
+    }
     if (!this.still) { this.now.x = this.want.x; this.now.z = this.want.z; this.apply(); }
   }
 
@@ -110,6 +124,18 @@ export class View {
       this.want.z += b.z - a.z;
       return true;
     });
+  }
+
+  /** Stand back just far enough that every one of these points (feet) is in the box, in the middle of it. */
+  fit(points: [number, number, number][], box: { x0: number; x1: number; y0: number; y1: number }, snap = false): void {
+    for (let i = 0; i < 6; i++) this.from({ ...this.want }, () => {
+      const p = points.map(([x, y, z]) => this.project(x, y, z));
+      const x0 = Math.min(...p.map((q) => q.x)), x1 = Math.max(...p.map((q) => q.x)), y0 = Math.min(...p.map((q) => q.y)), y1 = Math.max(...p.map((q) => q.y));
+      const a = this.hit((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, 0), b = this.hit((x0 + x1) / 2, (y0 + y1) / 2, 0);
+      if (a && b) { this.want.x += b.x - a.x; this.want.z += b.z - a.z; }
+      this.want.dist = clamp(this.want.dist * Math.max((x1 - x0) / (box.x1 - box.x0), (y1 - y0) / (box.y1 - box.y0)), this.minDist, this.maxDist);
+    });
+    if (snap) { this.now = { ...this.want }; this.apply(); }
   }
 
   ray(sx: number, sy: number): THREE.Ray {

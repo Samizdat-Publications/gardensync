@@ -9,12 +9,13 @@ import { crop } from './body';
 import { friendship, type Friendship } from './friends';
 import { sizeOn, type Life } from './growth';
 import { shadeBlame, sunHoursAt, type Caster } from './shade';
-import { repeats } from './rotation';
+import { justGrew, repeats } from './rotation';
+import { rootsAt } from './trees';
 import { offSeason } from './season';
 import { tooLate } from './timing';
 import { cap, dayWords, half, heightWords, hoursWords, monthWords, plural, lower, verbFor } from './words';
 
-export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun' | 'later-shade' | 'later-shades' | 'late' | 'small-pot' | 'spreads' | 'rotation' | 'off-season';
+export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun' | 'later-shade' | 'later-shades' | 'late' | 'small-pot' | 'spreads' | 'rotation' | 'off-season' | 'roots';
 export interface FitReason {
   code: FitCode;
   text: string;
@@ -64,6 +65,14 @@ const slack = (spacing: number) => 0.84 + 0.16 * Math.max(0, Math.min(1, (spacin
 const stemRoom = (spacing: number) => Math.min(spacing * 0.3, 3);
 /** In a pot the soil is the limit, and gallons for each plant are counted separately. */
 const IN_POT = 0.75;
+/**
+ * Pumpkins and winter squash are planted a few feet apart and then run over everything in between.
+ * Low plants drown under them; corn and other tall ones stand above, and two vines can share the ground.
+ */
+function vines(v: Planted, o: Planted, g: number): number {
+  const b = v.crop.body, n = o.crop.body;
+  return b.habit === 'sprawler' && b.spreadIn >= 60 && n.habit !== 'sprawler' && n.heightIn < 48 ? b.spreadIn * 0.375 * Math.pow(g, 0.8) : 0;
+}
 /** Distance two plants need, given how big each is while both are in the ground. */
 function needed(a: Planted, b: Planted): number {
   const o = overlap(a.life, b.life);
@@ -74,7 +83,7 @@ function needed(a: Planted, b: Planted): number {
     const d = Math.round(o[0] + (end - o[0]) * t);
     const ga = sizeOn(a.crop.body, a.life, d).g;
     const gb = sizeOn(b.crop.body, b.life, d).g;
-    need = Math.max(need, (a.spacing * Math.pow(ga, 0.8) + b.spacing * Math.pow(gb, 0.8)) / 2);
+    need = Math.max(need, (a.spacing * Math.pow(ga, 0.8) + b.spacing * Math.pow(gb, 0.8)) / 2, vines(a, b, ga), vines(b, a, gb));
   }
   const small = Math.min(a.spacing, b.spacing);
   return Math.max(2, need * slack(small) * (!a.bed.open && small <= 12 ? IN_POT : 1));
@@ -127,6 +136,7 @@ const DAMP = new Set<string>(['Solanaceae', 'Cucurbitaceae']);
 const RUNNERS = new Set(['mint']);
 /** Enough light over the whole season, but well under what it needs by the end of it: worth a word, not a refusal. */
 const LATE = 0.75;
+const ROOT_RANK = { none: 0, near: 1, under: 2, walnut: 3 } as const;
 /** The plant that takes the most light from this one on a day, if a plant is to blame at all. */
 function culpritAt(site: Site, ctx: Ctx, garden: Garden, one: Planted, day: DayNum, without: string): Planted | undefined {
   const [x, y] = one.at[0]!;
@@ -245,6 +255,15 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
     cautions.push({ code: 'less-sun', who: [], text: `${hoursWords(sun)} of sun here. It will grow, but ${many} do better with ${hoursWords(body.sunHours.good)}.` });
   }
 
+  // Under the soil, a tree is wider than it looks.
+  const roots = one.at.map(([x, y]) => rootsAt(garden, bed, one.crop.id, x, y)).sort((a, b) => ROOT_RANK[b?.what ?? 'none'] - ROOT_RANK[a?.what ?? 'none'])[0];
+  if (roots) {
+    const tree = roots.tree.name.trim().toLowerCase() || 'tree', who = [roots.tree.id];
+    if (roots.what === 'walnut') blocks.push({ code: 'roots', who, short: `Walnut roots poison ${many}.`, text: `Black walnut roots make a poison that wilts ${many}, and they reach about as far out as the tree is tall. Beans, carrots, onions, corn and squash do not mind. Or grow ${many} in a pot.` });
+    else if (roots.what === 'under' && body.sunHours.min >= 6) blocks.push({ code: 'roots', who, short: `Under the ${tree}, whose roots take the water and food.`, text: `This is under the ${tree}. Its roots fill the soil here, and come up into a raised bed too. They get to the water and food before ${many} can. Move farther out, or use a pot.` });
+    else cautions.push({ code: 'roots', who, text: roots.what === 'under' ? `The ${tree} drinks from this soil too. Water twice as often here, and feed it every spring.` : `Roots of the ${tree} reach this far. Expect to water and feed more than in the other beds.` });
+  }
+
   if (!opts.quick) {
     const reach = body.heightIn * 2.2 + body.spreadIn;
     const [cx, cy] = toGarden(bed, p.x, p.y);
@@ -278,7 +297,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
     (f.good ? goods : cautions).push({ code: f.good ? 'friend' : 'foe', who: [f.other], text: f.text });
   }
 
-  const again = repeats(bed, p);
+  const again = repeats(bed, p) ?? justGrew(site, one);
   if (again) cautions.push({ code: 'rotation', who: [], text: again });
 
   // 7. A season to grow in.
@@ -290,7 +309,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
 
   const sunScore = Math.min(1, sun / Math.max(1, body.sunHours.good));
   const shadeBonus = body.shadeGain && sun < body.sunHours.good + 2 ? 0.1 : 0;
-  const friends = goods.filter((g) => g.code === 'friend').length, foes = cautions.filter((g) => g.code === 'foe' || g.code === 'later-shade' || g.code === 'later-shades' || g.code === 'small-pot' || g.code === 'rotation' || g.code === 'off-season').length;
+  const friends = goods.filter((g) => g.code === 'friend').length, foes = cautions.filter((g) => g.code === 'foe' || g.code === 'later-shade' || g.code === 'later-shades' || g.code === 'small-pot' || g.code === 'rotation' || g.code === 'off-season' || g.code === 'roots').length;
   const score = blocks.length ? 0 : Math.max(0.05, Math.min(1, 0.72 * sunScore + shadeBonus + 0.1 * Math.min(2, friends) - 0.2 * foes - (RUNNERS.has(one.crop.id) && (bed.open || mates.length) ? 0.5 : 0)));
   return { ok: blocks.length === 0, sun, blocks, cautions, goods, near, score };
 }
@@ -332,8 +351,16 @@ export function standAt(bed: Bed, p: Pick<Planting, 'w' | 'l' | 'spacing' | 'pla
   return [sx, sy];
 }
 
-/** The closest spot that works, looking outward from where the plant was dropped. */
-export function nearestGood(site: Site, p: Planting, budgetMs = 60): { planting: Planting; verdict: Verdict; moved: number } | null {
+/** Good enough to stand in, but not what anybody would choose: beside a bad neighbor, or in shade to come. */
+const POOR = new Set<FitCode>(['foe', 'later-shade', 'later-shades', 'rotation', 'roots']);
+export const poor = (v: Verdict): FitReason | undefined => v.cautions.find((c) => POOR.has(c.code));
+
+/**
+ * The closest spot that works, looking outward from where the plant was dropped. A spot with nothing
+ * against it is worth another foot and a half. `reach`: look no further than this many inches, in the
+ * same bed only.
+ */
+export function nearestGood(site: Site, p: Planting, budgetMs = 60, reach = Infinity): { planting: Planting; verdict: Verdict; moved: number } | null {
   const t0 = performance.now();
   const tryAt = (bed: Bed, x: number, y: number) => {
     const [sx, sy] = standAt(bed, p, x, y);
@@ -344,19 +371,23 @@ export function nearestGood(site: Site, p: Planting, budgetMs = 60): { planting:
     return full.ok ? { planting: q, verdict: full } : null;
   };
   const home = site.beds.get(p.bedId);
+  let spare: { planting: Planting; verdict: Verdict; moved: number } | null = null;
   if (home) {
-    for (let r = 2; r <= Math.max(home.w, home.l); r += r < 12 ? 2 : 4) {
+    for (let r = 2; r <= Math.min(reach, Math.max(home.w, home.l)); r += r < 12 ? 2 : 4) {
       const n = Math.max(8, Math.round((Math.PI * 2 * r) / 5));
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2;
         const x = Math.round(p.x + r * Math.cos(a)), y = Math.round(p.y + r * Math.sin(a));
         if (Math.abs(x) > home.w / 2 || Math.abs(y) > home.l / 2) continue;
         const hit = tryAt(home, x, y);
-        if (hit) return { ...hit, moved: r };
+        if (hit && !poor(hit.verdict)) return { ...hit, moved: r };
+        if (hit) spare ??= { ...hit, moved: r };
       }
-      if (performance.now() - t0 > budgetMs) break;
+      if (performance.now() - t0 > budgetMs || (spare && r > spare.moved + 18)) break;
     }
+    if (spare) return spare;
   }
+  if (reach < Infinity) return null;
   const from = home ? toGarden(home, p.x, p.y) : ([0, 0] as const);
   const others = [...site.beds.values()].filter((b) => b.id !== p.bedId).sort((a, b) => Math.hypot(a.x - from[0], a.y - from[1]) - Math.hypot(b.x - from[0], b.y - from[1]));
   for (const bed of others) {
@@ -364,12 +395,13 @@ export function nearestGood(site: Site, p: Planting, budgetMs = 60): { planting:
     const steps = (half: number) => [0, ...Array.from({ length: Math.max(0, Math.floor((half - 3) / 6)) }, (_, i) => [(i + 1) * 6, (i + 1) * -6]).flat()];
     for (const y of steps(bed.l / 2))
       for (const x of steps(bed.w / 2)) {
-        const hit = tryAt(bed, x, y);
-        if (hit) return { ...hit, moved: Math.hypot(bed.x - from[0], bed.y - from[1]) };
+        const hit = tryAt(bed, x, y), moved = Math.hypot(bed.x - from[0], bed.y - from[1]);
+        if (hit && !poor(hit.verdict)) return { ...hit, moved };
+        if (hit) spare ??= { ...hit, moved };
       }
     if (performance.now() - t0 > budgetMs * 3) break;
   }
-  return null;
+  return spare;
 }
 
 export { dayWords };

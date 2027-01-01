@@ -123,11 +123,11 @@ export function siteOf(garden: Garden): Site {
   return s;
 }
 
-const DENSITY: Partial<Record<Prop['what'], number>> = { trellis: 0.12, aframe: 0.15, arch: 0.12, tree: 0.88, railing: 0.4 };
+const DENSITY: Partial<Record<Prop['what'], number>> = { trellis: 0.12, aframe: 0.15, arch: 0.12, tree: 0.9, railing: 0.4 };
 export function propCaster(p: Prop): Caster | null {
   if (p.h < 8) return null;
   const density = DENSITY[p.what] ?? 1;
-  if (p.what === 'tree') return { id: p.id, x: p.x, y: p.y, base: 0, h: p.h, r: Math.max(p.w, p.l) / 2, density, clear: p.h * 0.22 };
+  if (p.what === 'tree') return { id: p.id, x: p.x, y: p.y, base: 0, h: p.h, r: Math.max(p.w, p.l) / 2, density, clear: Math.min(84, p.h * 0.22) };
   if (p.what === 'barrel') return { id: p.id, x: p.x, y: p.y, base: 0, h: p.h, r: p.w / 2, density };
   return { id: p.id, x: p.x, y: p.y, base: 0, h: p.h, r: 0, density, box: { hx: p.w / 2, hy: p.l / 2, rot: p.rot } };
 }

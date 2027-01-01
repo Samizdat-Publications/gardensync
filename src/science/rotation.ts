@@ -3,7 +3,8 @@
 import type { Family } from '../domain/plants/schema';
 import type { Bed, Garden, Planting } from '../garden/model';
 import { crop } from './body';
-import { cap, listWords, plural } from './words';
+import type { Planted, Site } from '../garden/site';
+import { cap, dayWords, listWords, plural } from './words';
 
 export interface RotationWarning {
   bedId: string;
@@ -68,6 +69,21 @@ export function repeats(bed: Bed, p: Planting): string | null {
   if (!e || e.plantings.has(p.id)) return null;
   const same = e.ids.length === 1 && e.ids[0] === p.plantId;
   return `${cap(names(e.ids))} grew here in ${past.year}${same ? '' : `, and ${names([p.plantId])} are the same family`}. ${MATTERS[f]}. ${bed.open ? 'Another bed is safer, and three years is a good gap.' : 'Use fresh potting mix, or another pot.'}`;
+}
+
+/** The same family straight after itself, in the same summer and the same soil. Beans after beans is normal and does little harm. */
+export function justGrew(site: Site, one: Planted): string | null {
+  const f = grows(one.planting);
+  if (!f || f === 'Fabaceae') return null;
+  let last: Planted | null = null;
+  for (const o of site.byBed.get(one.bed.id) ?? []) {
+    if (o.planting.id === one.planting.id || o.life.out === null || o.life.out > one.life.in || one.life.in - o.life.out > 300 || grows(o.planting) !== f) continue;
+    const reach = (o.spacing + one.spacing) / 2 + 12;
+    if (one.spots.some(([x, y]) => o.spots.some(([a, b]) => Math.hypot(a - x, b - y) < reach)) && (!last || o.life.out > last.life.out!)) last = o;
+  }
+  if (!last) return null;
+  const same = last.crop.id === one.crop.id;
+  return `${cap(names([last.crop.id]))} grow here until ${dayWords(last.life.out!)}${same ? '' : `, and ${names([one.crop.id])} are the same family`}. ${MATTERS[f]}, so ${one.bed.open ? 'soil that had something else is safer' : 'empty the pot and use fresh mix'}.`;
 }
 
 export function rotationWarnings(last: Garden | null, now: Garden): RotationWarning[] {

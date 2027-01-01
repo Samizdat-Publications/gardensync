@@ -6,19 +6,20 @@ import { BODIES } from '../science/body';
 import { PLANTS_BY_ID } from '../domain/plants/library';
 
 /**
- * East Canton. The weather grid sits on warmer high ground than the town's low spots: the nearest
- * long-running station freezes about a week later in spring and earlier in fall, so the frost dates
- * and frost odds are moved to the station's. docs/v9/research/east-canton.md has the comparison.
+ * East Canton. The weather grid averages away the still, clear nights when open ground cools fastest.
+ * The nearest long-running station (Akron-Canton) freezes a week later in spring and almost two weeks
+ * earlier in fall, so the frost dates come from its daily lows, 1991 to 2020, and the frost odds move
+ * with them. docs/v9/research/east-canton.md has the comparison.
  */
 let home: Town | null = null;
 export function eastCanton(): Town {
   if (home) return home;
   const t = eastCantonNormals();
-  const shift = (a: readonly number[]) => a.map((_, i) => a[i < 196 ? Math.max(0, i - 7) : Math.min(364, i + 8)]!);
+  const shift = (a: readonly number[]) => a.map((_, i) => a[i < 196 ? Math.max(0, i - 7) : Math.min(364, i + 13)]!);
   home = {
     ...t,
-    lastFrost: { p50: '04-24', p90: '05-11' },
-    firstFrost: { p50: '10-26', p10: '10-11' },
+    lastFrost: { p50: '04-26', p90: '05-15' },
+    firstFrost: { p50: '10-21', p10: '10-08' },
     zone: '6b',
     daily: { ...t.daily, pFrost32: shift(t.daily.pFrost32), pFrost28: shift(t.daily.pFrost28) },
   };
@@ -101,7 +102,7 @@ export function exampleGarden(year: number, climate: Town = eastCanton()): Garde
   plant(p1, 'basil', 0, 0, 10, 10);
   const p2 = bed('bucket', 0, 2, 38, 'Pepper bucket');
   plant(p2, 'pepper', 0, 0, 9, 9);
-  const p3 = bed('grow-bag', 0, 32, 36, 'Borage bag');
+  const p3 = bed('grow-bag', 2, 32, 36, 'Borage bag');
   plant(p3, 'borage', 0, 0, 12, 12);
   const r = bed('round-tank', 0, 84, 40, 'Flowers');
   plant(r, 'zinnia', -3, -5, 20, 12);

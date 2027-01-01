@@ -5,7 +5,7 @@ export async function printPlan(): Promise<void> {
   const w = window.open('', '_blank');
   if (!w) { say('Your browser blocked the print page. Allow pop-ups for this site and try again.', 'no'); return; }
   const { fridgePage } = await import('./fridge');
-  const html = fridgePage(settled.value, jobs.value);
+  const html = fridgePage(settled.value, jobs.value.filter((j) => !j.idea));
   const page = new DOMParser().parseFromString(html, 'text/html');
   const d = w.document;
   d.title = `${garden.value.name}, ${garden.value.year}`;

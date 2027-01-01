@@ -50,4 +50,14 @@ Honey bees do not buzz pollinate and rarely choose tomatoes (OSU bumble-bee-poll
 ## Added 2027-01-01, from search summaries of these pages (pages themselves not opened)
 Feeding pots: tomatoes, peppers, cucumbers, eggplant lightly every 2 weeks (https://extension.umd.edu/resource/maintaining-container-grown-vegetables); start 2 to 6 weeks after planting (https://extension.umn.edu/gardening-minnesota/fertilizing-and-watering-container-plants).
 Row cover on cabbage family: on as soon as they are planted (https://extension.umd.edu/resource/row-covers, https://extension.umd.edu/resource/imported-cabbageworm-vegetables). Maryland takes it off by mid June for heat.
-Squash vine borer: moths from about 1,000 degree days base 50 F (OSU squash-vine-borer page), or 900 (https://ag.umass.edu/vegetable/fact-sheets/squash-vine-borer). Look weekly, late June to early August. Eggs flat, brown, 1/25 inch, in the first 12 to 15 inches of stem. The app starts at 950.
+Squash vine borer: moths from about 1,000 degree days base 50 F (OSU squash-vine-borer page), or 900 (https://ag.umass.edu/vegetable/fact-sheets/squash-vine-borer). Look weekly, late June to early August. Eggs flat, brown, 1/25 inch, in the first 12 to 15 inches of stem. The app starts looking at 700, about ten days ahead of the first moths, so the first eggs are not missed.
+
+## Trees beside a garden
+
+- Vegetables under or beside a tree lose to it twice, for light and for water and food (https://sunset.com/garden/garden-basics/where-grow-vegetables). Roots commonly reach about twice as far as the longest branches (https://laidbackgardener.blog/2015/11/01/7-things-to-do-when-tree-roots-invade-your-vegetable-garden/). The app refuses fruiting crops in open beds inside the branch tips, and warns out to one and a half times that distance. Both limits are our judgement.
+- Black walnut: sensitive crops can suffer as far out as the tree is tall. Avoid asparagus, cabbage, eggplant, peas, peppers, potatoes, rhubarb and tomatoes; beans, beets, corn, onions, carrots, cauliflower, melons and squash tolerate it (https://www.canr.msu.edu/news/growing_vegetable_gardens_near_black_walnut_trees).
+- Crown: a drum with a dome on it, clear trunk of 22 percent of the height up to 7 feet, 90 percent of the light stopped. Gives about 4 hours of June sun 3 feet from the trunk of a 40 foot tree that is 30 feet across.
+
+## Potato beetles
+
+- Overwintered adults: early May in Pennsylvania (https://extension.psu.edu/colorado-potato-beetle), late May in Michigan (https://www.canr.msu.edu/news/east-michigan-vegetable-update-may-30-2018), and about when potatoes come up in Wisconsin (https://vegento.russell.wisc.edu/pests/colorado-potato-beetle). The app starts looking two weeks after the middle last frost, or four weeks after planting if that is later.

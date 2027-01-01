@@ -74,6 +74,13 @@ export function normalDay(site: Site, day: DayNum): Weather {
   return { day, rainIn: d.rainIn[i]!, et0In: d.et0In[i]!, minF: d.tMin[i]!, maxF: d.tMax[i]! };
 }
 
+/** The first day of the year a normal afternoon reaches 80°F, or null where it never does. */
+export function hotFrom(site: Site, year: number): DayNum | null {
+  const jan1 = dayFromParts(year, 1, 1);
+  for (let i = 0; i < 365; i++) if (normalDay(site, jan1 + i).maxF >= 80) return jan1 + i;
+  return null;
+}
+
 /** The crop coefficient at full canopy, easing to its late value over the last quarter of an annual's life. */
 function kcOn(p: Planted, day: DayNum): number {
   const [, mid, end] = p.crop.body.kc;
@@ -143,9 +150,10 @@ function reserve(bed: Bed, lead: Planted | null, covered: number): number {
   const area = sqft(bed);
   const roots = lead ? lead.crop.body.rootDepthIn : 10;
   if (closed(bed)) {
-    // Potting mix gives up about a fifth of its volume easily. Roots only reach so far across a trough.
+    // Potting mix holds about a fifth of its volume as water roots can get at, and growers water again when
+    // some 60% of that is gone: past it a pot plant wilts by afternoon. Roots only reach so far across a trough.
     const reach = Math.min(1, Math.max(0.35, (covered * 1.6) / area)) * Math.min(1, roots / soilThick(bed));
-    return soilCubicFeet(bed) * 7.48 * 0.2 * reach;
+    return soilCubicFeet(bed) * 7.48 * 0.2 * 0.6 * reach;
   }
   // Loam holds about 0.17 in of water per inch of depth, and 40% of it is easy to take (FAO-56 table
   // 22: 0.3 to 0.5 for vegetables). Most roots that matter are in the top 18 inches.
@@ -216,7 +224,7 @@ function waterBed(site: Site, bed: Bed, day: DayNum, real: Map<DayNum, Weather>)
   const sprouting = week.some((s) => s.use.sprouting);
   if (need < Math.max(0.12 * area * GAL_PER_IN_SQFT, 0.1 * holds, 0.15)) {
     const wet = rain >= uses * 0.5;
-    return none(wet ? (known ? 'Rain covers it this week.' : 'Normal rain covers it at this time of year. Check after a dry week.') : 'The soil is still holding enough water.', uses, rain);
+    return none(wet ? (known ? 'Rain covers it this week.' : `Normal rain covers it at this time of year. In a week with no rain, give it ${galWords(uses)}.`) : 'The soil is still holding enough water.', uses, rain);
   }
   const wanted = Math.max(need / holds - 0.15, sprouting ? 3 : 0);
   const times = TIMES.find((c) => c >= wanted) ?? 7;

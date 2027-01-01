@@ -41,7 +41,7 @@ test('a broken save does not stop the app from opening', async ({ page }) => {
 
 test('a saved copy opens again just as it was', async ({ page }) => {
   await example(page);
-  await page.getByRole('button', { name: 'Town, compass, backup' }).click();
+  await page.getByRole('button', { name: 'Settings: town, compass, backup' }).click();
   const wait = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a copy' }).click();
   const path = await (await wait).path();
@@ -49,14 +49,14 @@ test('a saved copy opens again just as it was', async ({ page }) => {
   expect(earlier).toEqual([]);
   await page.getByRole('button', { name: 'Bare grass' }).click();
   await expect.poll(async () => (await saved(page))?.beds.length).toBe(0);
-  await page.getByRole('button', { name: 'Town, compass, backup' }).click();
+  await page.getByRole('button', { name: 'Settings: town, compass, backup' }).click();
   await page.locator('input[type=file]').setInputFiles({ name: 'garden.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(was)) });
   await expect.poll(() => saved(page)).toEqual(was);
 });
 
 test('a file that is not a garden is refused in words', async ({ page }) => {
   await example(page);
-  await page.getByRole('button', { name: 'Town, compass, backup' }).click();
+  await page.getByRole('button', { name: 'Settings: town, compass, backup' }).click();
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
   await expect(page.getByText('That file is not a garden saved from here.')).toBeVisible();
 });

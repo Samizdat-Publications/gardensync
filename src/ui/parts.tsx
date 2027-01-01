@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { SPRITES } from '../world/art';
 import { sheetFor } from '../world/flora';
 import { crop } from '../science/body';
-import { ftIn } from '../science/words';
+import { plainly } from '../science/plainly';
+import { cap, ftIn } from '../science/words';
 
 const BASE = import.meta.env.BASE_URL;
 /** A plant's portrait, standing on its feet. */
@@ -25,16 +26,20 @@ export function Icon({ n, size = 22 }: { n: keyof typeof PATHS | string; size?: 
 }
 
 /**
- * "4 ft 6", "4'6\"", "4.5 ft" and "54 in" all mean 54 inches. A bare number is read the way the box
- * was showing it: where it said feet, 6 means 6 feet, unless that would be a silly size for a bed.
+ * "4 ft 6", "4'6\"", "4.5 ft" and "54 in" all mean 54 inches. A bare number could be either, so it is
+ * taken as whichever lands nearer the size it replaces: 20 over an 8 ft bed is 20 feet, 20 over an
+ * 18 inch pot is 20 inches, and 40 over a 15 ft tree is 40 feet.
  */
-export function readInches(text: string, feet = false): number | null {
+export function readInches(text: string, was = 12): number | null {
   const t = text.trim().toLowerCase().replace(/[”″]|''/g, '"').replace(/[’′]/g, "'").replace(/,/g, '.');
   const m = /^(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in|inches|inch)?)?$/.exec(t);
   if (m) return +m[1]! * 12 + (m[2] ? +m[2] : 0);
   const i = /^(\d+(?:\.\d+)?)\s*("|in|inches|inch)?$/.exec(t);
   if (!i) return null;
-  return feet && !i[2] && +i[1]! <= 16 ? +i[1]! * 12 : +i[1]!;
+  const n = +i[1]!;
+  if (i[2] || n <= 0) return n;
+  const off = (v: number) => Math.abs(Math.log(v / Math.max(1, was)));
+  return off(n * 12) < off(n) ? n * 12 : n;
 }
 
 /** A length you can type any way you like, nudge by the inch, or run up by holding the button. */
@@ -42,11 +47,10 @@ export function Inches({ label, value, min, max, step = 1, onChange }: { label: 
   const [text, setText] = useState<string | null>(null);
   const live = useRef({ value, put: (_: number) => {} });
   const run = useRef(0);
-  const feet = value >= 12 && / ft/.test(ftIn(value));
   const fit = (v: number) => Math.round(Math.max(min, Math.min(max, v)) * 4) / 4;
   live.current = { value, put: (v) => { const n = fit(v); if (n !== value) onChange(n); } };
   useEffect(() => () => clearTimeout(run.current), []);
-  const read = text === null ? null : readInches(text, feet);
+  const read = text === null ? null : readInches(text, value);
   const bad = text !== null && text.trim() !== '' && read === null;
   const done = () => { if (read !== null) live.current.put(read); setText(null); };
   /** One press is one step. Held down, it runs, and after a while it runs in bigger steps. */
@@ -107,3 +111,17 @@ export function ours(el: HTMLElement | null): void {
   el.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 }
 export const money = (n: number) => `$${n < 10 && n % 1 ? n.toFixed(2) : Math.round(n)}`;
+
+/** Text with the garden words in it underlined: press one and it says what it means. */
+export function Plain({ text }: { text: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const bits = plainly(text);
+  if (bits.length === 1 && !bits[0]!.means) return <>{text}</>;
+  const now = bits.find((b) => b.means && b.text === open);
+  return (
+    <>
+      {bits.map((b) => (b.means ? <button type="button" class="word" key={b.text} aria-expanded={open === b.text} onClick={(e) => { e.stopPropagation(); setOpen(open === b.text ? null : b.text); }}>{b.text}</button> : b.text))}
+      {now && <span class="meaning" role="note"><b>{cap(now.text)}</b>: {now.means}</span>}
+    </>
+  );
+}

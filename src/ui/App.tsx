@@ -1,3 +1,4 @@
+import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { dayFromParts } from '../domain/dates';
 import { exampleGarden } from '../garden/home';
@@ -9,14 +10,11 @@ import { cap, hoursWords, ftIn, dayWords, plural } from '../science/words';
 import { BedsPanel } from './Beds';
 import { Inspector, resizeBed } from './Inspector';
 import { Icon, ours } from './parts';
-import { PastPanel } from './Past';
 import { PlantsPanel } from './Plants';
-import { Settings } from './Settings';
 import { Stage } from './stage';
 import { Stick } from './Stick';
-import { YearPanel, part } from './Year';
 import {
-  brought, canRedo, canUndo, doc, intro, home, looking, lookAt, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, picked, redo, removeThing, sheet, stays, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
+  brought, canRedo, canUndo, doc, intro, home, looking, lookAt, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, part, picked, redo, removeThing, sheet, stays, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
 } from './store';
 import { coldNight, now, watchWeather } from './weather-now';
 
@@ -27,7 +25,15 @@ function HandNote({ stage }: { stage: Stage }) {
   const el = useRef<HTMLDivElement>(null);
   const h = held.value;
   useEffect(() => {
-    const f = () => { if (el.current) { const w = stage.canvas.clientWidth; el.current.style.transform = `translate(${Math.max(10, Math.min(w - 290, stage.say.x + 26))}px, ${Math.max(10, stage.say.y - 74)}px)`; } };
+    const f = () => {
+      const n = el.current;
+      if (!n || n.hidden) return;
+      // Above the plant, so it never covers the soil you are aiming at; beside it when there is no room above.
+      const w = stage.canvas.clientWidth, me = n.offsetWidth, tall = n.offsetHeight, { x, y } = stage.say;
+      const up = y - tall - 96 > 8;
+      const left = up ? x - me / 2 : x + 70 + me < w ? x + 70 : x - 70 - me;
+      n.style.transform = `translate(${Math.round(Math.max(10, Math.min(w - me - 10, left)))}px, ${Math.round(up ? y - tall - 96 : Math.max(10, y - tall / 2))}px)`;
+    };
     stage.follow.add(f);
     f();
     return () => { stage.follow.delete(f); };
@@ -43,7 +49,10 @@ function HandNote({ stage }: { stage: Stage }) {
       if (v.ok && v.cautions[0]) tone = 'mind';
       if (h.later) { tone = 'mind'; text = `The ${plural(h.later.after.crop.plant.name)} are here until ${dayWords(h.later.free)}. Put it down and it goes in after them.`; }
     }
-  } else if (h?.what === 'bed' && draft.value) text = `${ftIn(h.bed.w)} by ${ftIn(h.bed.l)}`;
+  } else if (h?.what === 'bed' && draft.value) {
+    const near = stage.gap(h.bed);
+    text = `${ftIn(h.bed.w)} by ${ftIn(h.bed.l)}${near ? (near.inches < 1 ? `, touching ${near.name}` : `, ${ftIn(Math.round(near.inches))} from ${near.name}`) : ''}`;
+  }
   return <div ref={el} class={`hand-note ${tone}`} hidden={!text} role="status">{text}</div>;
 }
 
@@ -64,12 +73,13 @@ function Grips({ stage }: { stage: Stage }) {
       const at = (x: number, y: number) => stage.world.view.project((bed.x + x * Math.cos(a) - y * Math.sin(a)) * FT, 0.1, (bed.y + x * Math.sin(a) + y * Math.cos(a)) * FT);
       const e = [at(bed.w / 2, 0), at(-bed.w / 2, 0), at(0, bed.l / 2), at(0, -bed.l / 2)] as const;
       r.hidden = Math.min(Math.hypot(e[0].x - e[1].x, e[0].y - e[1].y), Math.hypot(e[2].x - e[3].x, e[2].y - e[3].y)) < 74;
-      const spots = [[bed.w / 2 + 4, 0], [-bed.w / 2 - 4, 0], [0, bed.l / 2 + 4], [0, -bed.l / 2 - 4]] as const;
+      const mid = at(0, 0);
       [...r.children].forEach((c, i) => {
-        const s = spots[i];
+        const s = e[i];
         if (!s) return;
-        const p = stage.world.view.project((bed.x + s[0] * Math.cos(a) - s[1] * Math.sin(a)) * FT, 0.1, (bed.y + s[0] * Math.sin(a) + s[1] * Math.cos(a)) * FT);
-        (c as HTMLElement).style.transform = `translate(${p.x}px, ${p.y}px)`;
+        // Clear of the boards, so that a finger on the bed moves it and a finger on the grip sizes it.
+        const d = Math.hypot(s.x - mid.x, s.y - mid.y) || 1, out = 24;
+        (c as HTMLElement).style.transform = `translate(${s.x + ((s.x - mid.x) / d) * out}px, ${s.y + ((s.y - mid.y) / d) * out}px)`;
       });
     };
     stage.follow.add(f);
@@ -77,6 +87,8 @@ function Grips({ stage }: { stage: Stage }) {
     stage.world.poke();
     return () => { stage.follow.delete(f); };
   }, [on, b?.id, stage]);
+  /** Where the pull began, so the side moves as far as the finger does. */
+  const from = useRef<{ at: number; size: number } | null>(null);
   if (!on) return null;
   const grip = (i: number) => {
     const side = i < 2 ? 'w' : 'l', sign = i % 2 ? -1 : 1;
@@ -87,9 +99,10 @@ function Grips({ stage }: { stage: Stage }) {
       const g = stage.groundAt(e.clientX - r.left, e.clientY - r.top);
       const o = garden.value.beds.find((x) => x.id === b!.id);
       if (!g || !o) return;
-      const [lx, ly] = toBed(o, g.x, g.y);
+      const [lx, ly] = toBed(o, g.x, g.y), now = sign * (side === 'w' ? lx : ly);
       const far = (side === 'w' ? o.w : o.l) / 2;
-      const size = Math.max(6, Math.min(600, Math.round(sign * (side === 'w' ? lx : ly) - 4 + far)));
+      from.current ??= { at: now, size: 2 * far };
+      const size = Math.max(6, Math.min(600, Math.round(from.current.size + (now - from.current.at) * (o.shape === 'round' || o.shape === 'keyhole' ? 2 : 1))));
       // The opposite side stays put; round things grow from the middle.
       const round = o.shape === 'round' || o.shape === 'keyhole';
       const d = round ? 0 : (size - 2 * far) / 2 * sign;
@@ -109,7 +122,7 @@ function Grips({ stage }: { stage: Stage }) {
         const size = Math.max(6, Math.min(600, Math.round(b![side]) + by * (e.shiftKey ? 12 : 1)));
         resizeBed({ ...b!, ...(round ? { w: size, l: size } : { [side]: size }) });
       }}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={pull}
+      onPointerDown={(e) => { from.current = null; e.currentTarget.setPointerCapture(e.pointerId); pull(e); }} onPointerMove={pull}
       onPointerUp={() => { setLive(null); const n = draft.value?.beds.find((x) => x.id === b!.id); draft.value = null; if (n) resizeBed(n); }} onPointerCancel={() => { setLive(null); draft.value = null; }}>
       {live && i === 2 && <span>{live}</span>}</button>;
   };
@@ -209,7 +222,7 @@ function NextStrip() {
   if (!n && !soft) return null;
   return (
     <button type="button" class="next-strip" data-panel onClick={() => { step.value = 'year'; part.value = 'jobs'; sheet.value = 'tall'; }}>
-      {soft ? <><b>Frost is coming</b><span>{Math.round(cold.minF)}°F on the night of {dayWords(cold.day)}. Cover the tender plants.</span></> : <><b>{n!.title}</b><span>{n!.day <= today.value ? 'Any day now' : dayWords(n!.day)}{w && Math.abs(day.value - today.value) < 2 ? `. ${Math.round(w.maxF)}°F today` : ''}</span></>}
+      {soft ? <><b>Frost is coming</b><span>{Math.round(cold.minF)}°F on the night of {dayWords(cold.day)}. Cover the tender plants.</span></> : <><b>{n!.title}</b><span>{n!.day <= today.value ? 'Today, or any day now' : dayWords(n!.day)}{w && Math.abs(day.value - today.value) < 2 ? `. ${Math.round(w.maxF)}°F today` : ''}</span></>}
     </button>
   );
 }
@@ -230,6 +243,21 @@ function Opening({ stage }: { stage: Stage }) {
   );
 }
 
+/** Pages that can wait: they come down once the garden is up and standing, or the moment they are asked for. */
+function later(load: () => Promise<ComponentType>, sorry: () => void): { Page: ComponentType; fetch: () => void } {
+  let Got: ComponentType | null = null, coming: Promise<void> | null = null;
+  const get = () => (coming ??= load().then((c) => { Got = c; }, (e: unknown) => { coming = null; throw e; }));
+  const Page = () => {
+    const [, redraw] = useState(0);
+    useEffect(() => { if (!Got) get().then(() => redraw(1), () => { say('That page did not load. Check your connection and try again.', 'no'); sorry(); }); }, []);
+    return Got ? <Got /> : null;
+  };
+  return { Page, fetch: () => { get().catch(() => {}); } };
+}
+const settings = later(() => import('./Settings').then((m) => m.Settings), () => { dialog.value = null; });
+const year = later(() => import('./Year').then((m) => m.YearPanel), () => { step.value = 'plants'; });
+const past = later(() => import('./Past').then((m) => m.PastPanel), () => { lookAt(null); });
+
 export function App() {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -247,6 +275,7 @@ export function App() {
     ro.observe(box.current!);
     setStage(s);
     watchWeather();
+    setTimeout(() => { year.fetch(); settings.fetch(); past.fetch(); }, 2500);
     return () => { ro.disconnect(); s.destroy(); };
   }, []);
   useEffect(() => {
@@ -291,7 +320,7 @@ export function App() {
         {STEPS.map((s) => <button type="button" key={s.id} aria-current={st === s.id ? 'page' : undefined} onClick={() => go(s.id)}>{s.label}</button>)}
       </nav>
       <div class="panel" data-panel>
-        {stage && (looking.value ? <PastPanel /> : st === 'beds' ? <BedsPanel stage={stage} /> : st === 'plants' ? <PlantsPanel stage={stage} /> : <YearPanel />)}
+        {stage && (looking.value ? <past.Page /> : st === 'beds' ? <BedsPanel stage={stage} /> : st === 'plants' ? <PlantsPanel stage={stage} /> : <year.Page />)}
       </div>
       <main class="stage" ref={box}>
         <canvas ref={canvas} aria-label={`Your garden on ${dayWords(day.value)}: ${doc.value.beds.length} beds, ${doc.value.plantings.length} plantings`} role="img" />
@@ -307,7 +336,7 @@ export function App() {
           <button type="button" class="round" title="Walk in and stand in the garden" aria-label="Walk in and stand in the garden" onClick={() => stage?.stand()}><Icon n="stand" /><span>Walk in</span></button>
           <button type="button" class="round" title="Look from above" aria-label="Look from above" onClick={() => stage?.above()}><Icon n="above" /><span>Above</span></button>
           <button type="button" class="round" title="See all of the garden" aria-label="See all of the garden" onClick={() => stage?.whole()}><Icon n="whole" /><span>See all</span></button>
-          <button type="button" class="round" title="Town, compass, backup" aria-label="Town, compass, backup" onClick={() => { dialog.value = 'settings'; }}><Icon n="gear" /><span>Town</span></button>
+          <button type="button" class="round" title="Settings: town, compass, backup" aria-label="Settings: town, compass, backup" onClick={() => { dialog.value = 'settings'; }}><Icon n="gear" /><span>Settings</span></button>
         </div>
         {looking.value && <div class="looking" data-panel><b>Your garden in {looking.value.year}</b><button type="button" onClick={() => lookAt(null)}>Back to {garden.value.year}</button></div>}
         <NextStrip />
@@ -319,11 +348,11 @@ export function App() {
         )}
         {stage && !h && !looking.value && <Inspector stage={stage} />}
         {t && <div class={`toast ${t.tone}`} role="status" data-panel key={t.id}><p>{t.text}</p>{t.acts.length > 0 && <div>{t.acts.map((a) => <button type="button" key={a.label} onClick={() => { toast.value = null; a.run(); }}>{a.label}</button>)}</div>}</div>}
-        {saveFailed.value && <div class="toast no save" role="alert">This browser is not letting the garden be saved. Save a copy under Town, compass, backup.</div>}
+        {saveFailed.value && <div class="toast no save" role="alert">This browser is not letting the garden be saved. Save a copy under Settings.</div>}
       </main>
       <Stick />
       {!start && !h && <Handle />}
-      {dialog.value === 'settings' && <Settings />}
+      {dialog.value === 'settings' && <settings.Page />}
     </div>
   );
 }

@@ -84,7 +84,7 @@ describe('pots people really own', () => {
     }
   });
   it('takes two potatoes in a 10 gallon bag', () => {
-    const pot = bedFromPreset(presetById('grow-bag'), 0, { x: 0, y: 0 }, 'b1', 'Bag');
+    const pot = bedFromPreset(presetById('grow-bag'), 2, { x: 0, y: 0 }, 'b1', 'Bag');
     const first = at('potato', -4, 0, 12, 12), s = siteOf(garden([pot], [first]));
     expect(judge(s, at('potato', 4, 0, 12, 12)).blocks).toEqual([]);
     expect(standAt(pot, { plantId: 'potato', w: 12, l: 12 }, 4, 0)).toEqual([4, 0]);

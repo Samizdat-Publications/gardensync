@@ -5,9 +5,9 @@ import type { Bed, Garden, Planting } from '../garden/model';
 import { soilOutline, inside, rootDepth, soilGallons, WALL } from '../garden/shapes';
 import { planted, siteOf, type Site } from '../garden/site';
 import { allCrops, crop, type Crop } from './body';
-import type { DayNum } from '../domain/dates';
-import { judge, standAt, type Verdict } from './fit';
-import { followOn, whenFree } from './follow';
+import { dayFromParts, type DayNum } from '../domain/dates';
+import { judge, poor, standAt, type Verdict } from './fit';
+import { afterThese, followOn, whenFree } from './follow';
 import { beeGaps, wantsBees, APHID_PRONE } from './friends';
 import { flowerDays } from './growth';
 import { timed } from './timing';
@@ -85,21 +85,33 @@ export class FitMap {
 }
 
 /** The best place in the whole garden for a plant. */
+/** How much of a bed's soil is taken while this would be in it, 0 to 1. An empty pot beats the corner of a full one. */
+function busy(site: Site, bed: Bed, p: Planting): number {
+  const one = planted(p, bed, site.garden);
+  if (!one) return 0;
+  let took = 0;
+  for (const o of site.byBed.get(bed.id) ?? []) {
+    if ((o.life.out !== null && o.life.out <= one.life.in) || (one.life.out !== null && one.life.out <= o.life.in)) continue;
+    took += o.at.length * Math.PI * (Math.min(o.crop.body.spreadIn, o.spacing * 1.2) / 2) ** 2;
+  }
+  return Math.min(1, took / (bed.w * bed.l));
+}
 export function bestSpot(site: Site, c: Crop, base?: Partial<Planting>): { planting: Planting; verdict: Verdict } | null {
-  let best: { planting: Planting; verdict: Verdict } | null = null;
+  let best: { planting: Planting; verdict: Verdict } | null = null, top = 0;
   for (const bed of site.beds.values()) {
     const p = trial(c, bed, 0, 0, site.garden, base);
     const map = new FitMap(site, bed, p, Math.max(3, Math.min(6, c.body.spacingIn / 3)));
     map.run(1000);
+    const full = busy(site, bed, p) * (bed.open ? 0.12 : 0.34);
     const ranked = [...map.cells.keys()].filter((i) => map.cells[i]! > 0).sort((a, b) => map.cells[b]! - map.cells[a]!);
     // The quick pass does not know what this plant does to its neighbors, so check the best few fully.
     let tried = 0;
     for (const i of ranked) {
-      if (best && map.cells[i]! + 0.1 < best.verdict.score) break;
+      if (best && map.cells[i]! + 0.1 - full < top) break;
       const [x, y] = map.stand(i);
       const q = { ...p, x: Math.round(x), y: Math.round(y) };
       const v = judge(site, q);
-      if (v.ok && (!best || v.score > best.verdict.score + 0.01)) best = { planting: q, verdict: v };
+      if (v.ok && (!best || v.score - full > top + 0.01)) { best = { planting: q, verdict: v }; top = v.score - full; }
       if (++tried >= 8) break;
     }
   }
@@ -172,7 +184,8 @@ function nearSpot(site: Site, c: Crop, near: Site['planted'] extends Map<string,
       const [x, y] = map.stand(i);
       const q = { ...p, x: Math.round(x), y: Math.round(y) };
       const verdict = judge(site, q);
-      if (verdict.ok) return { planting: q, verdict };
+      // Nobody should be told to plant something and then told off for it.
+      if (verdict.ok && !poor(verdict) && !verdict.cautions.some((c) => c.code === 'less-sun')) return { planting: q, verdict };
     }
   }
   return null;
@@ -250,29 +263,29 @@ export const RECIPES: Recipe[] = [
   { id: 'bees', name: 'Bees and butterflies', plain: 'Something open from May to frost', wants: [['borage', 2], ['zinnia', 3], ['cosmos', 2], ['echinacea', 1], ['bee-balm', 1], ['sweet-alyssum', 2], ['phacelia', 1], ['calendula', 2], ['lavender', 1]] },
 ];
 
-/** Fill the empty soil of a bed from a wish list. Tall plants go where their shade does least harm. */
-export function fillBed(garden: Garden, bedId: string, wants: [string, number][], limit = 24): Planting[] {
+/** What can take over from a spring crop, for when the wish list has nothing of its own. */
+const SECOND = ['bush-bean', 'beet', 'kale', 'carrot', 'spinach', 'lettuce'];
+/**
+ * Fill the empty soil of a bed from a wish list. Tall plants go where their shade does least harm. The
+ * list goes in first, then more of it until the soil is used, and when a spring crop comes out something
+ * else takes its place. `turns` collects those pairs: what came out, and what follows it.
+ */
+export function fillBed(garden: Garden, bedId: string, wants: [string, number][], limit = 30, turns: [string, string][] = []): Planting[] {
   let g = garden;
   const added: Planting[] = [];
-  const queue: Crop[] = [];
-  const rounds = Math.max(...wants.map((w) => w[1]));
-  for (let r = 0; r < rounds; r++) for (const [id, k] of wants) { const c = crop(id); if (c && r < k) queue.push(c); }
-  // Big ones first within the wish order, or small plants take the only places big ones fit.
-  queue.sort((a, b) => Number(b.body.spacingIn >= 15) - Number(a.body.spacingIn >= 15));
-  for (const c of queue) {
-    if (added.length >= limit) break;
+  const north = (-garden.north * Math.PI) / 180;
+  const put = (c: Crop, step = 4): boolean => {
     const site = siteOf(g);
     const bed = site.beds.get(bedId)!;
     const p = trial(c, bed, 0, 0, g);
-    const map = new FitMap(site, bed, p, 4);
+    const map = new FitMap(site, bed, p, step);
     map.run(500);
-    const tall = c.body.heightIn > 36;
+    const tall = c.body.heightIn > 36, turned = north - (bed.rot * Math.PI) / 180;
     const same = (site.byBed.get(bedId) ?? []).filter((o) => o.crop.id === c.id);
-    const north = (-garden.north * Math.PI) / 180 - (bed.rot * Math.PI) / 180;
     const cost = (i: number) => {
       const [x, y] = map.at(i);
       // North is up the plan when the bearing is 0. Tall things go to the north edge.
-      const toNorth = (x * Math.sin(north) - y * Math.cos(north)) / Math.max(1, Math.max(bed.w, bed.l) / 2);
+      const toNorth = (x * Math.sin(turned) - y * Math.cos(turned)) / Math.max(1, Math.max(bed.w, bed.l) / 2);
       const edge = Math.max(Math.abs(x) / (bed.w / 2), Math.abs(y) / (bed.l / 2));
       const kin = same.length ? Math.min(...same.map((o) => Math.hypot(o.planting.x - x, o.planting.y - y))) / 60 : 0;
       return -map.cells[i]! * 0.6 + (tall ? -toNorth * 0.9 : c.body.heightIn < 14 ? toNorth * 0.35 : 0) - edge * 0.25 + kin * 0.5;
@@ -284,8 +297,47 @@ export function fillBed(garden: Garden, bedId: string, wants: [string, number][]
       if (!judge(site, q).ok) continue;
       added.push(q);
       g = { ...g, plantings: [...g.plantings, q] };
+      return true;
+    }
+    return false;
+  };
+  const queue: Crop[] = [];
+  const rounds = Math.max(...wants.map((w) => w[1]));
+  for (let r = 0; r < rounds; r++) for (const [id, k] of wants) { const c = crop(id); if (c && r < k) queue.push(c); }
+  // Big ones first within the wish order, or small plants take the only places big ones fit.
+  queue.sort((a, b) => Number(b.body.spacingIn >= 15) - Number(a.body.spacingIn >= 15));
+  for (const c of queue) if (added.length < limit) put(c);
+
+  // More of the same, a round at a time, while there is soil to put it in. A few herbs go a long way.
+  const flowers = wants.every(([id]) => crop(id)?.plant.category !== 'vegetable');
+  let more = wants.flatMap(([id, k]) => { const c = crop(id); return c && (flowers || c.plant.category === 'vegetable') && c.body.spacingIn < 20 ? [{ c, left: c.body.spacingIn < 5 ? 1 : c.body.spacingIn < 9 ? k : k * 2 }] : []; });
+  while (more.length && added.length < limit) more = more.filter((m) => added.length < limit && m.left-- > 0 && put(m.c, 6));
+
+  // A second crop where the first one finishes early.
+  const again = new Map<string, number>();
+  for (const first of [...added]) {
+    if (added.length >= limit + 10) break;
+    const site = siteOf(g), one = site.planted.get(first.id);
+    if (!one || one.life.out === null || one.life.out > dayFromParts(g.year, 8, 12)) continue;
+    const wish = wants.map(([id]) => id).filter((id) => SECOND.includes(id));
+    for (const id of new Set([...wish, ...SECOND])) {
+      const c = crop(id);
+      if (!c || c.plant.family === one.crop.plant.family || (again.get(id) ?? 0) >= 2) continue;
+      const next = afterThese(site, trial(c, one.bed, first.x, first.y, g), [one]);
+      if (!next || poor(next.verdict) || !next.verdict.ok) continue;
+      added.push(next.planting);
+      g = { ...g, plantings: [...g.plantings, next.planting] };
+      turns.push([one.crop.id, id]);
+      again.set(id, (again.get(id) ?? 0) + 1);
       break;
     }
+  }
+  // Each one was fine when it went in. Look once more now that they are all here.
+  for (let i = added.length - 1; i >= 0; i--) {
+    const site = siteOf(g), p = added[i]!;
+    if (judge(site, p).ok) continue;
+    added.splice(i, 1);
+    g = { ...g, plantings: g.plantings.filter((x) => x.id !== p.id) };
   }
   return added;
 }

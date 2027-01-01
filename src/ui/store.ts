@@ -208,6 +208,9 @@ export function nextYear(): void {
 // ---- What is on screen ----
 export type StepName = 'beds' | 'plants' | 'year';
 export const step = signal<StepName>('beds');
+/** The page that is open under My year. */
+export type Part = 'jobs' | 'water' | 'shopping' | 'harvest';
+export const part = signal<Part>('jobs');
 /** An empty yard starts in June, green and ready; a planned one starts today. */
 const within = (d: DayNum, y: number) => Math.max(dayFromParts(y, 1, 1), Math.min(dayFromParts(y, 12, 31), d));
 /** Today, or the nearest day of the year being planned. */

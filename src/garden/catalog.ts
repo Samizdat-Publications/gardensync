@@ -11,6 +11,8 @@ export interface BedPreset {
   material: Material;
   sizes: { label: string; w: number; l: number; h: number; arm?: number }[];
   open: boolean;
+  /** Which of the sizes to offer first, when it is not the first on the list. */
+  usual?: number;
   materials?: Material[];
 }
 
@@ -47,8 +49,8 @@ export const BED_PRESETS: BedPreset[] = [
     sizes: [{ label: '12 in', w: 12, l: 12, h: 11 }, { label: '8 in', w: 8, l: 8, h: 7.5 }, { label: '16 in', w: 16, l: 16, h: 14 }, { label: '20 in', w: 20, l: 20, h: 18 }] },
   { id: 'big-pot', label: 'Large planter', plain: 'A big glazed or plastic pot', group: 'Pots and bags', shape: 'round', material: 'glazed', materials: ['glazed', 'plastic', 'terracotta'], open: false,
     sizes: [{ label: '24 in', w: 24, l: 24, h: 20 }, { label: '30 in', w: 30, l: 30, h: 22 }, { label: '18 in', w: 18, l: 18, h: 16 }] },
-  { id: 'grow-bag', label: 'Fabric grow bag', plain: 'Black or tan felt with handles', group: 'Pots and bags', shape: 'round', material: 'fabric', open: false,
-    sizes: [{ label: '10 gallon', w: 16, l: 16, h: 12 }, { label: '5 gallon', w: 12, l: 12, h: 10 }, { label: '15 gallon', w: 18, l: 18, h: 14 }, { label: '25 gallon', w: 21, l: 21, h: 17 }, { label: '7 gallon', w: 14, l: 14, h: 12 }] },
+  { id: 'grow-bag', label: 'Fabric grow bag', plain: 'Black or tan felt with handles', group: 'Pots and bags', shape: 'round', material: 'fabric', open: false, usual: 2,
+    sizes: [{ label: '5 gallon', w: 12, l: 12, h: 10 }, { label: '7 gallon', w: 14, l: 14, h: 12 }, { label: '10 gallon', w: 16, l: 16, h: 12 }, { label: '15 gallon', w: 18, l: 18, h: 14 }, { label: '25 gallon', w: 21, l: 21, h: 17 }] },
   { id: 'barrel', label: 'Half whiskey barrel', plain: 'Oak staves, two hoops', group: 'Pots and bags', shape: 'round', material: 'barrel', open: false,
     sizes: [{ label: '26 in', w: 26, l: 26, h: 17 }, { label: '20 in', w: 20, l: 20, h: 13 }] },
   { id: 'window-box', label: 'Window box', plain: 'On a rail or sill', group: 'Pots and bags', shape: 'rect', material: 'plastic', materials: ['plastic', 'cedar', 'painted'], open: false,

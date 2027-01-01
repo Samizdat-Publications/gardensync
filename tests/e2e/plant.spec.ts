@@ -44,8 +44,7 @@ test('"Plan this one for me" fills an empty bed with things that get along', asy
   await start(page);
   await carry(page, 'Wood raised bed', await spot(page, 0, 0));
   await page.mouse.up();
-  await page.getByText('Plan this one for me').click();
-  await page.locator('.recipes button').first().click();
+  await page.locator('.moods button').first().click();
   await expect.poll(async () => (await saved(page))?.plantings.length ?? 0, { timeout: 20_000 }).toBeGreaterThan(3);
 });
 
