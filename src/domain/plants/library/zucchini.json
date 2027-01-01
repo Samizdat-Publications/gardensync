@@ -13,7 +13,7 @@
   "water": "medium",
   "density": { "squares": [3, 3] },
   "spacingCm": { "inRow": 90, "betweenRows": 120 },
-  "container": { "minLitres": 45, "perVessel": 1 },
+  "container": { "minLitres": 19, "perVessel": 1 },
   "canopy": "mid",
   "shadeTolerant": false,
   "maturity": { "days": 50, "from": "sow" },
@@ -34,6 +34,8 @@
     { "title": "University of Minnesota Extension: Growing summer squash and zucchini in home gardens", "url": "https://extension.umn.edu/vegetables/growing-summer-squash-and-zucchini" },
     { "title": "Royal Horticultural Society: How to grow courgettes", "url": "https://www.rhs.org.uk/vegetables/courgettes/grow-your-own" },
     { "title": "Colorado State University Extension: Vegetable Planting Guide", "url": "https://extension.colostate.edu/resource/vegetable-planting-guide/" },
-    { "title": "University of Illinois Extension: When to plant vegetables", "url": "https://extension.illinois.edu/gardening/when-plant" }
+    { "title": "University of Illinois Extension: When to plant vegetables", "url": "https://extension.illinois.edu/gardening/when-plant" },
+    { "title": "Colorado State University Extension: Vegetable gardening in containers", "url": "https://extension.colostate.edu/resource/vegetable-gardening-in-containers" },
+    { "title": "Texas A&M AgriLife Extension E-545: Vegetable gardening in containers", "url": "https://aggie-horticulture.tamu.edu/vegetable/files/2010/10/E-545_vegetable_gardening_containers.pdf" }
   ]
 }

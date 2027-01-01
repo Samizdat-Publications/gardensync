@@ -9,7 +9,7 @@
   "temp": { "minC": 10, "maxC": 27 },
   "sun": "full",
   "water": "low",
-  "density": { "perSquare": 1 },
+  "density": { "squares": [2, 2] },
   "spacingCm": { "inRow": 45, "betweenRows": 60 },
   "container": { "minLitres": 20, "perVessel": 1 },
   "canopy": "mid",

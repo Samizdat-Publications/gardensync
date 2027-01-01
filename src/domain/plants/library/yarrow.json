@@ -1,0 +1,40 @@
+{
+  "id": "yarrow",
+  "name": "Yarrow",
+  "latin": "Achillea millefolium",
+  "category": "flower",
+  "family": "Asteraceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 30 },
+  "sun": "full",
+  "water": "low",
+  "density": { "squares": [2, 1] },
+  "spacingCm": { "inRow": 45, "betweenRows": 60 },
+  "container": { "minLitres": 10, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 70, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [8, 10] },
+    "transplant": { "weeks": [-2, 4] },
+    "plant": { "weeks": [-4, 2], "what": "divisions" }
+  },
+  "harvest": { "type": "continuous", "windowDays": 75 },
+  "winterMinC": -40,
+  "spreads": true,
+  "purpose": ["pollinators", "pest-control", "cut-flowers", "display"],
+  "yield": { "amount": 10, "unit": "count", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [7, 18], "lifespanYears": 3 },
+  "glyph": { "form": "flower", "color": "#f4efe2" },
+  "notes": {
+    "sowing": "Plant divisions or nursery plants {cm:30} to {cm:60} apart in spring. From seed, start indoors 8 to 10 weeks before planting out at about {c:20}; press the seed onto the surface, because it needs light to sprout. It can flower the first year.",
+    "care": "Full sun and lean, dry soil: rich or wet ground makes it flop. Water only until it is settled. It creeps by underground stems, so give it an edge to stop at, and divide the clump every 2 to 3 years.",
+    "harvest": "Cut stems once you can see pollen on the flowers, or they wilt. Cut back to a side bud after the first bloom and it flowers again. Hang bunches upside down to dry."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Achillea millefolium", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277129" },
+    { "title": "North Carolina State Extension Plant Toolbox: Achillea millefolium", "url": "https://plants.ces.ncsu.edu/plants/achillea-millefolium/" },
+    { "title": "Johnny's Selected Seeds: Flowerburst Red Shades Yarrow Seed", "url": "https://www.johnnyseeds.com/flowers/yarrow/flowerburst-red-shades-yarrow-seed-4327.html" }
+  ]
+}

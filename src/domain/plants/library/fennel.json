@@ -1,0 +1,41 @@
+{
+  "id": "fennel",
+  "name": "Fennel",
+  "latin": "Foeniculum vulgare",
+  "category": "herb",
+  "family": "Apiaceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 29 },
+  "sun": "full",
+  "water": "medium",
+  "density": { "squares": [2, 1] },
+  "spacingCm": { "inRow": 45, "betweenRows": 60 },
+  "container": { "minLitres": 17, "perVessel": 1 },
+  "canopy": "tall",
+  "shadeTolerant": false,
+  "maturity": { "days": 55, "from": "sow" },
+  "methods": {
+    "indoor": { "ageWeeks": [4, 6] },
+    "transplant": { "weeks": [0, 4] },
+    "direct": { "weeks": [0, 4] }
+  },
+  "harvest": { "type": "cut-and-come-again", "windowDays": 120 },
+  "winterMinC": -23,
+  "purpose": ["food", "pest-control", "pollinators"],
+  "yield": { "amount": 150, "unit": "g", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [3, 24] },
+  "glyph": { "form": "sprig", "color": "#8fb06a" },
+  "notes": {
+    "sowing": "Sow {cm:1.3} deep where it will stay, once frost is past; it has a taproot and hates being moved. If you start it indoors, use one deep cell per plant and set it out young, without disturbing the roots.",
+    "care": "This is the tall leafy herb, not the bulb. Give it full sun and a spot at the back, since it grows taller than most beds allow. It may not live through a hard winter, but it sows itself. Cut off the seed heads if you do not want that.",
+    "harvest": "Snip leaves as needed before it flowers. Cut the seed heads as they turn brown and finish drying them in a paper bag. Let a few flowers open first: they feed tiny wasps and hoverflies."
+  },
+  "sources": [
+    { "title": "University of Illinois Extension: Fennel", "url": "https://extension.illinois.edu/herbs/fennel" },
+    { "title": "Royal Horticultural Society: How to grow fennel", "url": "https://www.rhs.org.uk/herbs/fennel/grow-your-own" },
+    { "title": "Missouri Botanical Garden Plant Finder: Foeniculum vulgare", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=275990" },
+    { "title": "North Carolina State Extension Plant Toolbox: Foeniculum vulgare", "url": "https://plants.ces.ncsu.edu/plants/foeniculum-vulgare/" },
+    { "title": "Johnny's Selected Seeds: Bronze Leaf Fennel Seed", "url": "https://www.johnnyseeds.com/herbs/herbs-for-salad-mix/bronze-organic-leaf-fennel-seed-784.html" }
+  ]
+}

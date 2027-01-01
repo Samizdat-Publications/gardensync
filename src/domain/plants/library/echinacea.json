@@ -1,0 +1,37 @@
+{
+  "id": "echinacea",
+  "name": "Echinacea",
+  "latin": "Echinacea purpurea",
+  "category": "flower",
+  "family": "Asteraceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 30 },
+  "sun": "full",
+  "water": "low",
+  "density": { "squares": [2, 1] },
+  "spacingCm": { "inRow": 45, "betweenRows": 60 },
+  "container": { "minLitres": 11, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 60, "from": "transplant" },
+  "methods": {
+    "plant": { "weeks": [-2, 5], "what": "nursery plants" }
+  },
+  "harvest": { "type": "continuous", "windowDays": 60 },
+  "winterMinC": -40,
+  "purpose": ["pollinators", "display", "cut-flowers"],
+  "yield": { "amount": 10, "unit": "count", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [9, 18], "lifespanYears": 4 },
+  "glyph": { "form": "flower", "color": "#c9679f" },
+  "notes": {
+    "sowing": "Set nursery plants {cm:45} to {cm:60} apart in spring, no deeper than they sat in the pot. Seed is cheap but slow: sown indoors {cm:0.3} deep at about {c:20}, 8 to 10 weeks before planting out, most plants flower in their second summer.",
+    "care": "Full sun and soil that drains. Water through the first summer; after that it takes heat, drought and poor soil in stride. Divide a crowded clump about every 4 years, and otherwise leave the roots alone.",
+    "harvest": "Cut flowers as the petals open out. New ones keep coming even if you do not deadhead. Leave the last cones standing: goldfinches eat the seed, and bees nest in the dead stems."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Echinacea purpurea", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277422" },
+    { "title": "North Carolina State Extension Plant Toolbox: Echinacea purpurea", "url": "https://plants.ces.ncsu.edu/plants/echinacea-purpurea/" },
+    { "title": "Johnny's Selected Seeds: Echinacea purpurea Seed", "url": "https://www.johnnyseeds.com/herbs/echinacea-coneflower/echinacea-purpurea-echinacea-seed-842.html" }
+  ]
+}

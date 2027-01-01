@@ -11,7 +11,7 @@
     "maxC": 21
   },
   "soilMinC": 4,
-  "sun": "full",
+  "sun": "partial",
   "water": "high",
   "density": {
     "perSquare": 4

@@ -1,0 +1,38 @@
+{
+  "id": "celery",
+  "name": "Celery",
+  "latin": "Apium graveolens var. dulce",
+  "category": "vegetable",
+  "family": "Apiaceae",
+  "lifecycle": "annual",
+  "frost": "tender",
+  "temp": { "minC": 13, "maxC": 24 },
+  "sun": "full",
+  "water": "high",
+  "density": { "perSquare": 2 },
+  "spacingCm": { "inRow": 20, "betweenRows": 60 },
+  "container": { "minLitres": 8, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": true,
+  "maturity": { "days": 80, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [10, 12] },
+    "transplant": { "weeks": [3, 6] }
+  },
+  "harvest": { "type": "cut-and-come-again", "windowDays": 60, "untilFrost": true },
+  "soilPh": [6, 7],
+  "purpose": ["food"],
+  "yield": { "amount": 450, "unit": "g", "per": "plant" },
+  "glyph": { "form": "stalk", "color": "#7fb54a" },
+  "notes": {
+    "sowing": "Start indoors 10 to 12 weeks before planting out, at {c:21} to {c:24}. Press the seed onto damp mix and barely cover it, because it needs light; it takes 2 to 3 weeks to show. Plant out only when the weather is warm and settled.",
+    "care": "Celery is thirsty and hungry. Give it {cm:2.5} to {cm:5} of water every week, feed it monthly, and mulch: one dry spell makes stringy stalks. Ten days below about {c:13} while it is young makes it run to seed.",
+    "harvest": "Cut outer stalks once they are about {cm:30} long and let the middle keep growing, or cut the whole head when it is {cm:8} across. Keep cutting into fall, and take the last of it before the first frost."
+  },
+  "sources": [
+    { "title": "Utah State University Extension: Celery in the Garden", "url": "https://extension.usu.edu/yardandgarden/research/celery-in-the-garden" },
+    { "title": "Royal Horticultural Society: How to grow celery", "url": "https://www.rhs.org.uk/vegetables/celery/grow-your-own" },
+    { "title": "Missouri Botanical Garden Plant Finder: Apium graveolens var. dulce", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=275981" },
+    { "title": "Johnny's Selected Seeds: Kelvin Celery Seed", "url": "https://www.johnnyseeds.com/vegetables/celery-and-celeriac/celery/kelvin-f1-celery-seed-4198.html" }
+  ]
+}

@@ -52,6 +52,13 @@ def main():
         im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width + s) // 2, (im.height + s) // 2)).resize((1024, 1024), Image.LANCZOS)
         a = np.asarray(im).astype(np.float32) / 255
         how = ALONG.get(name, "xy")
+        if name == "lawn":
+            # A few painted clover heads and dead leaves repeat as orange smudges: grass is green.
+            r, g = a[..., 0], a[..., 1]
+            odd = ndi.gaussian_filter(np.clip((r - g * 1.0) / 0.06, 0, 1), 3)[..., None]
+            odd = np.clip(odd * 2.2, 0, 1)
+            a = a * (1 - odd) + np.roll(a, (211, 307), (0, 1)) * odd
+            a[..., 0] = np.minimum(a[..., 0], a[..., 1] * 1.01)
         if how == "xy":
             a = level(a)
         if "x" in how:

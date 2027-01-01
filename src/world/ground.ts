@@ -5,7 +5,7 @@ import type { Garden } from '../garden/model';
 import { outline } from '../garden/shapes';
 import { FRAG_PARS, VERT_PARS, withLights } from './paint';
 
-const SPAN = 160; // feet of ground drawn
+const SPAN = 420; // feet of ground drawn
 const MASK = 1024;
 
 export class Ground {
@@ -61,7 +61,7 @@ export class Ground {
           grass = mix(grass, vec3(1.35, 1.12, 0.62) * (lum + 0.05), uDormant * (0.65 + 0.35 * mid.r));
           vec3 leaf = texture2D(uLeafTex, p * 0.14).rgb;
           float isLeaf = smoothstep(0.02, 0.12, leaf.r - leaf.g);
-          grass = mix(grass, leaf, isLeaf * smoothstep(1.0 - uLeaves, 1.25 - uLeaves, mid.g + 0.2));
+          grass = mix(grass, leaf, isLeaf * min(1.0, uLeaves * 8.0) * smoothstep(1.0 - uLeaves, 1.25 - uLeaves, mid.g + 0.2));
 
           vec2 m = (p - uBox.xy) * uBox.zw;
           float mask = (m.x < 0.0 || m.y < 0.0 || m.x > 1.0 || m.y > 1.0) ? 0.0 : texture2D(uMask, vec2(m.x, 1.0 - m.y)).r;
@@ -75,6 +75,9 @@ export class Ground {
           float cover = uSnow * smoothstep(0.1, 0.5, mid.b * 0.6 + big.b * 0.3 + uSnow * 0.55 - 0.12);
           paint = mix(paint, vec3(0.88, 0.93, 0.98) * (0.93 + 0.1 * mid.r), cover);
           vec3 c = inLight(paint, uSun.y, getShadowMask());
+          // Far off, the lawn settles into the color of the painted field behind it.
+          float far = smoothstep(50.0, 165.0, distance(vW.xz, cameraPosition.xz)) * smoothstep(0.34, 0.16, cameraPosition.y / max(1.0, distance(vW, cameraPosition)));
+          c = mix(c, mix(vec3(0.42, 0.47, 0.13), vec3(0.50, 0.44, 0.24), uDormant) * mix(uLight, vec3(1.0), 0.5) * 0.92 * (0.9 + 0.2 * big.r), far * 0.9 * (1.0 - uSnow));
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,

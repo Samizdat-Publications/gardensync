@@ -12,7 +12,7 @@
   "water": "medium",
   "density": { "perSquare": 2 },
   "spacingCm": { "inRow": 20, "betweenRows": 30 },
-  "container": { "minLitres": 20 },
+  "container": { "minLitres": 20, "perVessel": 2 },
   "canopy": "tall",
   "shadeTolerant": false,
   "maturity": { "days": 42, "from": "sow" },

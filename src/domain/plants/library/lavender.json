@@ -1,0 +1,41 @@
+{
+  "id": "lavender",
+  "name": "Lavender",
+  "latin": "Lavandula angustifolia",
+  "category": "flower",
+  "family": "Lamiaceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 29 },
+  "sun": "full",
+  "water": "low",
+  "density": { "squares": [2, 2] },
+  "spacingCm": { "inRow": 50, "betweenRows": 90 },
+  "container": { "minLitres": 11, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 50, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [8, 10] },
+    "transplant": { "weeks": [0, 4] }
+  },
+  "harvest": { "type": "continuous", "windowDays": 35 },
+  "winterMinC": -29,
+  "soilPh": [6.5, 8.3],
+  "purpose": ["pollinators", "display", "cut-flowers"],
+  "yield": { "amount": 50, "unit": "count", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [8, 13] },
+  "glyph": { "form": "flower", "color": "#8f79c9" },
+  "notes": {
+    "sowing": "Set nursery plants of a hardy English kind {cm:45} to {cm:60} apart after the last frost, with the top roots just under the soil. Seed is the slow way: sow it indoors {cm:0.3} deep at about {c:20}, 8 to 10 weeks before your last frost. Many named kinds do not come true from seed.",
+    "care": "It wants full sun and sharp drainage; wet soil in winter kills more lavender than cold does. Mulch with gravel, not bark. Water through the first year, then rarely. Trim in spring once new leaves show, never back to bare wood.",
+    "harvest": "Cut stems on a dry day just as the first flowers open, when the scent is strongest, and hang small bunches somewhere dark and airy. Expect only a few stems the first summer."
+  },
+  "sources": [
+    { "title": "University of Illinois Extension: Lavender", "url": "https://extension.illinois.edu/herbs/lavender" },
+    { "title": "Missouri Botanical Garden Plant Finder: Lavandula angustifolia", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281393" },
+    { "title": "North Carolina State Extension Plant Toolbox: Lavandula angustifolia", "url": "https://plants.ces.ncsu.edu/plants/lavandula-angustifolia/" },
+    { "title": "Royal Horticultural Society: How to grow lavender", "url": "https://www.rhs.org.uk/plants/lavender/growing-guide" },
+    { "title": "Johnny's Selected Seeds: Munstead-Type Lavender Seed", "url": "https://www.johnnyseeds.com/herbs/lavender/munstead-type-lavender-seed-943.html" }
+  ]
+}

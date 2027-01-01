@@ -40,9 +40,12 @@ export class View {
     // Shift the picture so that the middle of the free area is the middle of the garden.
     c.aspect = w / h;
     c.setViewOffset(w, h, -(i.left - i.right) / 2, -(i.top - i.bottom) / 2, w, h);
-    c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist);
+    // From a ladder you look down at the soil. Standing on the grass you look across, and the view widens.
+    const low = clamp((0.5 - pitch) / 0.36, 0, 1), s = low * low * (3 - 2 * low), up = 2.5 * s;
+    c.fov = 26 + 14 * s;
+    c.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, up + Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist);
     c.up.set(0, 1, 0);
-    c.lookAt(x, 0, z);
+    c.lookAt(x, up, z);
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
   }
@@ -55,7 +58,7 @@ export class View {
   }
   orbit(dx: number, dy: number): void {
     this.want.yaw -= dx * 0.006;
-    this.want.pitch = clamp(this.want.pitch + dy * 0.005, 0.2, 1.22);
+    this.want.pitch = clamp(this.want.pitch + dy * 0.005, 0.07, 1.22);
   }
   /** Drag the ground itself: the point under the finger stays under the finger. */
   pan(fromX: number, fromY: number, toX: number, toY: number): void {
@@ -100,7 +103,7 @@ export class View {
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
     const fw = Math.max(200, this.size.w - this.inset.left - this.inset.right);
     const fh = Math.max(160, this.size.h - this.inset.top - this.inset.bottom);
-    const half = Math.tan((this.camera.fov * Math.PI) / 360);
+    const half = Math.tan((26 * Math.PI) / 360);
     const { yaw, pitch } = this.want;
     const w = Math.abs((b.x1 - b.x0) * Math.cos(yaw)) + Math.abs((b.z1 - b.z0) * Math.sin(yaw));
     const d = Math.abs((b.x1 - b.x0) * Math.sin(yaw)) + Math.abs((b.z1 - b.z0) * Math.cos(yaw));

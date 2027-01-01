@@ -11,7 +11,7 @@
   "soilMinC": 16,
   "sun": "full",
   "water": "medium",
-  "density": { "perSquare": 1 },
+  "density": { "squares": [2, 2] },
   "spacingCm": { "inRow": 40, "betweenRows": 75 },
   "container": { "minLitres": 8, "perVessel": 1 },
   "canopy": "mid",

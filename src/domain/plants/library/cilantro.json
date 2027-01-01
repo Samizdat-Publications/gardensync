@@ -8,7 +8,7 @@
   "frost": "half-hardy",
   "temp": { "minC": 7, "maxC": 21 },
   "soilMinC": 7,
-  "sun": "full",
+  "sun": "partial",
   "water": "medium",
   "density": { "perSquare": 9 },
   "spacingCm": { "inRow": 10, "betweenRows": 30 },
@@ -35,6 +35,7 @@
     { "title": "University of Illinois Extension: Cilantro", "url": "https://extension.illinois.edu/herbs/cilantro" },
     { "title": "Texas A&M AgriLife Extension: Cilantro", "url": "https://aggie-horticulture.tamu.edu/vegetable/wp-content/uploads/sites/10/2011/10/cilantro.pdf" },
     { "title": "Johnny's Selected Seeds: How to Grow Cilantro (Coriander)", "url": "https://www.johnnyseeds.com/growers-library/herbs/cilantro-coriander/cilantro-coriander-key-growing-information.html" },
-    { "title": "Penn State Extension: Cilantro, a Unique Culinary Herb", "url": "https://extension.psu.edu/cilantro-a-unique-culinary-herb" }
+    { "title": "Penn State Extension: Cilantro, a Unique Culinary Herb", "url": "https://extension.psu.edu/cilantro-a-unique-culinary-herb" },
+    { "title": "North Carolina State Extension Plant Toolbox: Coriandrum sativum", "url": "https://plants.ces.ncsu.edu/plants/coriandrum-sativum/" }
   ]
 }

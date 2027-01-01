@@ -3,8 +3,11 @@ brisbane arugula temperature direct: sow Apr 07 2028 to Jul 16 2028, pick May 12
 brisbane asparagus perennial plant: plant Jul 18 to Aug 29, pick Sep 29 2029 to Nov 24 2029, yearly from 2029
 brisbane basil temperature transplant: indoor Jun 06 to Jun 18 2028, out Jul 18 to Jul 16 2028, pick Sep 03 to Dec 02
 brisbane basil temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 24 to Dec 23
+brisbane bee-balm perennial plant: plant Jul 18 to Aug 29, pick Dec 22 to Feb 09 2028, yearly from 2027
 brisbane beet temperature direct: sow Jul 18 to Nov 01, pick Sep 11 to Oct 11, warn hot-weather-shade
 brisbane beet temperature direct: sow Feb 21 2028 to Jul 16 2028, pick Apr 16 2028 to May 16 2028, warn hot-weather-shade
+brisbane black-eyed-susan perennial transplant: indoor May 30 to Jul 11, out Jul 18 to Aug 15, pick Dec 15 to Mar 01 2028, yearly from 2027
+brisbane black-eyed-susan perennial direct: sow Jul 18 to Aug 15, pick Dec 15 to Mar 01 2028, yearly from 2027
 brisbane blueberry perennial plant: not viable (no-chill)
 brisbane bok-choy temperature transplant: indoor Jun 13 to Aug 30, out Jul 18 to Sep 20, pick Aug 23 to Sep 06, warn hot-weather-shade
 brisbane bok-choy temperature transplant: indoor Mar 03 2028 to Jun 25 2028, out Apr 07 2028 to Jul 16 2028, pick May 13 2028 to May 27 2028, warn hot-weather-shade
@@ -18,6 +21,7 @@ brisbane broccoli temperature direct: sow Jul 18 to Oct 02, pick Oct 21 to Dec 0
 brisbane broccoli temperature direct: sow Feb 11 2028 to Jul 16 2028, pick May 16 2028 to Jun 27 2028, warn hot-weather-shade
 brisbane brussels-sprouts temperature transplant: indoor Jun 06 to Sep 07, out Jul 18 to Oct 05, pick Oct 16 to Dec 11, warn hot-weather-shade
 brisbane brussels-sprouts temperature transplant: indoor Jan 02 2028 to Jun 18 2028, out Feb 13 2028 to Jul 16 2028, pick May 13 2028 to Jul 08 2028, warn hot-weather-shade
+brisbane buckwheat temperature direct: sow Jul 18 to Jul 16 2028, pick Aug 22 to Sep 21
 brisbane bush-bean temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 11 to Oct 02
 brisbane cabbage temperature transplant: indoor May 30 to Sep 12, out Jul 18 to Oct 17, pick Oct 01 to Oct 22, warn hot-weather-shade
 brisbane cabbage temperature transplant: indoor Dec 29 to Jun 11 2028, out Feb 16 2028 to Jul 16 2028, pick May 01 2028 to May 22 2028, warn hot-weather-shade
@@ -29,8 +33,15 @@ brisbane calendula temperature direct: sow Jul 18 to Nov 01, pick Sep 11 to Dec 
 brisbane calendula temperature direct: sow Feb 21 2028 to Jul 16 2028, pick Apr 16 2028 to Jul 25 2028, warn hot-weather-shade
 brisbane carrot temperature direct: sow Jul 18 to Oct 17, pick Oct 01 to Oct 31, warn hot-weather-shade
 brisbane carrot temperature direct: sow Feb 16 2028 to Jul 16 2028, pick May 01 2028 to May 31 2028, warn hot-weather-shade
+brisbane catnip perennial transplant: indoor May 23 to Jul 04, out Jul 18 to Aug 15, pick Nov 10 to Mar 29 2028, yearly from 2027
+brisbane catnip perennial direct: sow Jul 18 to Aug 15, pick Nov 10 to Mar 29 2028, yearly from 2027
+brisbane catnip perennial plant: plant Jul 18 to Aug 29, pick Nov 10 to Mar 29 2028, yearly from 2027
 brisbane cauliflower temperature transplant: indoor May 30 to Aug 13, out Jul 18 to Sep 17, pick Sep 16 to Sep 23, warn hot-weather-shade
 brisbane cauliflower temperature transplant: indoor Feb 01 2028 to Jun 11 2028, out Mar 21 2028 to Jul 16 2028, pick May 20 2028 to May 27 2028, warn hot-weather-shade
+brisbane celery temperature transplant: indoor Apr 25 to Aug 04, out Jul 18 to Oct 13, pick Oct 06 to Dec 05, warn hot-weather-shade
+brisbane celery temperature transplant: indoor Nov 23 to May 07 2028, out Feb 15 2028 to Jul 16 2028, pick May 05 2028 to Jul 04 2028, warn hot-weather-shade
+brisbane chamomile temperature transplant: indoor Jun 06 to Jun 18 2028, out Jul 18 to Jul 16 2028, pick Aug 28 to Oct 12
+brisbane chamomile temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 18 to Nov 02
 brisbane chili-pepper temperature transplant: indoor Jun 06 to Dec 31, out Aug 15 to Feb 25 2028, pick Oct 29 to Jan 12 2028
 brisbane chives perennial transplant: indoor May 23 to Jul 04, out Jul 18 to Aug 15, pick Sep 29 to Apr 12 2028, yearly from 2027
 brisbane chives perennial direct: sow Jul 18 to Aug 15, pick Oct 06 to Apr 12 2028, yearly from 2027
@@ -42,15 +53,21 @@ brisbane collards temperature transplant: indoor Jan 12 2028 to Jun 18 2028, out
 brisbane collards temperature direct: sow Jul 18 to Oct 20, pick Sep 26 to Jan 24 2028, warn hot-weather-shade
 brisbane collards temperature direct: sow Feb 18 2028 to Jul 16 2028, pick Apr 28 2028 to Aug 26 2028, warn hot-weather-shade
 brisbane cosmos temperature direct: sow Jul 18 to Jul 16 2028, pick Oct 01 to Dec 30
+brisbane crimson-clover temperature direct: sow Jul 18 to Jul 16 2028, pick Oct 06 to Nov 05
 brisbane cucumber temperature transplant: indoor Jul 23 to Mar 09 2028, out Aug 20 to Mar 30 2028, pick Sep 30 to Nov 11
 brisbane cucumber temperature direct: sow Aug 18 to Mar 16 2028, pick Oct 12 to Nov 23
 brisbane dill temperature direct: sow Jul 18 to Nov 10, pick Aug 29 to Sep 28, warn hot-weather-shade
 brisbane dill temperature direct: sow Feb 25 2028 to Jul 16 2028, pick Apr 07 2028 to May 07 2028, warn hot-weather-shade
+brisbane echinacea perennial plant: plant Jul 18 to Sep 05, pick Dec 15 to Feb 16 2028, yearly from 2027
 brisbane eggplant temperature transplant: indoor Jun 06 to Dec 31, out Aug 15 to Feb 25 2028, pick Oct 29 to Dec 28
 brisbane fava-bean overwinter direct: not viable (too-hot)
+brisbane fennel perennial transplant: indoor Jun 06 to Jul 18, out Jul 18 to Aug 15, pick Nov 03 to Mar 29 2028, yearly from 2027
+brisbane fennel perennial direct: sow Jul 18 to Aug 15, pick Nov 03 to Mar 29 2028, yearly from 2027
 brisbane marigold temperature transplant: indoor Jun 06 to Jun 18 2028, out Jul 18 to Jul 16 2028, pick Aug 21 to Nov 29
 brisbane marigold temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 11 to Dec 20
 brisbane garlic overwinter plant: plant Apr 13 to May 11, pick Dec 15 to Jan 05 2028
+brisbane hyssop perennial transplant: indoor May 23 to Jul 04, out Jul 18 to Aug 15, pick Dec 08 to Feb 16 2028, yearly from 2027
+brisbane hyssop perennial direct: sow Jul 18 to Aug 15, pick Dec 08 to Feb 16 2028, yearly from 2027
 brisbane kale temperature transplant: indoor Jun 06 to Oct 04, out Jul 18 to Nov 01, pick Sep 11 to Jan 09 2028, warn hot-weather-shade
 brisbane kale temperature transplant: indoor Jan 10 2028 to Jun 18 2028, out Feb 21 2028 to Jul 16 2028, pick Apr 16 2028 to Aug 14 2028, warn hot-weather-shade
 brisbane kale temperature direct: sow Jul 18 to Oct 11, pick Oct 09 to Feb 06 2028, warn hot-weather-shade
@@ -59,8 +76,12 @@ brisbane kohlrabi temperature transplant: indoor Jun 06 to Oct 27, out Jul 18 to
 brisbane kohlrabi temperature transplant: indoor Jan 18 2028 to Jun 18 2028, out Feb 29 2028 to Jul 16 2028, pick Mar 24 2028 to Apr 07 2028, warn hot-weather-shade
 brisbane kohlrabi temperature direct: sow Jul 18 to Nov 08, pick Sep 01 to Sep 15, warn hot-weather-shade
 brisbane kohlrabi temperature direct: sow Feb 24 2028 to Jul 16 2028, pick Apr 09 2028 to Apr 23 2028, warn hot-weather-shade
+brisbane lavender perennial transplant: indoor May 09 to Jun 20, out Jul 18 to Aug 15, pick Dec 08 to Jan 12 2028, yearly from 2027
 brisbane leek temperature transplant: indoor Apr 25 to Aug 03, out Jul 18 to Sep 28, pick Oct 26 to Jan 24 2028, warn hot-weather-shade
 brisbane leek temperature transplant: indoor Nov 18 to May 21 2028, out Feb 10 2028 to Jul 16 2028, pick May 20 2028 to Aug 18 2028, warn hot-weather-shade
+brisbane lemon-balm perennial transplant: indoor May 23 to Jul 04, out Jul 18 to Aug 15, pick Nov 03 to Mar 29 2028, yearly from 2027
+brisbane lemon-balm perennial direct: sow Jul 18 to Aug 22, pick Nov 03 to Mar 29 2028, yearly from 2027
+brisbane lemon-balm perennial plant: plant Jul 18 to Aug 29, pick Nov 03 to Mar 29 2028, yearly from 2027
 brisbane lettuce temperature transplant: indoor Jun 06 to Sep 14, out Jul 18 to Oct 12, pick Aug 16 to Sep 13, warn hot-weather-shade
 brisbane lettuce temperature transplant: indoor Feb 16 2028 to Jun 18 2028, out Mar 29 2028 to Jul 16 2028, pick Apr 27 2028 to May 25 2028, warn hot-weather-shade
 brisbane lettuce temperature direct: sow Jul 18 to Sep 26, pick Sep 06 to Oct 04, warn hot-weather-shade
@@ -87,6 +108,7 @@ brisbane parsnip temperature direct: sow Jul 18 to Sep 20, pick Nov 05 to Feb 03
 brisbane parsnip temperature direct: sow Feb 08 2028 to Jul 16 2028, pick May 28 2028 to Aug 26 2028
 brisbane pea temperature direct: sow Jul 18 to Aug 29, pick Sep 16 to Oct 07
 brisbane pea temperature direct: sow Mar 27 2028 to Jul 16 2028, pick May 26 2028 to Jun 16 2028
+brisbane phacelia temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 06 to Oct 11
 brisbane pole-bean temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 21 to Nov 20
 brisbane potato temperature plant: plant Jul 18 to Jul 30, pick Oct 16 to Nov 03, warn hot-weather-shade
 brisbane potato temperature plant: plant Mar 25 2028 to Jul 16 2028, pick Jun 23 2028 to Jul 21 2028, warn hot-weather-shade
@@ -99,6 +121,7 @@ brisbane rhubarb perennial plant: not viable (no-chill)
 brisbane rosemary perennial plant: plant Jul 18 to Aug 15, pick Oct 13 to May 10 2028, yearly from 2027
 brisbane sage perennial transplant: indoor May 23 to Jul 04, out Jul 18 to Aug 15, pick Oct 13 to Apr 12 2028, yearly from 2027
 brisbane scallion temperature direct: sow Jul 18 to Jul 16 2028, pick Sep 16 to Oct 16, warn hot-weather-shade
+brisbane snapdragon temperature transplant: indoor May 09 to May 21 2028, out Jul 18 to Jul 16 2028, pick Sep 06 to Jan 04 2028
 brisbane spinach temperature direct: sow Jul 18 to Aug 27, pick Sep 01 to Sep 22, warn hot-weather-shade
 brisbane spinach temperature direct: sow Apr 16 2028 to Jul 16 2028, pick May 31 2028 to Jun 21 2028, warn hot-weather-shade
 brisbane strawberry perennial plant: plant Jul 18 to Aug 15, pick Nov 10 2028 to Dec 08 2028, yearly from 2028
@@ -109,6 +132,10 @@ brisbane sweet-alyssum temperature direct: sow Jul 18 to Nov 05, pick Sep 05 to 
 brisbane sweet-alyssum temperature direct: sow Feb 23 2028 to Jul 16 2028, pick Apr 12 2028 to Aug 10 2028, warn hot-weather-shade
 brisbane sweet-corn temperature transplant: indoor Jun 20 to Jun 25 2028, out Jul 18 to Jul 16 2028, pick Sep 22 to Oct 02
 brisbane sweet-corn temperature direct: sow Jul 18 to Jul 16 2028, pick Oct 06 to Oct 16
+brisbane sweet-pea temperature transplant: indoor Jun 06 to Oct 01, out Jul 18 to Oct 29, pick Sep 15 to Oct 25, warn hot-weather-shade
+brisbane sweet-pea temperature transplant: indoor Jan 09 2028 to Jun 18 2028, out Feb 20 2028 to Jul 16 2028, pick Apr 19 2028 to May 29 2028, warn hot-weather-shade
+brisbane sweet-pea temperature direct: sow Jul 18 to Oct 13, pick Oct 06 to Nov 15, warn hot-weather-shade
+brisbane sweet-pea temperature direct: sow Feb 15 2028 to Jul 16 2028, pick May 05 2028 to Jun 14 2028, warn hot-weather-shade
 brisbane pepper temperature transplant: indoor Jun 07 to Jan 05 2028, out Aug 16 to Mar 01 2028, pick Oct 25 to Dec 24
 brisbane sweet-potato temperature plant: plant Sep 03 to Jan 14 2028, pick Dec 12 to Dec 26
 brisbane swiss-chard temperature transplant: indoor Jun 06 to Oct 19, out Jul 18 to Nov 16, pick Aug 21 to Dec 19, warn hot-weather-shade
@@ -124,6 +151,8 @@ brisbane watermelon temperature transplant: indoor Aug 19 to Jan 05 2028, out Se
 brisbane watermelon temperature direct: sow Sep 21 to Jan 12 2028, pick Dec 15 to Jan 05 2028
 brisbane winter-squash temperature transplant: indoor Jun 20 to Jun 25 2028, out Jul 18 to Jul 16 2028, pick Oct 07 to Oct 28
 brisbane winter-squash temperature direct: sow Jul 18 to Jul 16 2028, pick Oct 21 to Nov 11
+brisbane yarrow perennial transplant: indoor May 09 to Jul 04, out Jul 18 to Aug 29, pick Dec 01 to Feb 16 2028, yearly from 2027
+brisbane yarrow perennial plant: plant Jul 18 to Aug 29, pick Dec 01 to Feb 16 2028, yearly from 2027
 brisbane zinnia temperature transplant: indoor Jul 08 to Feb 23 2028, out Aug 19 to Mar 22 2028, pick Oct 07 to Jan 05 2028
 brisbane zinnia temperature direct: sow Aug 16 to Mar 01 2028, pick Oct 25 to Jan 23 2028
 brisbane zucchini temperature transplant: indoor Jun 20 to Jun 25 2028, out Jul 18 to Jul 16 2028, pick Aug 23 to Oct 22

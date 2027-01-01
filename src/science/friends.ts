@@ -47,6 +47,25 @@ const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const PAIRS = new Map(COMPANIONS.map((c) => [pairKey(c.a, c.b), c]));
 const targets = (t: string | string[]) => (Array.isArray(t) ? t : [t]);
 
+const USDA_BEES = 'https://www.ars.usda.gov/ARSUserFiles/OPMP/Attractiveness%20of%20Agriculture%20Crops%20to%20Pollinating%20Bees%20Report-FINAL_Web%20Version_Jan%203_2018.pdf';
+const UMN_COUNT = 'https://extension.umn.edu/garden-and-home/yard-and-garden/lawns-and-landscapes-in-minnesota/annual-flowers-for-pollinators';
+/**
+ * Flowers whose bee visits have been recorded or counted, and where. That supports "bees visit this",
+ * not "the crop beside it gives more". A flower missing here is only said to be planted for bees.
+ */
+const BEES_SEEN: Record<string, string> = {
+  ...Object.fromEntries(['basil', 'chives', 'mint', 'thyme', 'borage', 'calendula', 'nasturtium', 'sunflower', 'buckwheat', 'crimson-clover', 'fennel', 'hyssop', 'catnip', 'lavender'].map((id) => [id, USDA_BEES])),
+  zinnia: UMN_COUNT,
+  'black-eyed-susan': UMN_COUNT,
+  echinacea: 'https://doi.org/10.1093/aob/mcac082',
+  phacelia: 'https://plants.usda.gov/DocumentLibrary/plantguide/pdf/pg_phta.pdf',
+};
+/**
+ * Crops aphids trouble often enough to plan for: the vegetable hosts in Wisconsin Extension's table
+ * (hort.extension.wisc.edu/articles/aphids) and UC IPM's aphid page.
+ */
+const APHID_PRONE = new Set(['lettuce', 'spinach', 'celery', 'pepper', 'chili-pepper', 'kale', 'collards', 'cabbage', 'broccoli', 'cauliflower', 'brussels-sprouts', 'kohlrabi', 'bok-choy', 'fava-bean']);
+
 /** Every link between two plantings. */
 export function between(a: Planted, b: Planted): Link[] {
   if (a.crop.id === b.crop.id) return [];
@@ -55,6 +74,9 @@ export function between(a: Planted, b: Planted): Link[] {
   const d = gap(a, b);
   const out: Link[] = [];
   const year = Math.max(a.life.in, b.life.in) + 45;
+  const near = d <= NEAR_IN * 1.6;
+  /** One plant has already said what it does for the other by name, so the pair list need not repeat it. */
+  let told = false;
 
   for (const [h, c] of [[a, b], [b, a]] as const) {
     if (d <= FLY_IN && feedsBees(h.crop.body) && wantsBees(c.crop.body) && !h.crop.body.color.fruit) {
@@ -62,25 +84,42 @@ export function between(a: Planted, b: Planted): Link[] {
       if (fh && fc) {
         const start = Math.max(fh.start, fc.start), end = Math.min(fh.end, fc.end);
         if (end - start >= 7) {
-          out.push({
-            from: h.planting.id, to: c.planting.id, job: 'pollination', good: true, evidence: 'tested', days: { start, end },
-            text: `${h.crop.plant.name} brings bees while the ${plural(c.crop.plant.name)} are in flower, ${dayShort(start)} to ${dayShort(end)}.`,
-          });
+          const link = { from: h.planting.id, to: c.planting.id, job: 'pollination' as const, good: true, days: { start, end } };
+          const claim = h.crop.body.helps.find((x) => x.job === 'pollination' && targets(x.target).includes(c.crop.id));
+          const when = `${dayShort(start)} to ${dayShort(end)}`;
+          const kept = h.crop.plant.category === 'herb' && h.crop.id !== 'borage' ? ' left to flower' : '';
+          const seen = BEES_SEEN[h.crop.id];
+          if (claim?.evidence === 'tested' && near) {
+            told = true;
+            out.push({ ...link, evidence: 'tested', text: claim.note, ...(claim.url ? { url: claim.url } : {}) });
+          } else if (seen) {
+            out.push({ ...link, evidence: 'tested', text: `Bees visit ${plural(h.crop.plant.name)}${kept} while the ${plural(c.crop.plant.name)} are in flower, ${when}.`, url: seen });
+          } else {
+            out.push({ ...link, evidence: 'traditional', text: `Often planted to draw bees: the ${plural(h.crop.plant.name)} and the ${plural(c.crop.plant.name)} are both in flower ${when}.`, ...(claim?.url ? { url: claim.url } : {}) });
+          }
         }
       }
     }
-    if (d <= NEAR_IN * 1.6) {
-      for (const help of h.crop.body.helps) {
-        if (help.job === 'pollination' || !targets(help.target).includes(c.crop.id)) continue;
-        out.push({ from: h.planting.id, to: c.planting.id, job: help.job, good: true, evidence: help.evidence, text: help.note, ...(help.url ? { url: help.url } : {}), days: shared });
-        break;
+    if (near) {
+      const helps = h.crop.body.helps.filter((x) => x.job !== 'pollination');
+      const named = helps.find((x) => targets(x.target).includes(c.crop.id));
+      const help = named ?? (APHID_PRONE.has(c.crop.id) ? helps.find((x) => targets(x.target).includes('aphids')) : undefined);
+      let days = shared;
+      if (help && !named) {
+        // General aphid help comes from insects that feed at open flowers, so it lasts only as long as the bloom.
+        const f = flowerDays(h.crop.body, h.life, year);
+        if (f) days = { start: Math.max(shared.start, f.start), end: Math.min(shared.end, f.end) };
+      }
+      if (help && days.end - days.start >= 7) {
+        told ||= !!named;
+        out.push({ from: h.planting.id, to: c.planting.id, job: help.job, good: true, evidence: help.evidence, text: help.note, ...(help.url ? { url: help.url } : {}), days });
       }
     }
   }
   if (d <= NEAR_IN) {
     const pair = PAIRS.get(pairKey(a.crop.id, b.crop.id));
     if (pair?.kind === 'bad') out.push({ from: a.planting.id, to: b.planting.id, job: 'trouble', good: false, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared });
-    else if (pair && !out.some((l) => l.job !== 'pollination')) out.push({ from: a.planting.id, to: b.planting.id, job: 'company', good: true, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared });
+    else if (pair && !told) out.push({ from: a.planting.id, to: b.planting.id, job: 'company', good: true, evidence: pair.evidence, text: pair.reason, ...(pair.source ? { url: pair.source.url } : {}), days: shared });
   }
   return out;
 }

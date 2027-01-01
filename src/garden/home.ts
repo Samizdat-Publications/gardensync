@@ -1,7 +1,7 @@
 // The built-in town, and the gardens a person can start from.
 import { eastCantonNormals } from '../domain/climate/normals';
-import { bedFromPreset, presetById, propFromPreset, PROP_PRESETS } from './catalog';
-import { newId, SCHEMA, type Bed, type Garden, type Planting, type Town } from './model';
+import { bedFromPreset, presetById, PROP_PRESETS, propFromPreset } from './catalog';
+import { newId, SCHEMA, type Bed, type Garden, type Planting, type Prop, type Town } from './model';
 import { BODIES } from '../science/body';
 import { PLANTS_BY_ID } from '../domain/plants/library';
 
@@ -51,11 +51,15 @@ export function usualWindow(plantId: string): 'spring' | 'fall' | 'overwinter' |
   return 'spring';
 }
 
+/** The calendar year it is now. Garlic for a year that has begun can only go in this fall, for next summer. */
+let yearNow = 0;
+export function setYearNow(y: number): void { yearNow = y; }
+
 export function newPlanting(plantId: string, bedId: string, x: number, y: number, w: number, l: number, year: number, more: Partial<Planting> = {}): Planting {
   const window = usualWindow(plantId);
   return {
     id: newId('p'), bedId, plantId, x, y, w, l, method: usualMethod(plantId),
-    anchor: { kind: 'auto', window, season: window === 'overwinter' ? year - 1 : year, offsetDays: 0 }, ...more,
+    anchor: { kind: 'auto', window, season: window === 'overwinter' && yearNow >= year ? year + 1 : year, offsetDays: 0 }, ...more,
   };
 }
 
@@ -70,22 +74,29 @@ export function exampleGarden(year: number, climate: Town = eastCanton()): Garde
   };
   const plant = (b: Bed, id: string, x: number, y: number, w: number, l: number, more: Partial<Planting> = {}) => g.plantings.push(newPlanting(id, b.id, x, y, w, l, year, more));
 
+  const prop = (what: string, x: number, y: number, more: Partial<Prop> = {}) => g.props.push({ ...propFromPreset(PROP_PRESETS.find((p) => p.what === what)!, { x, y }, newId('o')), ...more });
+  const fall = { anchor: { kind: 'auto' as const, window: 'fall' as const, season: year, offsetDays: 0 } };
+
+  // Tall things along the north, so nobody stands in their shade.
   const a = bed('wood-bed', 0, -66, -44, 'Salsa bed');
   for (const x of [-36, -12, 12, 36]) plant(a, 'tomato', x, -12, 20, 20);
-  for (const x of [-39, -25]) plant(a, 'pepper', x, 13, 14, 16);
-  plant(a, 'basil', -6, 13, 22, 12);
+  for (const x of [-38, -22]) plant(a, 'pepper', x, 13, 15, 16);
+  plant(a, 'basil', -3, 13, 20, 12);
   plant(a, 'marigold', 13, 15, 10, 10);
   plant(a, 'onion', 33, 13, 24, 16);
 
   const c = bed('wood-bed', 0, 66, -44, 'Greens & roots');
   plant(c, 'pole-bean', -4, -16, 84, 8);
-  plant(c, 'carrot', -33, 6, 24, 24);
-  plant(c, 'lettuce', -7, 6, 24, 24);
-  plant(c, 'bush-bean', 19, 6, 18, 24);
-  plant(c, 'sweet-alyssum', 38, 6, 12, 24);
+  plant(c, 'carrot', -33, 8, 24, 24);
+  plant(c, 'kale', -33, 8, 24, 16, { method: 'bought', ...fall });
+  plant(c, 'lettuce', -7, 8, 24, 20);
+  plant(c, 'beet', -7, 8, 24, 20, fall);
+  plant(c, 'bush-bean', 19, 7, 18, 22);
+  plant(c, 'sweet-alyssum', 38, 7, 12, 24);
 
   const t = bed('stock-tank', 1, -84, 40, 'Squash tank');
-  plant(t, 'zucchini', 0, 0, 30, 20);
+  plant(t, 'zucchini', 10, 0, 30, 20);
+  plant(t, 'nasturtium', -24, 0, 12, 12);
   const p1 = bed('clay-pot', 2, -28, 36, 'Basil pot');
   plant(p1, 'basil', 0, 0, 10, 10);
   const p2 = bed('bucket', 0, 2, 38, 'Pepper bucket');
@@ -93,8 +104,14 @@ export function exampleGarden(year: number, climate: Town = eastCanton()): Garde
   const p3 = bed('grow-bag', 0, 32, 36, 'Borage bag');
   plant(p3, 'borage', 0, 0, 12, 12);
   const r = bed('round-tank', 0, 84, 40, 'Flowers');
-  plant(r, 'borage', -6, 0, 12, 12);
-  plant(r, 'marigold', 8, 4, 12, 16);
-  void propFromPreset; void PROP_PRESETS;
+  plant(r, 'zinnia', -3, -5, 20, 12);
+  plant(r, 'marigold', 3, 9, 20, 9);
+
+  prop('fence', 0, -108, { w: 300, h: 42 });
+  prop('shed', 206, -84);
+  prop('barrel', 158, -28);
+  prop('tree', -262, -150, { w: 200, l: 200, h: 290 });
+  prop('bench', 154, 44, { rot: 270 });
+  prop('path', 0, 76, { w: 120 });
   return g;
 }

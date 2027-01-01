@@ -3,8 +3,11 @@ phoenix arugula fall direct: sow Oct 02 to Nov 27, pick Nov 20 to Dec 20, rounds
 phoenix asparagus perennial plant: plant Dec 12 2026 to Jan 23, pick Dec 26 2028 to Feb 20 2029, yearly from 2029
 phoenix basil spring transplant: indoor Jan 01 to Feb 21, out Feb 12 to Mar 21, pick Mar 31 to Jul 07, warn frost-possible
 phoenix basil spring direct: sow Feb 12 to Mar 21, pick Apr 21 to Jul 07, warn frost-possible
+phoenix bee-balm perennial plant: plant Dec 26 2026 to Feb 06, pick Mar 20 to May 08, yearly from 2027
 phoenix beet spring direct: sow Dec 19 2026 to Mar 13, pick Feb 12 to Mar 14, rounds Dec 19 2026, Jan 09, Jan 30, Feb 20, Mar 13
 phoenix beet fall direct: sow Sep 18 to Nov 07, pick Nov 26 to Dec 26, rounds Sep 18, Oct 09, Oct 30
+phoenix black-eyed-susan perennial transplant: indoor Nov 21 2026 to Jan 02, out Jan 09 to Feb 06, pick Mar 15 to May 29, yearly from 2027
+phoenix black-eyed-susan perennial direct: sow Jan 09 to Feb 06, pick Apr 19 to May 29, yearly from 2027
 phoenix blueberry perennial plant: not viable (no-chill)
 phoenix bok-choy spring transplant: indoor Dec 05 2026 to Jan 02, out Jan 09 to Jan 23, pick Feb 14 to Feb 28
 phoenix bok-choy spring direct: sow Jan 09 to Feb 20, pick Feb 28 to Mar 14, rounds Jan 09, Jan 23, Feb 06, Feb 20
@@ -17,6 +20,8 @@ phoenix broccoli fall transplant: indoor Aug 24 to Sep 28, out Oct 12 to Nov 02,
 phoenix broccoli fall direct: sow Sep 07 to Sep 28, pick Dec 25 to Jan 21 2028
 phoenix brussels-sprouts spring transplant: indoor Nov 14 2026 to Dec 26 2026, out Dec 26 2026 to Jan 23, pick Mar 26 to May 23
 phoenix brussels-sprouts fall transplant: indoor Aug 01 to Sep 05, out Sep 12 to Oct 03, pick Dec 25 to Jan 21 2028
+phoenix buckwheat spring direct: sow Feb 12 to Apr 09, pick Mar 19 to Apr 18, rounds Feb 12, Mar 12, Apr 09, warn frost-possible
+phoenix buckwheat fall direct: sow Sep 24 to Oct 22, pick Nov 12 to Dec 12, rounds Sep 24, Oct 22, warn frost-possible
 phoenix bush-bean spring direct: sow Mar 07 to Mar 21, pick May 01 to May 22, rounds Mar 07, Mar 21, warn frost-possible
 phoenix bush-bean fall direct: sow Jul 25 to Aug 22, pick Nov 09 to Nov 30, rounds Jul 25, Aug 08, Aug 22, warn frost-possible
 phoenix cabbage spring transplant: indoor Oct 31 2026 to Nov 28 2026, out Dec 19 2026 to Jan 02, pick Mar 04 to Mar 25
@@ -27,8 +32,14 @@ phoenix calendula spring transplant: indoor Nov 14 2026 to Dec 12 2026, out Jan 
 phoenix calendula spring direct: sow Dec 26 2026 to Jan 29, pick Feb 19 to May 23
 phoenix carrot spring direct: sow Dec 19 2026 to Feb 20, pick Mar 04 to Apr 03, rounds Dec 19 2026, Jan 09, Jan 30, Feb 20
 phoenix carrot fall direct: sow Aug 28 to Oct 18, pick Nov 25 to Dec 25, rounds Aug 28, Sep 18, Oct 09
+phoenix catnip perennial transplant: indoor Nov 14 2026 to Dec 26 2026, out Jan 09 to Feb 06, pick Feb 16 to Jun 25, yearly from 2027
+phoenix catnip perennial direct: sow Jan 09 to Feb 06, pick Mar 30 to Jun 25, yearly from 2027
+phoenix catnip perennial plant: plant Dec 19 2026 to Jan 30, pick Feb 06 to Jun 25, yearly from 2027
 phoenix cauliflower spring transplant: indoor Nov 07 2026 to Dec 05 2026, out Dec 26 2026 to Jan 09, pick Feb 24 to Mar 03
 phoenix cauliflower fall transplant: indoor Aug 31 to Sep 28, out Oct 19 to Nov 02, pick Jan 01 2028 to Jan 08 2028
+phoenix celery spring transplant: indoor Nov 20 2026 to Dec 12 2026, out Feb 12 to Feb 20, pick May 03 to May 23, warn frost-possible
+phoenix chamomile spring transplant: indoor Nov 28 2026 to Dec 26 2026, out Jan 09 to Jan 23, pick Feb 19 to Apr 05
+phoenix chamomile spring direct: sow Dec 19 2026 to Jan 23, pick Feb 19 to Apr 05
 phoenix chili-pepper spring transplant: indoor Dec 04 2026 to Jan 08, out Feb 12 to Mar 05, pick Apr 28 to May 25, warn frost-possible
 phoenix chives perennial transplant: indoor Oct 31 2026 to Dec 12 2026, out Dec 26 2026 to Jan 23, pick Feb 09 to May 23, yearly from 2027
 phoenix chives perennial direct: sow Jan 09 to Feb 06, pick Mar 30 to May 23, yearly from 2027
@@ -40,17 +51,23 @@ phoenix collards spring direct: sow Dec 12 2026 to Jan 02, pick Feb 20 to May 23
 phoenix collards fall transplant: indoor Sep 04 to Oct 16, out Oct 16 to Nov 13, pick Dec 18 to Jan 21 2028
 phoenix collards fall direct: sow Sep 25 to Oct 23, pick Dec 18 to Jan 21 2028
 phoenix cosmos spring direct: sow Feb 12 to Apr 05, pick Apr 28 to Jul 07, warn frost-possible
+phoenix crimson-clover spring direct: sow Jan 09 to Feb 13, pick Mar 30 to Apr 29
 phoenix cucumber spring transplant: indoor Feb 22 to Mar 15, out Mar 22 to Apr 05, pick May 02 to Jun 11, warn frost-possible
 phoenix cucumber spring direct: sow Feb 12 to Apr 05, pick Apr 08 to May 20, warn frost-possible cool-summer
 phoenix dill spring direct: sow Jan 15 to Mar 19, pick Feb 26 to Mar 28, rounds Jan 15, Feb 05, Feb 26, Mar 19
 phoenix dill fall direct: sow Sep 24 to Nov 20, pick Nov 19 to Dec 19, rounds Sep 24, Oct 15, Nov 05
+phoenix echinacea perennial plant: plant Dec 26 2026 to Feb 13, pick Mar 13 to May 15, yearly from 2027
 phoenix eggplant spring transplant: indoor Dec 04 2026 to Jan 08, out Feb 12 to Mar 05, pick Apr 28 to May 25, warn frost-possible
 phoenix fava-bean spring direct: sow Nov 28 2026 to Dec 26 2026, pick Feb 21 to Mar 14
 phoenix fava-bean overwinter direct: sow Sep 22 2026 to Nov 03 2026, pick Apr 26 to Jun 07
+phoenix fennel perennial transplant: indoor Nov 28 2026 to Jan 09, out Jan 09 to Feb 06, pick Feb 12 to Jun 25, yearly from 2027
+phoenix fennel perennial direct: sow Jan 09 to Feb 06, pick Mar 05 to Jun 25, yearly from 2027
 phoenix marigold spring transplant: indoor Jan 01 to Mar 08, out Feb 12 to Apr 05, pick Mar 18 to Jul 07, warn frost-possible
 phoenix marigold spring direct: sow Feb 12 to Apr 05, pick Apr 08 to Jul 07, warn frost-possible
 phoenix garlic spring plant: plant Nov 28 2026 to Dec 19 2026, pick Mar 28 to Apr 11
 phoenix garlic overwinter plant: plant Oct 13 2026 to Nov 10 2026, pick Jun 14 to Jul 05
+phoenix hyssop perennial transplant: indoor Nov 14 2026 to Dec 26 2026, out Jan 09 to Feb 06, pick Mar 06 to May 15, yearly from 2027
+phoenix hyssop perennial direct: sow Jan 09 to Feb 06, pick Apr 06 to May 15, yearly from 2027
 phoenix kale spring transplant: indoor Oct 31 2026 to Nov 28 2026, out Dec 12 2026 to Dec 26 2026, pick Feb 05 to May 23
 phoenix kale spring direct: sow Dec 12 2026 to Dec 26 2026, pick Mar 05 to May 23
 phoenix kale fall transplant: indoor Aug 29 to Oct 10, out Oct 10 to Nov 07, pick Dec 18 to Jan 21 2028
@@ -59,7 +76,11 @@ phoenix kohlrabi spring transplant: indoor Nov 14 2026 to Dec 12 2026, out Dec 2
 phoenix kohlrabi spring direct: sow Dec 19 2026 to Jan 02, pick Feb 02 to Feb 16
 phoenix kohlrabi fall transplant: indoor Oct 06 to Nov 10, out Nov 17 to Dec 08, pick Dec 25 to Jan 08 2028
 phoenix kohlrabi fall direct: sow Oct 27 to Nov 17, pick Dec 25 to Jan 08 2028
+phoenix lavender perennial transplant: indoor Oct 31 2026 to Dec 12 2026, out Jan 09 to Feb 06, pick Mar 06 to Apr 10, yearly from 2027
 phoenix leek spring transplant: indoor Oct 03 2026 to Nov 21 2026, out Dec 26 2026 to Jan 16, pick Apr 05 to May 23
+phoenix lemon-balm perennial transplant: indoor Nov 14 2026 to Dec 26 2026, out Jan 09 to Feb 06, pick Feb 08 to Jun 14, yearly from 2027
+phoenix lemon-balm perennial direct: sow Jan 09 to Feb 13, pick Mar 22 to Jun 14, yearly from 2027
+phoenix lemon-balm perennial plant: plant Dec 19 2026 to Jan 30, pick Jan 30 to Jun 14, yearly from 2027
 phoenix lettuce spring transplant: indoor Nov 14 2026 to Dec 12 2026, out Dec 26 2026 to Jan 09, pick Jan 24 to Feb 21
 phoenix lettuce spring direct: sow Dec 12 2026 to Mar 06, pick Jan 31 to Feb 28, rounds Dec 12 2026, Dec 26 2026, Jan 09, Jan 23, Feb 06, Feb 20, Mar 06
 phoenix lettuce fall transplant: indoor Sep 24 to Nov 05, out Nov 05 to Dec 03, pick Dec 18 to Jan 15 2028
@@ -82,6 +103,8 @@ phoenix parsley fall direct: sow Sep 20 to Oct 18, pick Dec 18 to Jan 21 2028
 phoenix parsnip spring direct: sow Dec 26 2026 to Jan 23, pick Apr 15 to May 23
 phoenix pea spring direct: sow Nov 28 2026 to Dec 26 2026, pick Jan 27 to Feb 17
 phoenix pea fall direct: sow Sep 21 to Oct 12, pick Dec 04 to Dec 25
+phoenix phacelia spring direct: sow Dec 19 2026 to Mar 27, pick Feb 07 to Mar 14, rounds Dec 19 2026, Jan 02, Jan 16, Jan 30, Feb 13, Feb 27, Mar 13, Mar 27
+phoenix phacelia fall direct: sow Aug 28 to Nov 06, pick Oct 31 to Dec 05, rounds Aug 28, Sep 11, Sep 25, Oct 09, Oct 23, Nov 06
 phoenix pole-bean spring direct: sow Feb 12 to Mar 15, pick Apr 18 to May 25, warn frost-possible
 phoenix potato spring plant: plant Dec 12 2026 to Jan 09, pick Mar 12 to Apr 09
 phoenix pumpkin spring transplant: indoor Jan 15 to Feb 18, out Feb 12 to Mar 11, pick May 09 to Jun 11, warn frost-possible
@@ -94,6 +117,7 @@ phoenix rosemary perennial plant: plant Jan 09 to Feb 06, pick Mar 10 to Jul 07,
 phoenix sage perennial transplant: indoor Nov 07 2026 to Dec 19 2026, out Jan 02 to Jan 30, pick Mar 03 to Jun 09, yearly from 2027
 phoenix scallion spring direct: sow Dec 12 2026 to Mar 20, pick Feb 10 to Mar 12, rounds Dec 12 2026, Dec 26 2026, Jan 09, Jan 23, Feb 06, Feb 20, Mar 06, Mar 20
 phoenix scallion fall direct: sow Aug 21 to Nov 02, pick Nov 03 to Dec 03, rounds Aug 21, Sep 04, Sep 18, Oct 02, Oct 16, Oct 30
+phoenix snapdragon spring transplant: indoor Oct 31 2026 to Dec 05 2026, out Jan 09 to Jan 30, pick Feb 28 to Jun 09
 phoenix spinach spring direct: sow Nov 28 2026 to Feb 26, pick Jan 12 to Feb 02, rounds Nov 28 2026, Dec 08 2026, Dec 18 2026, Dec 28 2026, Jan 07, Jan 17, Jan 27, Feb 06, Feb 16, Feb 26
 phoenix spinach fall direct: sow Oct 04 to Nov 17, pick Dec 02 to Dec 23, rounds Oct 04, Oct 14, Oct 24, Nov 03, Nov 13
 phoenix strawberry perennial plant: plant Dec 12 2026 to Jan 09, pick Feb 06 2028 to Mar 05 2028, yearly from 2028
@@ -104,6 +128,8 @@ phoenix sweet-alyssum spring direct: sow Dec 12 2026 to Jan 29, pick Jan 30 to M
 phoenix sweet-corn spring transplant: indoor Feb 07 to Feb 28, out Mar 07 to Mar 21, pick May 12 to May 22, warn frost-possible
 phoenix sweet-corn spring direct: sow Mar 07 to Mar 21, pick May 26 to Jun 05, rounds Mar 07, Mar 21, warn frost-possible
 phoenix sweet-corn fall direct: sow Jul 25 to Sep 05, pick Nov 04 to Nov 14, rounds Jul 25, Aug 08, Aug 22, Sep 05, warn frost-possible
+phoenix sweet-pea spring transplant: indoor Nov 14 2026 to Dec 26 2026, out Dec 26 2026 to Jan 23, pick Feb 23 to Apr 04
+phoenix sweet-pea spring direct: sow Dec 12 2026 to Jan 09, pick Mar 02 to Apr 11
 phoenix pepper spring transplant: indoor Dec 04 2026 to Jan 13, out Feb 12 to Mar 10, pick Apr 23 to May 25, warn frost-possible
 phoenix sweet-potato spring plant: plant Mar 22 to Apr 05, pick Jun 30 to Dec 24, warn frost-possible
 phoenix swiss-chard spring transplant: indoor Nov 28 2026 to Dec 26 2026, out Jan 09 to Jan 23, pick Feb 12 to May 23
@@ -120,6 +146,8 @@ phoenix watermelon spring transplant: indoor Jan 08 to Mar 05, out Feb 12 to Mar
 phoenix watermelon spring direct: sow Feb 12 to Mar 12, pick May 08 to May 29, warn frost-possible cool-summer
 phoenix winter-squash spring transplant: indoor Jan 15 to Feb 23, out Feb 12 to Mar 16, pick May 04 to Jun 11, warn frost-possible
 phoenix winter-squash spring direct: sow Feb 12 to Mar 02, pick May 18 to Jun 11, warn frost-possible
+phoenix yarrow perennial transplant: indoor Oct 17 2026 to Dec 12 2026, out Dec 26 2026 to Feb 06, pick Mar 06 to May 15, yearly from 2027
+phoenix yarrow perennial plant: plant Dec 12 2026 to Jan 23, pick Feb 27 to May 15, yearly from 2027
 phoenix zinnia spring transplant: indoor Jan 01 to Mar 08, out Feb 12 to Apr 05, pick Apr 02 to Jul 07, warn frost-possible cool-summer
 phoenix zinnia spring direct: sow Feb 12 to Apr 05, pick Apr 23 to Jul 07, warn frost-possible
 phoenix zucchini spring transplant: indoor Jan 15 to Mar 15, out Feb 12 to Apr 05, pick Mar 20 to May 19, warn frost-possible

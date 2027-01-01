@@ -2,7 +2,10 @@ singapore arugula temperature direct: not viable (too-hot)
 singapore asparagus perennial plant: not viable (too-hot)
 singapore basil temperature transplant: indoor Oct 04 2026 to Oct 17, out Nov 15 2026 to Nov 14, pick Jan 01 to Apr 01
 singapore basil temperature direct: sow Nov 15 2026 to Nov 14, pick Jan 22 to Apr 22
+singapore bee-balm perennial plant: plant Nov 15 2026 to Dec 27 2026, pick May 24 to Jul 12, yearly from 2027
 singapore beet temperature direct: not viable (too-hot)
+singapore black-eyed-susan perennial transplant: indoor Sep 27 2026 to Nov 08 2026, out Nov 15 2026 to Dec 13 2026, pick May 17 to Aug 02, yearly from 2027
+singapore black-eyed-susan perennial direct: sow Nov 15 2026 to Dec 13 2026, pick May 17 to Aug 02, yearly from 2027
 singapore blueberry perennial plant: not viable (no-chill)
 singapore bok-choy temperature transplant: not viable (too-hot)
 singapore bok-choy temperature direct: not viable (too-hot)
@@ -10,6 +13,7 @@ singapore borage temperature direct: not viable (too-hot)
 singapore broccoli temperature transplant: not viable (too-hot)
 singapore broccoli temperature direct: not viable (too-hot)
 singapore brussels-sprouts temperature transplant: not viable (too-hot)
+singapore buckwheat temperature direct: sow Nov 15 2026 to Nov 14, pick Dec 20 2026 to Jan 19
 singapore bush-bean temperature direct: sow Nov 15 2026 to Dec 31 2026, pick Jan 09 to Jan 30
 singapore bush-bean temperature direct: sow Jul 08 to Nov 14, pick Sep 01 to Sep 22
 singapore cabbage temperature transplant: not viable (too-hot)
@@ -17,7 +21,15 @@ singapore cabbage temperature direct: not viable (too-hot)
 singapore calendula temperature transplant: not viable (too-hot)
 singapore calendula temperature direct: not viable (too-hot)
 singapore carrot temperature direct: not viable (too-hot)
+singapore catnip perennial transplant: indoor Sep 20 2026 to Nov 01 2026, out Nov 15 2026 to Dec 13 2026, pick Apr 12 to Aug 30, yearly from 2027
+singapore catnip perennial direct: sow Nov 15 2026 to Dec 13 2026, pick Apr 12 to Aug 30, yearly from 2027
+singapore catnip perennial plant: plant Nov 15 2026 to Dec 27 2026, pick Apr 12 to Aug 30, yearly from 2027
 singapore cauliflower temperature transplant: not viable (too-hot)
+singapore celery temperature transplant: not viable (too-hot)
+singapore chamomile temperature transplant: indoor Oct 04 2026 to Jan 16, out Nov 15 2026 to Feb 13, pick Dec 26 2026 to Feb 09, warn hot-weather-shade
+singapore chamomile temperature transplant: indoor May 25 to Oct 17, out Jul 06 to Nov 14, pick Aug 16 to Sep 30
+singapore chamomile temperature direct: sow Nov 15 2026 to Jan 28, pick Jan 16 to Mar 02, warn hot-weather-shade
+singapore chamomile temperature direct: sow Jul 01 to Nov 14, pick Sep 01 to Oct 16
 singapore chili-pepper temperature transplant: indoor Sep 06 2026 to Sep 19, out Nov 15 2026 to Nov 14, pick Jan 29 to Apr 14
 singapore chives perennial transplant: not viable (too-hot)
 singapore chives perennial direct: not viable (too-hot)
@@ -26,19 +38,30 @@ singapore cilantro temperature direct: not viable (too-hot)
 singapore collards temperature transplant: not viable (too-hot)
 singapore collards temperature direct: not viable (too-hot)
 singapore cosmos temperature direct: sow Nov 15 2026 to Nov 14, pick Jan 29 to Apr 29
+singapore crimson-clover temperature direct: sow Nov 15 2026 to Jan 15, pick Feb 03 to Mar 05, warn hot-weather-shade
+singapore crimson-clover temperature direct: sow Jun 26 to Nov 14, pick Sep 14 to Oct 14
 singapore cucumber temperature transplant: indoor Oct 18 2026 to Oct 24, out Nov 15 2026 to Nov 14, pick Dec 26 2026 to Feb 06
 singapore cucumber temperature direct: sow Nov 15 2026 to Nov 14, pick Jan 09 to Feb 20
 singapore dill temperature direct: not viable (too-hot)
+singapore echinacea perennial plant: plant Nov 15 2026 to Jan 03, pick May 17 to Jul 19, yearly from 2027
 singapore eggplant temperature transplant: indoor Sep 06 2026 to Sep 19, out Nov 15 2026 to Nov 14, pick Jan 29 to Mar 30
 singapore fava-bean overwinter direct: not viable (too-hot)
+singapore fennel perennial transplant: indoor Oct 04 2026 to Nov 15 2026, out Nov 15 2026 to Dec 13 2026, pick Apr 05 to Aug 30, yearly from 2027
+singapore fennel perennial direct: sow Nov 15 2026 to Dec 13 2026, pick Apr 05 to Aug 30, yearly from 2027
 singapore marigold temperature transplant: indoor Oct 04 2026 to Oct 17, out Nov 15 2026 to Nov 14, pick Dec 19 2026 to Mar 29
 singapore marigold temperature direct: sow Nov 15 2026 to Nov 14, pick Jan 09 to Apr 19
 singapore garlic overwinter plant: not viable (too-hot)
+singapore hyssop perennial transplant: indoor Sep 20 2026 to Nov 01 2026, out Nov 15 2026 to Dec 13 2026, pick May 10 to Jul 19, yearly from 2027
+singapore hyssop perennial direct: sow Nov 15 2026 to Dec 13 2026, pick May 10 to Jul 19, yearly from 2027
 singapore kale temperature transplant: not viable (too-hot)
 singapore kale temperature direct: not viable (too-hot)
 singapore kohlrabi temperature transplant: not viable (too-hot)
 singapore kohlrabi temperature direct: not viable (too-hot)
+singapore lavender perennial transplant: indoor Sep 06 2026 to Oct 18 2026, out Nov 15 2026 to Dec 13 2026, pick May 10 to Jun 14, yearly from 2027
 singapore leek temperature transplant: not viable (too-hot)
+singapore lemon-balm perennial transplant: indoor Sep 20 2026 to Nov 01 2026, out Nov 15 2026 to Dec 13 2026, pick Apr 05 to Aug 30, yearly from 2027
+singapore lemon-balm perennial direct: sow Nov 15 2026 to Dec 20 2026, pick Apr 05 to Aug 30, yearly from 2027
+singapore lemon-balm perennial plant: plant Nov 15 2026 to Dec 27 2026, pick Apr 05 to Aug 30, yearly from 2027
 singapore lettuce temperature transplant: not viable (too-hot)
 singapore lettuce temperature direct: not viable (too-hot)
 singapore melon temperature transplant: indoor Oct 18 2026 to Oct 24, out Nov 15 2026 to Nov 14, pick Jan 30 to Feb 20
@@ -56,6 +79,8 @@ singapore parsley temperature transplant: not viable (too-hot)
 singapore parsley temperature direct: not viable (too-hot)
 singapore parsnip temperature direct: not viable (too-hot)
 singapore pea temperature direct: not viable (too-hot)
+singapore phacelia temperature direct: sow Nov 15 2026 to Feb 06, pick Jan 04 to Feb 08, warn hot-weather-shade
+singapore phacelia temperature direct: sow Jul 04 to Nov 14, pick Aug 23 to Sep 27
 singapore pole-bean temperature direct: sow Nov 15 2026 to Dec 21 2026, pick Jan 19 to Mar 16
 singapore pole-bean temperature direct: sow Jul 07 to Nov 14, pick Sep 10 to Nov 09
 singapore potato temperature plant: not viable (too-hot)
@@ -67,6 +92,8 @@ singapore rhubarb perennial plant: not viable (no-chill)
 singapore rosemary perennial plant: plant Nov 15 2026 to Dec 13 2026, pick Mar 15 to Oct 11, yearly from 2027
 singapore sage perennial transplant: indoor Sep 20 2026 to Nov 01 2026, out Nov 15 2026 to Dec 13 2026, pick Mar 15 to Sep 13, yearly from 2027
 singapore scallion temperature direct: not viable (too-hot)
+singapore snapdragon temperature transplant: indoor Sep 06 2026 to Dec 12 2026, out Nov 15 2026 to Feb 06, pick Jan 04 to May 04, warn hot-weather-shade
+singapore snapdragon temperature transplant: indoor Apr 25 to Sep 19, out Jul 04 to Nov 14, pick Aug 23 to Dec 21
 singapore spinach temperature direct: not viable (too-hot)
 singapore strawberry perennial plant: not viable (too-hot)
 singapore sunflower temperature direct: sow Nov 15 2026 to Nov 14, pick Jan 24 to Feb 07
@@ -74,6 +101,8 @@ singapore sweet-alyssum temperature transplant: not viable (too-hot)
 singapore sweet-alyssum temperature direct: not viable (too-hot)
 singapore sweet-corn temperature transplant: indoor Oct 18 2026 to Oct 24, out Nov 15 2026 to Nov 14, pick Jan 20 to Jan 30
 singapore sweet-corn temperature direct: sow Nov 15 2026 to Nov 14, pick Feb 03 to Feb 13
+singapore sweet-pea temperature transplant: not viable (too-hot)
+singapore sweet-pea temperature direct: not viable (too-hot)
 singapore pepper temperature transplant: indoor Sep 06 2026 to Sep 19, out Nov 15 2026 to Nov 14, pick Jan 24 to Mar 25
 singapore sweet-potato temperature plant: plant Nov 15 2026 to Nov 14, pick Feb 23 to Mar 09
 singapore swiss-chard temperature transplant: not viable (too-hot)
@@ -86,6 +115,8 @@ singapore watermelon temperature transplant: indoor Oct 11 2026 to Oct 24, out N
 singapore watermelon temperature direct: sow Nov 15 2026 to Nov 14, pick Feb 08 to Mar 01
 singapore winter-squash temperature transplant: indoor Oct 18 2026 to Oct 24, out Nov 15 2026 to Nov 14, pick Feb 04 to Feb 25
 singapore winter-squash temperature direct: sow Nov 15 2026 to Nov 14, pick Feb 18 to Mar 11
+singapore yarrow perennial transplant: indoor Sep 06 2026 to Nov 01 2026, out Nov 15 2026 to Dec 27 2026, pick May 03 to Jul 19, yearly from 2027
+singapore yarrow perennial plant: plant Nov 15 2026 to Dec 27 2026, pick May 03 to Jul 19, yearly from 2027
 singapore zinnia temperature transplant: indoor Oct 04 2026 to Oct 17, out Nov 15 2026 to Nov 14, pick Jan 03 to Apr 03
 singapore zinnia temperature direct: sow Nov 15 2026 to Nov 14, pick Jan 24 to Apr 24
 singapore zucchini temperature transplant: indoor Oct 18 2026 to Oct 24, out Nov 15 2026 to Nov 14, pick Dec 21 2026 to Feb 19

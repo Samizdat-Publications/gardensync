@@ -8,7 +8,7 @@ import { castersOn, plantingCasters, planted, raysOn, type Planted, type Site } 
 import { friendship, type Friendship } from './friends';
 import { sizeOn, type Life } from './growth';
 import { shadeBlame, sunHoursAt, type Caster } from './shade';
-import { cap, dayWords, heightWords, hoursWords, monthWords, plural } from './words';
+import { cap, dayWords, heightWords, hoursWords, monthWords, plural, lower, verbFor } from './words';
 
 export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun';
 export interface FitReason {
@@ -118,7 +118,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
   const one = bed && planted(p, bed, garden);
   if (!bed || !one) return none;
   const { body, plant } = one.crop;
-  const name = plant.name.toLowerCase();
+  const name = lower(plant.name);
   const many = plural(plant.name);
 
   // 1. On the soil at all, with its stem clear of the wall.
@@ -132,7 +132,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
   // 2. Enough soil under it.
   const deep = rootDepth(bed);
   if (body.minSoilDepthIn > deep + 0.5) {
-    blocks.push({ code: 'depth', who: [], text: `${cap(many)} need ${Math.round(body.minSoilDepthIn)} inches of soil. This ${bed.open ? 'bed' : 'one'} has about ${Math.round(deep)}.` });
+    blocks.push({ code: 'depth', who: [], text: `${cap(many)} ${verbFor(plant.name, 'needs', 'need')} ${Math.round(body.minSoilDepthIn)} inches of soil. This ${bed.open ? 'bed' : 'one'} has about ${Math.round(deep)}.` });
   }
   const mates = (site.byBed.get(bed.id) ?? []).filter((o) => o.planting.id !== p.id);
   if (!bed.open) {
@@ -188,7 +188,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
       ? `By ${monthWords(light.worstDay)} the ${culprit.crop.plant.name.toLowerCase()} is ${heightWords(sizeOn(culprit.crop.body, culprit.life, light.worstDay).h)} tall and leaves this spot ${hoursWords(light.worst)} of sun.`
       : prop ? `The ${prop.name.toLowerCase()} leaves this spot ${hoursWords(light.worst)} of sun.` : `This spot gets ${hoursWords(sun)} of sun.`;
     blocks.push({ code: 'shaded', who: first ? [first.id] : [], text: `${why} ${cap(name)} needs ${hoursWords(body.sunHours.min)} or more.` });
-  } else if (sun < body.sunHours.good && !body.shadeGain) {
+  } else if (sun < body.sunHours.good - 0.75 && !body.shadeGain) {
     cautions.push({ code: 'less-sun', who: [], text: `${hoursWords(sun)} of sun here. It will grow, but ${many} do better with ${hoursWords(body.sunHours.good)}.` });
   }
 

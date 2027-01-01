@@ -1,0 +1,40 @@
+{
+  "id": "black-eyed-susan",
+  "name": "Black-eyed Susan",
+  "latin": "Rudbeckia hirta",
+  "category": "flower",
+  "family": "Asteraceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 30 },
+  "sun": "full",
+  "water": "medium",
+  "density": { "perSquare": 1 },
+  "spacingCm": { "inRow": 35, "betweenRows": 45 },
+  "container": { "minLitres": 10, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 65, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [5, 7] },
+    "transplant": { "weeks": [0, 4] },
+    "direct": { "weeks": [0, 4] }
+  },
+  "harvest": { "type": "continuous", "windowDays": 75 },
+  "winterMinC": -40,
+  "purpose": ["pollinators", "display", "cut-flowers"],
+  "yield": { "amount": 15, "unit": "count", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [9, 20], "lifespanYears": 2 },
+  "glyph": { "form": "flower", "color": "#f2b41c" },
+  "notes": {
+    "sowing": "Press seed onto damp mix indoors at about {c:21}, 5 to 7 weeks before planting out, and barely cover it, since it needs light to sprout. Plant out after the last frost, or sow outdoors then for flowers about 14 weeks later.",
+    "care": "Full sun and any soil that is not soggy. Space plants {cm:30} to {cm:45} apart so air moves through and mildew stays away. Each plant is short-lived, often a year or two, but it drops seed and fills its own gaps.",
+    "harvest": "Cut stems just before the flowers are fully open. Deadheading brings more through summer. Leave the last heads to drop seed for next year and to feed the finches."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Rudbeckia hirta", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277225" },
+    { "title": "University of Wisconsin-Madison Extension: Prairie Sun black-eyed Susan, Rudbeckia hirta", "url": "https://hort.extension.wisc.edu/articles/prairie-sun-black-eyed-susan-rudbeckia-hirta/" },
+    { "title": "North Carolina State Extension Plant Toolbox: Rudbeckia hirta", "url": "https://plants.ces.ncsu.edu/plants/rudbeckia-hirta/" },
+    { "title": "Johnny's Selected Seeds: Indian Summer Rudbeckia Seed", "url": "https://www.johnnyseeds.com/flowers/rudbeckia-black-eyed-susan/indian-summer-rudbeckia-seed-1148.html" }
+  ]
+}

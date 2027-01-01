@@ -1,0 +1,37 @@
+{
+  "id": "chamomile",
+  "name": "Chamomile",
+  "latin": "Matricaria chamomilla",
+  "category": "herb",
+  "family": "Asteraceae",
+  "lifecycle": "annual",
+  "frost": "hardy",
+  "temp": { "minC": 7, "maxC": 27 },
+  "sun": "full",
+  "water": "medium",
+  "density": { "perSquare": 2 },
+  "spacingCm": { "inRow": 20, "betweenRows": 45 },
+  "container": { "minLitres": 4, "perVessel": 1 },
+  "canopy": "low",
+  "shadeTolerant": false,
+  "maturity": { "days": 62, "from": "sow" },
+  "methods": {
+    "indoor": { "ageWeeks": [4, 6] },
+    "transplant": { "weeks": [0, 2] },
+    "direct": { "weeks": [-3, 2] }
+  },
+  "harvest": { "type": "continuous", "windowDays": 45 },
+  "purpose": ["food", "pest-control", "display"],
+  "yield": { "amount": 60, "unit": "count", "per": "plant" },
+  "glyph": { "form": "flower", "color": "#fbf6e6" },
+  "notes": {
+    "sowing": "Scatter the fine seed on damp, raked soil from a few weeks before your last frost, and press it in without covering it, since it needs light to sprout. For earlier flowers, start it indoors 4 to 6 weeks before planting out.",
+    "care": "Thin to small clumps about {cm:20} apart in full sun. Water in dry spells; it copes with poor soil. This is the annual German kind. It sows itself freely, so pick the flowers or expect it back.",
+    "harvest": "Pick the flower heads when the petals are fully open, about 9 weeks from sowing, and again every week or two. Dry them one layer deep somewhere airy and out of the sun."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Matricaria recutita", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=277347" },
+    { "title": "Royal Horticultural Society: How to grow chamomile", "url": "https://www.rhs.org.uk/herbs/chamomile/grow-your-own" },
+    { "title": "Johnny's Selected Seeds: Common Chamomile Herb Seed", "url": "https://www.johnnyseeds.com/herbs/chamomile/common-chamomile-herb-seed-914.html" }
+  ]
+}

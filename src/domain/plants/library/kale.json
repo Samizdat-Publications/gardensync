@@ -11,10 +11,13 @@
     "maxC": 24
   },
   "soilMinC": 4,
-  "sun": "full",
+  "sun": "partial",
   "water": "medium",
   "density": {
-    "perSquare": 1
+    "squares": [
+      2,
+      2
+    ]
   },
   "spacingCm": {
     "inRow": 40,
@@ -88,6 +91,10 @@
     {
       "title": "UC Cooperative Extension Placer and Nevada Counties: Vegetable Characteristics (optimum temperatures for different vegetables)",
       "url": "https://projects.sare.org/wp-content/uploads/944820osa-43c-vegetable-characteristics.pdf"
+    },
+    {
+      "title": "Cornell University: Sunlight is key to great vegetables",
+      "url": "https://cals.cornell.edu/school-integrative-plant-science/school-sections/horticulture-section/outreach-and-extension/pandemic-vegetable-gardening/pandemic-vegetable-gardening-2020-archive/sunlight-key-great-vegetables"
     }
   ]
 }

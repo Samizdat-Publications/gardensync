@@ -11,9 +11,10 @@ const isWin = process.platform === 'win32';
 // error), so locally Firefox is left to CI, which runs all three browsers on Linux.
 const e2eBrowsers = quick ? 'chromium' : process.env.CI ? 'chromium,firefox,webkit' : 'chromium,webkit';
 
-// Gzipped JavaScript budgets, in KB. The entry chunk is what a first visit must download.
-const BUDGET_ENTRY_KB = 150;
-const BUDGET_TOTAL_KB = 260;
+// Gzipped JavaScript budgets, in KB. The entry chunk is what a first visit must download. Most of it
+// is three.js, which draws the garden.
+const BUDGET_ENTRY_KB = 345;
+const BUDGET_TOTAL_KB = 370;
 
 function run(cmd, args, env = {}) {
   // On Windows npx is a .cmd file, so it needs a shell; pass one command string to avoid DEP0190.

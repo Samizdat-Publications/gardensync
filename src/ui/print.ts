@@ -1,0 +1,22 @@
+// Print the plan and the year's jobs on plain paper.
+import { garden, jobs, say, settled } from './store';
+
+export async function printPlan(): Promise<void> {
+  const w = window.open('', '_blank');
+  if (!w) { say('Your browser blocked the print page. Allow pop-ups for this site and try again.', 'no'); return; }
+  const { fridgePage } = await import('./fridge');
+  const html = fridgePage(settled.value, jobs.value);
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  const d = w.document;
+  d.title = `${garden.value.name}, ${garden.value.year}`;
+  // The page's security rules do not allow style text inside markup, so the styles go in as a sheet.
+  const css = [...page.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n');
+  page.querySelectorAll('style, script').forEach((s) => s.remove());
+  const sheet = new (w as unknown as { CSSStyleSheet: typeof CSSStyleSheet }).CSSStyleSheet();
+  // The same two typefaces as the app, already loaded here.
+  sheet.replaceSync(css.replaceAll("'Libre Franklin'", "'Libre Franklin Variable'").replaceAll("'Besley'", "'Besley Variable'"));
+  document.fonts.forEach((f) => { if (f.status === 'loaded') d.fonts.add(f); });
+  d.adoptedStyleSheets = [sheet];
+  d.body.replaceChildren(...[...page.body.childNodes].map((n) => d.importNode(n, true)));
+  setTimeout(() => { w.focus(); w.print(); }, 250);
+}

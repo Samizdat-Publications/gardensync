@@ -1,0 +1,41 @@
+{
+  "id": "sweet-pea",
+  "name": "Sweet pea",
+  "latin": "Lathyrus odoratus",
+  "category": "flower",
+  "family": "Fabaceae",
+  "lifecycle": "annual",
+  "frost": "half-hardy",
+  "temp": { "minC": 7, "maxC": 24 },
+  "sun": "full",
+  "water": "high",
+  "density": { "perSquare": 4 },
+  "spacingCm": { "inRow": 15, "betweenRows": 60 },
+  "container": { "minLitres": 4, "perVessel": 1 },
+  "canopy": "tall",
+  "shadeTolerant": true,
+  "maturity": { "days": 80, "from": "sow" },
+  "methods": {
+    "indoor": { "ageWeeks": [4, 6] },
+    "transplant": { "weeks": [-2, 2] },
+    "direct": { "weeks": [-4, 0] }
+  },
+  "harvest": { "type": "continuous", "windowDays": 40 },
+  "support": "trellis",
+  "soilPh": [6, 7],
+  "purpose": ["display", "cut-flowers"],
+  "yield": { "amount": 20, "unit": "count", "per": "plant" },
+  "glyph": { "form": "flower", "color": "#d98ac0" },
+  "notes": {
+    "sowing": "Soak the seed for a day, then sow {cm:1.3} deep and {cm:15} apart at the foot of a trellis as soon as the soil can be worked. Seedlings take a light frost. For an earlier start, sow in deep cells indoors 4 to 6 weeks before planting out.",
+    "care": "Pinch out the tips at about {cm:15} tall for more flowers. Keep the roots cool and damp with mulch. Heat finishes it, so get it in early. The seeds are poisonous, so keep the pods away from children and from garden peas.",
+    "harvest": "Cut stems when half the flowers on them are open, every day or two. Cutting brings more; pods stop the show. Pull the vines when hot weather turns them yellow."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Lathyrus odoratus", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=280383" },
+    { "title": "Royal Horticultural Society: How to grow lathyrus", "url": "https://www.rhs.org.uk/plants/lathyrus/growing-guide" },
+    { "title": "Cornell University High Tunnels: Sweet pea", "url": "https://blogs.cornell.edu/hightunnels/flowers/cut-flowers/cut-flower-crops/sweet-pea/" },
+    { "title": "North Carolina State Extension Plant Toolbox: Lathyrus odoratus", "url": "https://plants.ces.ncsu.edu/plants/lathyrus-odoratus/" },
+    { "title": "Johnny's Selected Seeds: Elegance Lavender Sweet Pea Seed", "url": "https://www.johnnyseeds.com/flowers/sweet-peas/elegance-lavender-sweet-pea-seed-1922.html" }
+  ]
+}

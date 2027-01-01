@@ -2,13 +2,15 @@
 import * as THREE from 'three';
 import { dayOfYear, type DayNum } from '../domain/dates';
 import type { Garden } from '../garden/model';
-import { latOf, type Site } from '../garden/site';
+import { latOf, type Planted, type Site } from '../garden/site';
 import { sunAt } from '../science/sun';
 import { Art } from './art';
 import { bedKey, buildBed, dispose, type BedMesh } from './beds';
 import { Flora } from './flora';
 import { Ground } from './ground';
+import { Horizon } from './horizon';
 import { FT, noiseTexture, shared } from './paint';
+import { buildProp, propKey, seasonOf, type PropMesh } from './props';
 import { View } from './view';
 
 export interface Weather { snow: number; dormant: number; leaves: number; wet: number }
@@ -21,7 +23,11 @@ export class World {
   readonly art: Art;
   readonly flora: Flora;
   readonly ground: Ground;
+  readonly horizon: Horizon;
   readonly beds = new Map<string, BedMesh>();
+  readonly props = new Map<string, PropMesh>();
+  /** What the trees show now; frame() eases it toward the day. */
+  private year = { ...seasonOf(200), snow: 0 };
   private sun = new THREE.DirectionalLight(0xffffff, 1);
   private site: Site | null = null;
   private day: DayNum = 0;
@@ -37,24 +43,25 @@ export class World {
   calm = false;
   onFrame: ((dt: number) => void) | null = null;
 
-  constructor(canvas: HTMLCanvasElement) {
-    const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  constructor(canvas: HTMLCanvasElement, clear = false) {
+    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: clear, powerPreference: 'high-performance' });
     r.toneMapping = THREE.NoToneMapping;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
-    r.setClearColor('#6f8a3e');
+    r.setClearColor('#6f8a3e', clear ? 0 : 1);
     this.renderer = r;
     this.art = new Art(() => this.poke(), Math.min(8, r.capabilities.getMaxAnisotropy()));
     shared.uNoise.value = noiseTexture();
     this.ground = new Ground({ lawn: this.art.tex('lawn'), mulch: this.art.tex('mulch'), leaves: this.art.tex('leaves') });
+    this.horizon = new Horizon(this.art.picture('sky/horizon.webp'));
     this.flora = new Flora(this.art);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0012;
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 3.2;
-    this.scene.add(this.sun, this.sun.target, this.ground.mesh, this.flora.group);
+    this.scene.add(this.sun, this.sun.target, this.horizon.mesh, this.ground.mesh, this.flora.group);
     this.start();
   }
 
@@ -68,7 +75,7 @@ export class World {
   /** Ask for a few more frames. */
   poke(n = 3): void { this.wake = Math.max(this.wake, n); }
 
-  set(site: Site, day: DayNum): void {
+  set(site: Site, day: DayNum, extra: Planted[] = []): void {
     const g = site.garden;
     if (this.site !== site) {
       const seen = new Set<string>();
@@ -85,17 +92,39 @@ export class World {
         m.group.rotation.y = (-b.rot * Math.PI) / 180;
       }
       for (const [id, m] of this.beds) if (!seen.has(id)) { this.scene.remove(m.group); dispose(m.group); this.beds.delete(id); }
+      for (const p of g.props) {
+        seen.add(p.id);
+        let m = this.props.get(p.id);
+        if (!m || m.key !== propKey(p)) {
+          if (m) { this.scene.remove(m.group); dispose(m.group); }
+          m = buildProp(p, this.art);
+          m.season?.(this.year);
+          this.props.set(p.id, m);
+          this.scene.add(m.group);
+        }
+        m.group.position.set(p.x * FT, 0, p.y * FT);
+        m.group.rotation.y = (-p.rot * Math.PI) / 180;
+      }
+      for (const [id, m] of this.props) if (!seen.has(id)) { this.scene.remove(m.group); dispose(m.group); this.props.delete(id); }
       const box = this.bounds(g);
       this.ground.lay(g, new THREE.Vector3((box.x0 + box.x1) / 2, 0, (box.z0 + box.z1) / 2));
     }
     this.site = site;
     this.day = day;
-    this.flora.set([...site.planted.values()], day);
+    this.flora.set(extra.length ? [...site.planted.values(), ...extra] : [...site.planted.values()], day);
     this.light();
     this.poke();
   }
 
   setWeather(w: Weather): void { this.weather = w; this.poke(); }
+
+  /** What to look at: the beds, with a little yard round them. A tree across the lawn should not push them into the distance. */
+  focus(g: Garden): { x0: number; x1: number; z0: number; z1: number; top: number } {
+    const all = this.bounds(g);
+    if (!g.beds.length) return all;
+    const b = this.bounds({ ...g, props: [] }), m = 5;
+    return { x0: Math.max(all.x0, b.x0 - m), x1: Math.min(all.x1, b.x1 + m), z0: Math.max(all.z0, b.z0 - m), z1: Math.min(all.z1, b.z1 + m * 0.5), top: 4 };
+  }
 
   bounds(g: Garden): { x0: number; x1: number; z0: number; z1: number; top: number } {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -106,7 +135,10 @@ export class World {
       x0 = Math.min(x0, b.x - hw); x1 = Math.max(x1, b.x + hw);
       z0 = Math.min(z0, b.y - hl); z1 = Math.max(z1, b.y + hl);
     }
-    if (!Number.isFinite(x0)) return { x0: -6, x1: 6, z0: -4, z1: 4, top: 3 };
+    if (!Number.isFinite(x0)) return { x0: -11, x1: 11, z0: -6, z1: 6, top: 3 };
+    const room = (a: number, b: number, least: number): [number, number] => (b - a >= least ? [a, b] : [(a + b - least) / 2, (a + b + least) / 2]);
+    [x0, x1] = room(x0, x1, 150);
+    [z0, z1] = room(z0, z1, 80);
     return { x0: x0 * FT, x1: x1 * FT, z0: z0 * FT, z1: z1 * FT, top: 4 };
   }
 
@@ -122,6 +154,8 @@ export class World {
     // Low sun is warm and soft, high sun is pale; shade is blue and deepens in summer.
     const low = 1 - Math.min(1, Math.max(0, (s.alt - 8) / 34));
     shared.uLight.value.setRGB(1.2 + 0.06 * low, 1.11 - 0.09 * low, 0.93 - 0.24 * low);
+    // Snow light is white, whatever the hour.
+    shared.uLight.value.lerp(new THREE.Color(1.1, 1.08, 1.04), this.sky.snow * 0.85);
     shared.uShade.value.setRGB(0.25 + 0.05 * low, 0.35 - 0.02 * low, 0.42 + 0.03 * low);
     const b = this.bounds(g);
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
@@ -163,10 +197,22 @@ export class World {
       const d = this.weather[key] - this.sky[key];
       if (Math.abs(d) > 0.003) { this.sky[key] += d * k; busy = true; } else this.sky[key] = this.weather[key];
     }
+    if (this.site && this.props.size) {
+      const want = { ...seasonOf(dayOfYear(this.day), latOf(this.site.garden) < 0), snow: this.sky.snow };
+      for (const key of ['spring', 'fall', 'dormant', 'snow'] as const) {
+        const d = want[key] - this.year[key];
+        if (Math.abs(d) > 0.003) { this.year[key] += d * k; busy = true; } else this.year[key] = want[key];
+      }
+      for (const m of this.props.values()) m.season?.(this.year);
+    }
+    if (shared.uSnow.value !== this.sky.snow) this.light();
     shared.uSnow.value = this.sky.snow;
     shared.uDormant.value = this.sky.dormant;
     shared.uLeaves.value = this.sky.leaves;
     shared.uWet.value = this.sky.wet;
+    this.horizon.mesh.visible = this.view.now.pitch < 0.5;
+    this.horizon.mesh.position.x = this.view.now.x;
+    this.horizon.mesh.position.z = this.view.now.z;
     this.onFrame?.(dt);
     if (busy) this.poke();
     this.renderer.render(this.scene, this.view.camera);

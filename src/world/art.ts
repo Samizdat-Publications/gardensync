@@ -20,7 +20,7 @@ const FLAT: Record<string, string> = {
 export class Art {
   private loader = new THREE.TextureLoader();
   private textures = new Map<string, THREE.Texture>();
-  signFont = '"Barlow Condensed", "Arial Narrow", sans-serif';
+  signFont = '"Besley Variable", Georgia, serif';
   constructor(private onLoad: () => void, private anisotropy: number) {}
 
   /** A tiling surface. */

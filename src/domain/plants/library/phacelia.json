@@ -1,0 +1,36 @@
+{
+  "id": "phacelia",
+  "name": "Phacelia",
+  "latin": "Phacelia tanacetifolia",
+  "category": "flower",
+  "family": "Boraginaceae",
+  "lifecycle": "annual",
+  "frost": "hardy",
+  "temp": { "minC": 7, "maxC": 27 },
+  "soilMinC": 4,
+  "sun": "full",
+  "water": "low",
+  "density": { "perSquare": 2 },
+  "spacingCm": { "inRow": 20, "betweenRows": 30 },
+  "container": { "minLitres": 4, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 50, "from": "sow" },
+  "methods": {
+    "direct": { "weeks": [-3, 8] }
+  },
+  "succession": { "everyDays": 14 },
+  "harvest": { "type": "continuous", "windowDays": 35 },
+  "purpose": ["pollinators", "pest-control", "cut-flowers"],
+  "yield": { "amount": 5, "unit": "count", "per": "plant" },
+  "glyph": { "form": "flower", "color": "#8f86d0" },
+  "notes": {
+    "sowing": "Sow {cm:0.6} deep as soon as the soil can be worked, and cover the seed well, because light stops it sprouting. It likes cool soil, from {c:4} to {c:20}. Sow a second and third patch two weeks apart to keep bees fed longer.",
+    "care": "Takes dry and poor soil, and grows too fast for most weeds. Thin to about {cm:20} apart for full plants, or leave it thick as a cover. It can lean in wind, so keep it behind something sturdier.",
+    "harvest": "In flower about 7 weeks from sowing, for around 5 weeks. Cut stems as the curled heads begin to open. Pull or chop the patch once it fades, unless you want it to sow itself."
+  },
+  "sources": [
+    { "title": "USDA Natural Resources Conservation Service: Plant guide for lacy phacelia", "url": "https://plants.usda.gov/DocumentLibrary/plantguide/pdf/pg_phta.pdf" },
+    { "title": "Johnny's Selected Seeds: Phacelia Flower Seed", "url": "https://www.johnnyseeds.com/flowers/phacelia/phacelia-flower-seed-4771.html" }
+  ]
+}

@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { BufferGeometryUtils } from './three-extras';
 import type { Bed, Material } from '../garden/model';
 import { outline, soilDepth, WALL, type Pt } from '../garden/shapes';
-import { ftIn } from '../science/words';
 import { FT, soilSurface, surface } from './paint';
 import type { Art } from './art';
 
@@ -176,18 +175,10 @@ function sign(b: Bed, art: Art): THREE.Mesh | null {
   const H = Math.min(4.6, b.h * 0.42);
   const c = document.createElement('canvas');
   const px = 22;
-  const size = `${ftIn(b.w)} × ${ftIn(b.l)}`;
   const g = c.getContext('2d')!;
   const big = `600 ${H * 0.8 * px}px ${art.signFont}`;
-  const small = `500 ${H * 0.5 * px}px ${art.signFont}`;
   g.font = big;
-  const wName = g.measureText(b.name).width;
-  g.font = small;
-  const wSize = g.measureText(size).width;
-  const gap = H * 0.5 * px;
-  let total = wName + gap + wSize;
-  const withSize = total < flat * 0.84 * px;
-  if (!withSize) total = wName;
+  const total = g.measureText(b.name).width;
   const k = Math.min(1, (flat * 0.84 * px) / total);
   c.width = Math.ceil(total * k) + 8;
   c.height = Math.ceil(H * px);
@@ -197,11 +188,6 @@ function sign(b: Bed, art: Art): THREE.Mesh | null {
   g.fillStyle = dark ? 'rgba(38,48,46,.82)' : 'rgba(250,246,232,.9)';
   g.font = big;
   g.fillText(b.name, 4, c.height / 2 / k);
-  if (withSize) {
-    g.font = small;
-    g.globalAlpha = 0.72;
-    g.fillText(size, 4 + wName + gap, c.height / 2 / k + H * 0.06 * px);
-  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

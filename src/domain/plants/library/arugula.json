@@ -11,7 +11,7 @@
     "maxC": 21
   },
   "soilMinC": 4,
-  "sun": "full",
+  "sun": "partial",
   "water": "medium",
   "density": {
     "perSquare": 4
@@ -79,6 +79,10 @@
       "title": "UC Cooperative Extension Placer and Nevada Counties: Vegetable Characteristics (optimum temperatures for different vegetables)",
       "url": "https://projects.sare.org/wp-content/uploads/944820osa-43c-vegetable-characteristics.pdf"
     },
-    { "title": "UF/IFAS Extension Leon County: Arugula, Planting and Care", "url": "https://blogs.ifas.ufl.edu/leonco/2023/11/09/arugula-planting-and-care/" }
+    { "title": "UF/IFAS Extension Leon County: Arugula, Planting and Care", "url": "https://blogs.ifas.ufl.edu/leonco/2023/11/09/arugula-planting-and-care/" },
+    {
+      "title": "North Carolina State Extension Plant Toolbox: Eruca vesicaria",
+      "url": "https://plants.ces.ncsu.edu/plants/eruca-vesicaria/"
+    }
   ]
 }

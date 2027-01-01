@@ -1,0 +1,273 @@
+// Answers to "what should go here?": spots ranked for a plant, plants ranked for a spot, flowers that
+// would help what is already planted, and a whole bed filled by the same rules a drag obeys.
+import { newPlanting } from '../garden/home';
+import type { Bed, Garden, Planting } from '../garden/model';
+import { soilOutline, inside, rootDepth, soilGallons, WALL } from '../garden/shapes';
+import { planted, siteOf, type Site } from '../garden/site';
+import { allCrops, crop, type Crop } from './body';
+import { judge, type Verdict } from './fit';
+import { beeGaps, wantsBees } from './friends';
+import { flowerDays } from './growth';
+import { dayShort, plural } from './words';
+
+/** How big a patch to start with: one big plant, or a hand's-width block of small ones. */
+export function startPatch(c: Crop, bed: Bed | null): { w: number; l: number } {
+  const s = c.body.spacingIn;
+  if (bed) {
+    const t = WALL[bed.material];
+    const round = bed.shape === 'round' || bed.shape === 'hex' || bed.shape === 'octagon';
+    const iw = (bed.w - 2 * t) * (round ? 0.7 : 1), il = (bed.l - 2 * t) * (round ? 0.7 : 1);
+    if (s < 9) {
+      const fit = (want: number, have: number) => Math.max(s, Math.min(want, Math.floor(Math.max(s, have - 2) / s) * s));
+      return { w: fit(12, iw), l: fit(12, il) };
+    }
+    return { w: Math.max(4, Math.min(s, iw)), l: Math.max(4, Math.min(s, il)) };
+  }
+  return s < 9 ? { w: 12, l: 12 } : { w: s, l: s };
+}
+
+export function trial(c: Crop, bed: Bed, x: number, y: number, year: number, more: Partial<Planting> = {}): Planting {
+  const { w, l } = startPatch(c, bed);
+  return newPlanting(c.id, bed.id, x, y, w, l, year, more);
+}
+
+/** One bed's answer, cell by cell, to "where would this plant do well?". Worked out in small slices. */
+export class FitMap {
+  readonly nx: number;
+  readonly ny: number;
+  /** Per cell: -1 off the soil, 0 refused, else score 0 to 1. */
+  readonly cells: Float32Array;
+  private i = 0;
+  best: { x: number; y: number; score: number } | null = null;
+  constructor(readonly site: Site, readonly bed: Bed, private base: Planting, readonly step = 4) {
+    this.nx = Math.max(1, Math.round(bed.w / step));
+    this.ny = Math.max(1, Math.round(bed.l / step));
+    this.cells = new Float32Array(this.nx * this.ny).fill(-1);
+  }
+  get done(): boolean { return this.i >= this.cells.length; }
+  at(i: number): [number, number] {
+    const cx = i % this.nx, cy = Math.floor(i / this.nx);
+    return [((cx + 0.5) / this.nx - 0.5) * this.bed.w, ((cy + 0.5) / this.ny - 0.5) * this.bed.l];
+  }
+  run(ms: number): boolean {
+    const t0 = performance.now();
+    const poly = soilOutline(this.bed);
+    while (this.i < this.cells.length) {
+      const [x, y] = this.at(this.i);
+      if (inside(poly, x, y)) {
+        const v = judge(this.site, { ...this.base, bedId: this.bed.id, x, y }, { quick: true });
+        this.cells[this.i] = v.ok ? v.score : 0;
+        if (v.ok && (!this.best || v.score > this.best.score + 1e-4)) this.best = { x, y, score: v.score };
+      }
+      this.i++;
+      if (performance.now() - t0 > ms) break;
+    }
+    return this.done;
+  }
+}
+
+/** The best place in the whole garden for a plant. */
+export function bestSpot(site: Site, c: Crop, base?: Partial<Planting>): { planting: Planting; verdict: Verdict } | null {
+  const year = site.garden.year;
+  let best: { planting: Planting; verdict: Verdict } | null = null;
+  for (const bed of site.beds.values()) {
+    const p = trial(c, bed, 0, 0, year, base);
+    const map = new FitMap(site, bed, p, Math.max(3, Math.min(6, c.body.spacingIn / 3)));
+    map.run(1000);
+    const ranked = [...map.cells.keys()].filter((i) => map.cells[i]! > 0).sort((a, b) => map.cells[b]! - map.cells[a]!);
+    // The quick pass does not know what this plant does to its neighbors, so check the best few fully.
+    let tried = 0;
+    for (const i of ranked) {
+      if (best && map.cells[i]! + 0.1 < best.verdict.score) break;
+      const [x, y] = map.at(i);
+      const q = { ...p, x: Math.round(x), y: Math.round(y) };
+      const v = judge(site, q);
+      if (v.ok && (!best || v.score > best.verdict.score + 0.01)) best = { planting: q, verdict: v };
+      if (++tried >= 8) break;
+    }
+  }
+  return best;
+}
+
+/** What most people want to grow, so the first answers are not obscure. */
+const LIKED: Record<string, number> = {
+  tomato: 1, pepper: 0.9, lettuce: 0.9, 'bush-bean': 0.85, cucumber: 0.85, basil: 0.9, zucchini: 0.75, carrot: 0.8, 'hot-pepper': 0.7, kale: 0.65, spinach: 0.7, pea: 0.75, onion: 0.7, garlic: 0.65, radish: 0.6, beet: 0.6, potato: 0.6, strawberry: 0.7, marigold: 0.7, zinnia: 0.7, 'sweet-alyssum': 0.6, nasturtium: 0.6, borage: 0.5, parsley: 0.6, cilantro: 0.65, chives: 0.55, 'swiss-chard': 0.55, 'pole-bean': 0.65, broccoli: 0.55, dill: 0.5, thyme: 0.5, sunflower: 0.5,
+};
+export interface Idea { crop: Crop; planting: Planting; verdict: Verdict; rank: number }
+
+/** Plants for one spot, best first. A generator so the page can show answers as they come. */
+export function* plantsFor(site: Site, bedId: string, x: number, y: number): Generator<Idea | null> {
+  const bed = site.beds.get(bedId);
+  if (!bed) return;
+  const deep = rootDepth(bed), gal = bed.open ? Infinity : soilGallons(bed);
+  const rough: { c: Crop; p: Planting; s: number }[] = [];
+  const here = new Set((site.byBed.get(bedId) ?? []).map((p) => p.crop.id));
+  const have = new Set([...site.planted.values()].map((p) => p.crop.id));
+  for (const c of allCrops()) {
+    if (c.body.minSoilDepthIn > deep || c.body.minGallons > gal) continue;
+    const p = trial(c, bed, x, y, site.garden.year);
+    const v = judge(site, p, { quick: true });
+    if (v.ok) rough.push({ c, p, s: v.score + 0.3 * (LIKED[c.id] ?? 0.2) - (here.has(c.id) ? 0.12 : have.has(c.id) ? 0.05 : 0) });
+    yield null;
+  }
+  rough.sort((a, b) => b.s - a.s);
+  for (const r of rough.slice(0, 26)) {
+    const v = judge(site, r.p);
+    yield v.ok ? { crop: r.c, planting: r.p, verdict: v, rank: r.s + 0.18 * Math.min(2, v.goods.filter((g) => g.code === 'friend').length) } : null;
+  }
+}
+
+// ---- Helper flowers ----
+export interface HelperIdea {
+  key: string;
+  plantId: string;
+  planting: Planting;
+  verdict: Verdict;
+  /** Crops it is for, as planting ids. */
+  helps: string[];
+  title: string;
+  why: string;
+  evidence: 'tested' | 'traditional';
+  url?: string;
+  score: number;
+}
+
+/** Ones with recorded bee visits beside food crops; the rest are good nectar by reputation. */
+const BEES_SEEN = new Set(['borage', 'phacelia', 'buckwheat', 'sunflower']);
+const BEE_FLOWERS = ['borage', 'sweet-alyssum', 'zinnia', 'cosmos', 'nasturtium', 'calendula', 'sunflower', 'phacelia', 'buckwheat'];
+
+function nearSpot(site: Site, c: Crop, near: Site['planted'] extends Map<string, infer P> ? P : never): { planting: Planting; verdict: Verdict } | null {
+  const beds = [...site.beds.values()].sort((a, b) => Math.hypot(a.x - near.bed.x, a.y - near.bed.y) - Math.hypot(b.x - near.bed.x, b.y - near.bed.y)).slice(0, 5);
+  const [nx, ny] = near.at[0] ?? [near.bed.x, near.bed.y];
+  for (const bed of beds) {
+    const p = trial(c, bed, 0, 0, site.garden.year);
+    const map = new FitMap(site, bed, p, 4);
+    map.run(400);
+    const a = (-bed.rot * Math.PI) / 180;
+    const lx = (nx - bed.x) * Math.cos(a) - (ny - bed.y) * Math.sin(a), ly = (nx - bed.x) * Math.sin(a) + (ny - bed.y) * Math.cos(a);
+    const ranked = [...map.cells.keys()].filter((i) => map.cells[i]! > 0).sort((i, j) => {
+      const A = map.at(i), B = map.at(j);
+      // Close to the crop, and out of the prime middle of the bed.
+      const cost = (q: [number, number], s: number) => Math.hypot(q[0] - lx, q[1] - ly) / 40 - s - 0.35 * Math.max(Math.abs(q[0]) / bed.w, Math.abs(q[1]) / bed.l);
+      return cost(A, map.cells[i]!) - cost(B, map.cells[j]!);
+    });
+    for (const i of ranked.slice(0, 6)) {
+      const [x, y] = map.at(i);
+      const q = { ...p, x: Math.round(x), y: Math.round(y) };
+      const verdict = judge(site, q);
+      if (verdict.ok) return { planting: q, verdict };
+    }
+  }
+  return null;
+}
+
+/** What would help this garden most, worked out from what is in it. */
+export function helperIdeas(site: Site, max = 5): HelperIdea[] {
+  const out: HelperIdea[] = [];
+  const all = [...site.planted.values()].filter((p) => p.at.length);
+  const have = new Set(all.map((p) => p.crop.id));
+  const taken = new Set<string>();
+
+  // Crops in flower with nobody to bring the bees.
+  const gaps = beeGaps(site).filter((g) => !g.covered).sort((a, b) => Number(b.need === 'yes') - Number(a.need === 'yes'));
+  for (const g of gaps) {
+    const one = site.planted.get(g.id)!;
+    if (taken.has(one.crop.id)) continue;
+    for (const f of BEE_FLOWERS) {
+      const c = crop(f);
+      if (!c) continue;
+      const spot = nearSpot(site, c, one);
+      if (!spot) continue;
+      const trialOne = planted(spot.planting, site.beds.get(spot.planting.bedId)!, site.garden);
+      const days = trialOne && flowerDays(c.body, trialOne.life, trialOne.life.in + 45);
+      if (!days || days.start > g.start + 21 || days.end < g.start + 14) continue;
+      taken.add(one.crop.id);
+      const sure = g.need === 'yes';
+      const many = plural(one.crop.plant.name);
+      out.push({
+        key: `bees-${one.crop.id}`, plantId: f, ...spot, helps: all.filter((p) => p.crop.id === one.crop.id).map((p) => p.planting.id),
+        title: `${c.plant.name} for the ${many}`,
+        why: sure ? `${many.charAt(0).toUpperCase() + many.slice(1)} make no fruit without bees. They flower from ${dayShort(g.start)}, and nothing nearby is calling bees in by then.` : `${many.charAt(0).toUpperCase() + many.slice(1)} set more fruit when bees visit. They flower from ${dayShort(g.start)}, with nothing nearby to bring them in.`,
+        evidence: BEES_SEEN.has(f) ? 'tested' : 'traditional', score: sure ? 3 : 1.6,
+      });
+      break;
+    }
+  }
+
+  // Flowers and herbs with a job to do for something already planted.
+  for (const c of allCrops()) {
+    if (have.has(c.id)) continue;
+    if (c.plant.category !== 'flower' && c.plant.category !== 'herb') continue;
+    const jobs = c.body.helps.filter((h) => h.job !== 'pollination' && h.job !== 'ground-cover');
+    let best: { h: (typeof jobs)[number]; who: typeof all } | null = null;
+    for (const h of jobs) {
+      const t = Array.isArray(h.target) ? h.target : [h.target];
+      const who = all.filter((p) => t.includes(p.crop.id));
+      if (who.length && (!best || (h.evidence === 'tested' && best.h.evidence !== 'tested') || (h.evidence === best.h.evidence && who.length > best.who.length))) best = { h, who };
+    }
+    if (!best) continue;
+    const spot = nearSpot(site, c, best.who[0]!);
+    if (!spot) continue;
+    const names = [...new Set(best.who.map((p) => plural(p.crop.plant.name)))].slice(0, 2).join(' and the ');
+    out.push({
+      key: `help-${c.id}`, plantId: c.id, ...spot, helps: best.who.map((p) => p.planting.id), title: `${c.plant.name} for the ${names}`,
+      why: best.h.note, evidence: best.h.evidence, ...(best.h.url ? { url: best.h.url } : {}),
+      score: (best.h.evidence === 'tested' ? 2 : 0.9) + Math.min(0.5, best.who.length * 0.1) + (c.plant.category === 'flower' ? 0.3 : 0),
+    });
+  }
+  const seen = new Set<string>();
+  return out.sort((a, b) => b.score - a.score).filter((i) => !seen.has(i.plantId) && seen.add(i.plantId)).slice(0, max);
+}
+export { wantsBees };
+
+// ---- Fill a bed ----
+export interface Recipe { id: string; name: string; plain: string; wants: [string, number][] }
+/** Wish lists people really have. Order matters: what goes in first gets the best place. */
+export const RECIPES: Recipe[] = [
+  { id: 'first', name: 'An easy first garden', plain: 'Hard to kill, quick to please', wants: [['tomato', 2], ['bush-bean', 2], ['basil', 2], ['zucchini', 1], ['lettuce', 2], ['radish', 1], ['marigold', 2], ['carrot', 1]] },
+  { id: 'salsa', name: 'Salsa', plain: 'Tomatoes, peppers, onions, cilantro', wants: [['tomato', 4], ['hot-pepper', 2], ['pepper', 2], ['onion', 2], ['cilantro', 2], ['marigold', 2], ['garlic', 1]] },
+  { id: 'salad', name: 'Salad all summer', plain: 'Greens, roots and something crunchy', wants: [['cucumber', 2], ['tomato', 1], ['lettuce', 4], ['carrot', 2], ['radish', 2], ['spinach', 2], ['kale', 1], ['sweet-alyssum', 2], ['chives', 1]] },
+  { id: 'soup', name: 'Soup and stew', plain: 'Keeps into winter', wants: [['potato', 3], ['carrot', 3], ['onion', 3], ['kale', 2], ['garlic', 2], ['parsley', 1], ['thyme', 1], ['leek', 1], ['celery', 1]] },
+  { id: 'kids', name: 'For the kids', plain: 'Things you can eat standing in the yard', wants: [['cherry-tomato', 2], ['tomato', 1], ['pea', 2], ['strawberry', 4], ['carrot', 2], ['sunflower', 2], ['bush-bean', 1], ['nasturtium', 2]] },
+  { id: 'bees', name: 'Bees and butterflies', plain: 'Something open from May to frost', wants: [['borage', 2], ['zinnia', 3], ['cosmos', 2], ['echinacea', 1], ['bee-balm', 1], ['sweet-alyssum', 2], ['phacelia', 1], ['calendula', 2], ['lavender', 1]] },
+];
+
+/** Fill the empty soil of a bed from a wish list. Tall plants go where their shade does least harm. */
+export function fillBed(garden: Garden, bedId: string, wants: [string, number][], limit = 24): Planting[] {
+  let g = garden;
+  const added: Planting[] = [];
+  const queue: Crop[] = [];
+  const rounds = Math.max(...wants.map((w) => w[1]));
+  for (let r = 0; r < rounds; r++) for (const [id, k] of wants) { const c = crop(id); if (c && r < k) queue.push(c); }
+  // Big ones first within the wish order, or small plants take the only places big ones fit.
+  queue.sort((a, b) => Number(b.body.spacingIn >= 15) - Number(a.body.spacingIn >= 15));
+  for (const c of queue) {
+    if (added.length >= limit) break;
+    const site = siteOf(g);
+    const bed = site.beds.get(bedId)!;
+    const p = trial(c, bed, 0, 0, g.year);
+    const map = new FitMap(site, bed, p, 4);
+    map.run(500);
+    const tall = c.body.heightIn > 36;
+    const same = (site.byBed.get(bedId) ?? []).filter((o) => o.crop.id === c.id);
+    const north = (-garden.north * Math.PI) / 180 - (bed.rot * Math.PI) / 180;
+    const cost = (i: number) => {
+      const [x, y] = map.at(i);
+      // North is up the plan when the bearing is 0. Tall things go to the north edge.
+      const toNorth = (x * Math.sin(north) - y * Math.cos(north)) / Math.max(1, Math.max(bed.w, bed.l) / 2);
+      const edge = Math.max(Math.abs(x) / (bed.w / 2), Math.abs(y) / (bed.l / 2));
+      const kin = same.length ? Math.min(...same.map((o) => Math.hypot(o.planting.x - x, o.planting.y - y))) / 60 : 0;
+      return -map.cells[i]! * 0.6 + (tall ? -toNorth * 0.9 : c.body.heightIn < 14 ? toNorth * 0.35 : 0) - edge * 0.25 + kin * 0.5;
+    };
+    const ranked = [...map.cells.keys()].filter((i) => map.cells[i]! > 0).sort((a, b) => cost(a) - cost(b));
+    for (const i of ranked.slice(0, 10)) {
+      const [x, y] = map.at(i);
+      const q = { ...p, x: Math.round(x), y: Math.round(y) };
+      if (!judge(site, q).ok) continue;
+      added.push(q);
+      g = { ...g, plantings: [...g.plantings, q] };
+      break;
+    }
+  }
+  return added;
+}

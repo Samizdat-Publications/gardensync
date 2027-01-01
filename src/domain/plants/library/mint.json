@@ -7,9 +7,9 @@
   "lifecycle": "perennial",
   "frost": "hardy",
   "temp": { "minC": 10, "maxC": 27 },
-  "sun": "full",
+  "sun": "partial",
   "water": "high",
-  "density": { "perSquare": 1 },
+  "density": { "squares": [2, 2] },
   "spacingCm": { "inRow": 45, "betweenRows": 60 },
   "container": { "minLitres": 11, "perVessel": 1 },
   "canopy": "mid",
@@ -32,6 +32,7 @@
   "sources": [
     { "title": "Royal Horticultural Society: How to grow mint", "url": "https://www.rhs.org.uk/herbs/mint/grow-your-own" },
     { "title": "University of Illinois Extension: Mint", "url": "https://extension.illinois.edu/herbs/mint" },
-    { "title": "Royal Horticultural Society: Mentha spicata, spearmint (plant profile)", "url": "https://www.rhs.org.uk/plants/11055/mentha-spicata/details" }
+    { "title": "Royal Horticultural Society: Mentha spicata, spearmint (plant profile)", "url": "https://www.rhs.org.uk/plants/11055/mentha-spicata/details" },
+    { "title": "North Carolina State Extension Plant Toolbox: Mentha spicata", "url": "https://plants.ces.ncsu.edu/plants/mentha-spicata/" }
   ]
 }

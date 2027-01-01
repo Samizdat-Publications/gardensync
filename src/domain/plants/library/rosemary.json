@@ -5,7 +5,7 @@
   "category": "herb",
   "family": "Lamiaceae",
   "lifecycle": "perennial",
-  "frost": "hardy",
+  "frost": "half-hardy",
   "temp": { "minC": 13, "maxC": 30 },
   "sun": "full",
   "water": "low",
@@ -32,6 +32,7 @@
   "sources": [
     { "title": "Royal Horticultural Society: How to grow rosemary", "url": "https://www.rhs.org.uk/herbs/rosemary/grow-your-own" },
     { "title": "University of Illinois Extension: Rosemary", "url": "https://extension.illinois.edu/herbs/rosemary" },
-    { "title": "Royal Horticultural Society: Salvia rosmarinus (Ro), rosemary (plant profile)", "url": "https://www.rhs.org.uk/plants/384211/salvia-rosmarinus-ro/details" }
+    { "title": "Royal Horticultural Society: Salvia rosmarinus (Ro), rosemary (plant profile)", "url": "https://www.rhs.org.uk/plants/384211/salvia-rosmarinus-ro/details" },
+    { "title": "North Carolina State Extension Plant Toolbox: Salvia rosmarinus", "url": "https://plants.ces.ncsu.edu/plants/salvia-rosmarinus/" }
   ]
 }

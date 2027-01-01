@@ -1,0 +1,39 @@
+{
+  "id": "hyssop",
+  "name": "Hyssop",
+  "latin": "Hyssopus officinalis",
+  "category": "herb",
+  "family": "Lamiaceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 29 },
+  "sun": "full",
+  "water": "low",
+  "density": { "perSquare": 1 },
+  "spacingCm": { "inRow": 30, "betweenRows": 45 },
+  "container": { "minLitres": 10, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 45, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [6, 8] },
+    "transplant": { "weeks": [0, 4] },
+    "direct": { "weeks": [0, 4] }
+  },
+  "harvest": { "type": "cut-and-come-again", "windowDays": 70 },
+  "winterMinC": -34,
+  "purpose": ["pollinators", "food", "display"],
+  "yield": { "amount": 50, "unit": "g", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [8, 18] },
+  "glyph": { "form": "sprig", "color": "#6a6fc9" },
+  "notes": {
+    "sowing": "Sow {cm:0.6} deep outdoors in spring, or start it indoors 6 to 8 weeks before planting out. Seed can take three weeks to show. Set or thin plants {cm:25} to {cm:30} apart.",
+    "care": "Best in full sun and light, fast-draining soil; in shade it goes leggy. Settled plants need little water. Cut it back in early to mid spring to keep it bushy, and expect a few seedlings around it.",
+    "harvest": "Cut the flowering tops just as the blue flowers begin to open, and hang small bunches in the shade to dry. Leave some in bloom: bees work it all summer."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Hyssopus officinalis", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281391" },
+    { "title": "North Carolina State Extension Plant Toolbox: Hyssopus officinalis", "url": "https://plants.ces.ncsu.edu/plants/hyssopus-officinalis/" },
+    { "title": "Johnny's Selected Seeds: Hyssop Herb Seed", "url": "https://www.johnnyseeds.com/herbs/hyssop/hyssop-herb-seed-896.html" }
+  ]
+}

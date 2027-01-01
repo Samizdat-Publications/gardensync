@@ -1,0 +1,37 @@
+{
+  "id": "snapdragon",
+  "name": "Snapdragon",
+  "latin": "Antirrhinum majus",
+  "category": "flower",
+  "family": "Other",
+  "lifecycle": "annual",
+  "frost": "half-hardy",
+  "temp": { "minC": 10, "maxC": 27 },
+  "sun": "full",
+  "water": "medium",
+  "density": { "perSquare": 2 },
+  "spacingCm": { "inRow": 23, "betweenRows": 30 },
+  "container": { "minLitres": 5, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": true,
+  "maturity": { "days": 50, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [8, 10] },
+    "transplant": { "weeks": [0, 3] }
+  },
+  "harvest": { "type": "continuous", "windowDays": 120, "untilFrost": true },
+  "purpose": ["display", "cut-flowers"],
+  "yield": { "amount": 8, "unit": "count", "per": "plant" },
+  "glyph": { "form": "flower", "color": "#e86a8f" },
+  "notes": {
+    "sowing": "Sow on the surface of damp mix indoors, 8 to 10 weeks before your last frost, at {c:21} to {c:24}. The seed is like dust and needs light, so do not cover it. Plant out {cm:15} to {cm:30} apart after the last frost.",
+    "care": "Pinch young plants back at about {cm:10} tall for more stems. Water at the base, since wet leaves get rust. Bloom slows in summer heat: cut plants back hard, feed them, and they flower again as it cools.",
+    "harvest": "Cut a stem when the bottom third to half of its flowers are open. Keep cutting or deadheading and it goes on until a hard frost."
+  },
+  "sources": [
+    { "title": "Missouri Botanical Garden Plant Finder: Antirrhinum majus", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=287001" },
+    { "title": "Cornell University High Tunnels: Snapdragon", "url": "https://blogs.cornell.edu/hightunnels/flowers/cut-flowers/cut-flower-crops/snapdragon/" },
+    { "title": "Mississippi State University Extension: Snapdragons (Publication 3301)", "url": "https://extension.msstate.edu/sites/default/files/publications/P3301_web.pdf" },
+    { "title": "Johnny's Selected Seeds: Potomac Appleblossom Snapdragon Seed", "url": "https://www.johnnyseeds.com/flowers/snapdragon/potomac-appleblossom-f1-snapdragon-seed-1945.html" }
+  ]
+}

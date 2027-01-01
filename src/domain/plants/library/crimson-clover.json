@@ -1,0 +1,35 @@
+{
+  "id": "crimson-clover",
+  "name": "Crimson clover",
+  "latin": "Trifolium incarnatum",
+  "category": "flower",
+  "family": "Fabaceae",
+  "lifecycle": "annual",
+  "frost": "hardy",
+  "temp": { "minC": 7, "maxC": 27 },
+  "sun": "full",
+  "water": "medium",
+  "density": { "perSquare": 9 },
+  "spacingCm": { "inRow": 10, "betweenRows": 18 },
+  "container": null,
+  "canopy": "low",
+  "shadeTolerant": false,
+  "maturity": { "days": 80, "from": "sow" },
+  "methods": {
+    "direct": { "weeks": [0, 5] }
+  },
+  "harvest": { "type": "continuous", "windowDays": 30 },
+  "winterMinC": -18,
+  "purpose": ["pollinators", "display"],
+  "yield": { "amount": 5, "unit": "count", "per": "plant" },
+  "glyph": { "form": "flower", "color": "#c2283f" },
+  "notes": {
+    "sowing": "Scatter seed {cm:0.6} to {cm:1.3} deep in spring once the danger of frost has passed, and firm the soil over it. For a winter cover, sow 6 to 8 weeks before your first fall frost instead; cold winters kill it and leave a mulch.",
+    "care": "Keep it damp until it is up, then leave it. It makes its own nitrogen. Mow or cut it at full bloom, before it sets seed, and wait two to three weeks before sowing anything else in that spot.",
+    "harvest": "Flowers 10 to 13 weeks from a spring sowing. Cut it down at full bloom and leave it on the soil: that is when it has the most nitrogen to give the next crop."
+  },
+  "sources": [
+    { "title": "SARE: Managing Cover Crops Profitably, crimson clover", "url": "https://www.sare.org/publications/managing-cover-crops-profitably/legume-cover-crops/crimson-clover/" },
+    { "title": "Johnny's Selected Seeds: Crimson Clover Cover Crop Seed", "url": "https://www.johnnyseeds.com/cover-crops/legumes/clovers/crimson-clover-cover-crop-seed-982.html" }
+  ]
+}

@@ -8,7 +8,7 @@
   "frost": "hardy",
   "temp": { "minC": 7, "maxC": 24 },
   "soilMinC": 10,
-  "sun": "full",
+  "sun": "partial",
   "water": "medium",
   "density": { "perSquare": 4 },
   "spacingCm": { "inRow": 20, "betweenRows": 30 },

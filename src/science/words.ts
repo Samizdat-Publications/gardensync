@@ -32,6 +32,7 @@ export function hoursWords(h: number): string {
 }
 const IRREGULAR: Record<string, string> = {
   garlic: 'garlic', basil: 'basil', lettuce: 'lettuce', spinach: 'spinach', kale: 'kale', corn: 'corn', 'sweet corn': 'sweet corn', okra: 'okra', dill: 'dill', cilantro: 'cilantro', parsley: 'parsley', thyme: 'thyme', oregano: 'oregano', rosemary: 'rosemary', sage: 'sage', mint: 'mint', chives: 'chives', borage: 'borage', arugula: 'arugula', asparagus: 'asparagus', broccoli: 'broccoli', cauliflower: 'cauliflower', 'bok choy': 'bok choy', 'swiss chard': 'Swiss chard', collards: 'collards', 'brussels sprouts': 'Brussels sprouts', rhubarb: 'rhubarb', cosmos: 'cosmos', 'sweet alyssum': 'sweet alyssum', calendula: 'calendula', lavender: 'lavender', yarrow: 'yarrow', echinacea: 'echinacea', phacelia: 'phacelia', buckwheat: 'buckwheat', fennel: 'fennel', hyssop: 'hyssop', catnip: 'catnip', chamomile: 'chamomile', 'lemon balm': 'lemon balm', 'bee balm': 'bee balm', celery: 'celery', 'crimson clover': 'crimson clover', 'winter squash': 'winter squash', zucchini: 'zucchini',
+  'french marigold': 'French marigolds', 'cilantro / coriander': 'cilantro', 'collard greens': 'collard greens', 'black-eyed susan': 'black-eyed Susans',
 };
 export function plural(name: string): string {
   const k = name.toLowerCase();
@@ -46,4 +47,14 @@ export function cap(s: string): string {
 export function listWords(items: string[]): string {
   if (items.length < 2) return items.join('');
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+const PROPER = /\b(swiss|brussels|french|susan)\b/g;
+/** A plant's name inside a sentence: "sweet pepper", "Swiss chard". */
+export function lower(name: string): string {
+  return name.toLowerCase().replace(/ \/ .*$/, '').replace(PROPER, (w) => cap(w));
+}
+/** Basil does, peppers do. */
+export function verbFor(name: string, one: string, more: string): string {
+  return plural(name).toLowerCase() === lower(name).toLowerCase() ? one : more;
 }

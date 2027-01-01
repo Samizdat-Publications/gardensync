@@ -6,9 +6,9 @@ import type { Bed, Garden, Planting } from '../garden/model';
 import { soilCubicFeet } from '../garden/shapes';
 import type { Planted, Site } from '../garden/site';
 import type { Crop, StartWay } from './body';
-import { cap, dayShort, dayWords, listWords, plural } from './words';
+import { cap, dayShort, dayWords, listWords, plural, lower, verbFor } from './words';
 
-export type JobKind = 'order' | 'fill' | 'indoor' | 'potup' | 'harden' | 'sow' | 'buyplant' | 'setout' | 'plantset' | 'support' | 'thin' | 'mulch' | 'hill' | 'pinch' | 'scapes' | 'pick' | 'cover' | 'clear' | 'rest';
+export type JobKind = 'order' | 'fill' | 'indoor' | 'potup' | 'harden' | 'sow' | 'buyplant' | 'setout' | 'plantset' | 'support' | 'thin' | 'mulch' | 'hill' | 'pinch' | 'scapes' | 'bloom' | 'pick' | 'cover' | 'clear' | 'rest';
 
 export interface Job {
   id: string;
@@ -35,9 +35,11 @@ export const doneKey = (plantingId: string, kind: JobKind) => `${plantingId}:${k
 const WEEK = 7;
 const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
 function countOf(c: Crop, k: number, what = ''): string {
-  const name = c.plant.name.toLowerCase();
+  const name = lower(c.plant.name);
   return what ? `${k} ${name} ${k === 1 ? what : `${what}s`}` : `${k} ${k === 1 ? name : plural(c.plant.name)}`;
 }
+/** "Basil dies", "tomatoes die". */
+const verb = (c: Crop, one: string, more: string) => verbFor(c.plant.name, one, more);
 function firstSentences(text: string, max: number): string[] {
   return text.split(/(?<=[.!?])\s+(?=[A-Z])/).slice(0, max);
 }
@@ -53,7 +55,7 @@ interface Draft { kind: JobKind; p: Planted; day: DayNum; until: DayNum }
 const EXTRA: Record<string, { kind: JobKind; at: number; title: string; steps: string[]; why: string }[]> = {
   potato: [{ kind: 'hill', at: 30, title: 'Hill up the potatoes', steps: ['When shoots are 8 inches tall, pull soil or straw up round them until only the tips show.', 'Do it again two or three weeks later.'], why: 'Potatoes form along the buried stem, and any that see daylight turn green and bitter.' }],
   garlic: [{ kind: 'scapes', at: 225, title: 'Snap off the garlic scapes', steps: ['When the flower stems make one full curl, snap them off at the top leaf.', 'Eat them: they are good in anything you would put garlic in.'], why: 'A plant that is not making a flower puts that strength into the bulb.' }],
-  basil: [{ kind: 'pinch', at: 21, title: 'Pinch the basil', steps: ['Cut each main stem just above the second or third pair of leaves.', 'Keep doing it every week or two, before it flowers.'], why: 'Every cut makes two new stems. Basil left alone turns into one tall stick and quits.' }],
+  basil: [{ kind: 'pinch', at: 21, title: 'Pinch the basil', steps: ['Cut each main stem just above the second or third pair of leaves.', 'Keep doing it every week or two. Let one plant flower for the bees.'], why: 'Every cut makes two new stems. Basil left alone turns into one tall stick and quits.' }],
   tomato: [{ kind: 'pinch', at: 28, title: 'Tie up and side-shoot the tomatoes', steps: ['Tie the main stem loosely to its stake every foot.', 'Pinch out the small shoots that grow where a leaf meets the stem, and take off leaves that touch the soil.'], why: 'Air moving through the plant is the best protection against blight.' }],
 };
 
@@ -81,16 +83,38 @@ export function planJobs(site: Site, units: Units = 'imperial'): Job[] {
       for (const e of EXTRA[p.crop.id] ?? []) put(e.kind, p, ph.bedIn + e.at, ph.bedIn + e.at + 10);
     }
     if (ph.harvest) {
-      put('pick', p, ph.harvest.start, ph.harvest.end);
+      put(p.crop.plant.category === 'flower' ? 'bloom' : 'pick', p, ph.harvest.start, ph.harvest.end);
       if (!p.life.perennial && ph.bedOut && p.crop.plant.harvest.type !== 'once') put('clear', p, ph.bedOut, ph.bedOut + 14);
     }
   }
 
-  const jobs = merge(site, drafts, units);
+  const jobs = oneClearing(merge(site, drafts, units));
   jobs.push(...gardenJobs(site, jobs));
   return jobs.sort((a, b) => a.day - b.day || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || (a.id < b.id ? -1 : 1));
 }
-const ORDER: JobKind[] = ['cover', 'order', 'fill', 'indoor', 'potup', 'harden', 'buyplant', 'setout', 'plantset', 'sow', 'support', 'thin', 'mulch', 'hill', 'pinch', 'scapes', 'pick', 'clear', 'rest'];
+/** Everything frost ends on the same day comes out in one afternoon. */
+function oneClearing(jobs: Job[]): Job[] {
+  const out: Job[] = [];
+  const byDay = new Map<number, Job[]>();
+  for (const j of jobs) {
+    if (j.kind !== 'clear') { out.push(j); continue; }
+    const l = byDay.get(j.day);
+    if (l) l.push(j); else byDay.set(j.day, [j]);
+  }
+  for (const list of byDay.values()) {
+    if (list.length === 1) { out.push(list[0]!); continue; }
+    const names = list.map((j) => j.title.replace(/^Pull the /, ''));
+    out.push({
+      ...list[0]!, id: `clear:${list[0]!.day}`, plantId: null, plantings: list.flatMap((j) => j.plantings), beds: [...new Set(list.flatMap((j) => j.beds))],
+      title: list.length > 3 ? 'Clear out the summer plants' : `Pull the ${listWords(names)}`,
+      where: listWords([...new Set(list.flatMap((j) => j.where.split(/, | and /)))].filter(Boolean)),
+      steps: [...(list.length > 3 ? [`That is the ${listWords(names)}.`] : []), ...list[0]!.steps],
+      done: list.every((j) => j.done),
+    });
+  }
+  return out;
+}
+const ORDER: JobKind[] = ['cover', 'order', 'fill', 'indoor', 'potup', 'harden', 'buyplant', 'setout', 'plantset', 'sow', 'support', 'thin', 'mulch', 'hill', 'pinch', 'scapes', 'bloom', 'pick', 'clear', 'rest'];
 
 function merge(site: Site, drafts: Draft[], units: Units): Job[] {
   const groups = new Map<string, Draft[]>();
@@ -136,7 +160,7 @@ function spacingWords(p: Planted): string {
 }
 
 function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum, p: Planted, site: Site, units: Units): Pick<Job, 'title' | 'steps' | 'why'> {
-  const name = c.plant.name.toLowerCase();
+  const name = lower(c.plant.name);
   const many = plural(c.plant.name);
   const note = (t: string) => renderNoteTokens(t, units);
   const ph = p.phases!;
@@ -171,7 +195,7 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       return {
         title: kind === 'buyplant' ? `Buy and plant ${countOf(c, count)}` : `Plant out ${countOf(c, count)}`,
         steps,
-        why: tender && lastFrost ? `The last frost here is usually around ${mdWords(lastFrost)}. ${cap(many)} die at 32°F and sulk below 50, so this waits until nights are safe.` : `${cap(many)} can take a light frost, and they do their best growing before it gets hot.`,
+        why: tender && lastFrost ? `The last frost here is usually around ${mdWords(lastFrost)}. ${cap(many)} ${verb(c, 'dies', 'die')} at 32°F and ${verb(c, 'sulks', 'sulk')} below 50, so this waits until nights are safe.` : `${cap(many)} can take a light frost, and ${verb(c, 'does its', 'do their')} best growing before it gets hot.`,
       };
     }
     case 'sow': {
@@ -187,18 +211,21 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       const what = c.plant.methods.plant?.what ?? 'plants';
       const over = ph.kind === 'overwinter';
       return {
-        title: `Plant ${c.plant.name.toLowerCase() === what ? what : `${name} ${what.replace(new RegExp(`^(seed )?${name}e?s?$`), '')}`.trim()}`,
+        title: `Plant ${lower(c.plant.name) === what ? what : `${name} ${what.replace(new RegExp(`^(seed )?${name}e?s?$`), '')}`.trim()}`,
         steps: firstSentences(c.plant.notes.sowing, 1).map(note).concat(`Space them ${spacingWords(p)} and water them in.`),
         why: over ? `${cap(many)} ${/s$/.test(many) ? 'root' : 'roots'} before the ground freezes, sleep through winter, and are ready in early summer.` : 'In early, they get settled before summer.',
       };
     }
     case 'thin':
       return { title: `Thin the ${many}`, steps: [`Snip the extras with scissors so the ones that stay are ${spacingWords(p)}.`, 'Pulling disturbs the keepers. Thinnings of most greens are good in a salad.'], why: 'It feels wrong, and it is the difference between a crop and a tangle.' };
+    case 'bloom':
+      return { title: `${cap(many)} in flower`, steps: ['Nothing to do but look. Cut a few for the table; most will make more.'], why: until - day > 10 ? `Should go on until about ${dayWords(until)}.` : '' };
     case 'pick': {
       const how = firstSentences(c.plant.notes.harvest, 2).map(note);
-      const flowerOnly = c.plant.category === 'flower';
+      const once = c.plant.harvest.type === 'once';
+      const dug = c.body.habit === 'root-top' || ['onion', 'garlic', 'leek', 'potato', 'sweet-potato'].includes(c.id);
       return {
-        title: flowerOnly ? `${cap(many)} in flower` : `Start picking ${many}`,
+        title: once ? `${dug ? (c.id === 'potato' || c.id === 'sweet-potato' ? 'Dig' : 'Pull') : 'Cut'} the ${many}` : `Start picking ${many}`,
         steps: how,
         why: until - day > 10 ? `Should keep going until about ${dayWords(until)}.` : `Best between ${dayShort(day)} and ${dayShort(until)}.`,
       };
@@ -227,10 +254,10 @@ function gardenJobs(site: Site, jobs: Job[]): Job[] {
   const isDone = (id: string) => g.done[id] !== undefined;
   const add = (j: Omit<Job, 'done' | 'plantId' | 'plantings' | 'where' | 'key'> & Partial<Job>) => out.push({ ...base, done: isDone(j.id), ...j });
 
-  const first = jobs.filter((j) => (j.kind === 'indoor' || j.kind === 'sow') && j.day >= jan1)[0];
+  const first = jobs.filter((j) => (j.kind === 'indoor' || j.kind === 'sow') && j.day >= jan1).sort((a, b) => a.day - b.day)[0];
   const seedIds = new Set(all.filter((p) => ['indoor', 'transplant', 'direct'].includes(p.planting.method)).map((p) => p.crop.id));
   if (first && seedIds.size) {
-    const names = [...seedIds].map((id) => all.find((p) => p.crop.id === id)!.crop.plant.name.toLowerCase());
+    const names = [...seedIds].map((id) => lower(all.find((p) => p.crop.id === id)!.crop.plant.name));
     const day = Math.max(jan1 + 4, Math.min(first.day - 18, jan1 + 45));
     add({ id: `garden:order:${g.year}`, kind: 'order', day, until: Math.max(day, first.day - 7), beds: [], title: `Order your seeds`, steps: [`You need ${listWords(names.slice(0, 6))}${names.length > 6 ? `, and ${names.length - 6} more` : ''}. The whole list is under Shopping.`, 'Check the packets you already have. Most seed is good for three years; onions and parsnips only one.'], why: `The first ones go in on ${dayWords(first.day)}, and good varieties sell out by February.` });
   }
@@ -283,9 +310,9 @@ export function startAdvice(c: Crop, count: number, hasLights: boolean): StartAd
 /** The job that matters most right now: late ones first, then whatever is next. */
 export function nextJob(jobs: Job[], today: DayNum): Job | null {
   const open = jobs.filter((j) => !j.done && j.until >= today - 10);
-  const now = open.filter((j) => j.day <= today && j.until >= today && j.kind !== 'pick');
+  const now = open.filter((j) => j.day <= today && j.until >= today && j.kind !== 'pick' && j.kind !== 'bloom');
   if (now.length) return now.sort((a, b) => a.until - b.until)[0]!;
-  return open.filter((j) => j.day >= today).sort((a, b) => a.day - b.day)[0] ?? null;
+  return open.filter((j) => j.day >= today && j.kind !== 'bloom').sort((a, b) => a.day - b.day)[0] ?? null;
 }
 
 /** Jobs that wait for weather: a cold or soaking spell in the coming days. */

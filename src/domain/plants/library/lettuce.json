@@ -11,7 +11,7 @@
     "maxC": 22
   },
   "soilMinC": 2,
-  "sun": "full",
+  "sun": "partial",
   "water": "high",
   "density": {
     "perSquare": 4
@@ -95,6 +95,10 @@
       "title": "UC Cooperative Extension Placer and Nevada Counties: Vegetable Characteristics (optimum temperatures for different vegetables)",
       "url": "https://projects.sare.org/wp-content/uploads/944820osa-43c-vegetable-characteristics.pdf"
     },
-    { "title": "University of Tennessee Extension D 68: Leafy Crops for the Tennessee Vegetable Garden", "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/D68.pdf" }
+    { "title": "University of Tennessee Extension D 68: Leafy Crops for the Tennessee Vegetable Garden", "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/D68.pdf" },
+    {
+      "title": "Rutgers Cooperative Extension FS129: Planning a vegetable garden",
+      "url": "https://njaes.rutgers.edu/FS129"
+    }
   ]
 }

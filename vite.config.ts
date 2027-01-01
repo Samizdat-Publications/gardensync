@@ -14,12 +14,12 @@ export default defineConfig({
       manifest: {
         name: 'GardenSync',
         short_name: 'GardenSync',
-        description: 'Plan your beds square by square and get a sowing, planting and harvest schedule worked out for your own town.',
+        description: 'Build your garden as it really is, plant it where things will thrive, and be told what to do and when.',
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f3f4ef',
-        theme_color: '#2e7d46',
+        background_color: '#17332d',
+        theme_color: '#17332d',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -27,7 +27,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
+        maximumFileSizeToCacheInBytes: 4_000_000,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

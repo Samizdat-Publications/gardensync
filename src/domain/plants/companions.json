@@ -147,7 +147,7 @@
     "b": "rosemary",
     "kind": "bad",
     "reason": "Rosemary wants free-draining soil kept on the dry side and rots when wet; cucumbers need steady moisture. Watering for one harms the other. The claim that rosemary stunts cucumbers is lore.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow rosemary",
       "url": "https://www.rhs.org.uk/herbs/rosemary/grow-your-own"
@@ -158,7 +158,7 @@
     "b": "sage",
     "kind": "bad",
     "reason": "Sage needs free-draining soil that never gets waterlogged; cucumbers need steady moisture. Watering for one harms the other. The claim that sage stunts cucumbers is lore.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow sage",
       "url": "https://www.rhs.org.uk/herbs/sage/grow-your-own"
@@ -169,7 +169,7 @@
     "b": "thyme",
     "kind": "bad",
     "reason": "Thyme needs well-drained soil, and wet ground shortens its life; cucumbers need frequent watering. They are poorly matched in one bed.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "Illinois Extension: Thyme",
       "url": "https://extension.illinois.edu/herbs/thyme"
@@ -180,7 +180,7 @@
     "b": "rosemary",
     "kind": "bad",
     "reason": "Lettuce needs even moisture to stay sweet, while rosemary is drought tolerant and its roots rot in wet soil. Give them separate beds or watering zones.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow rosemary",
       "url": "https://www.rhs.org.uk/herbs/rosemary/grow-your-own"
@@ -191,7 +191,7 @@
     "b": "thyme",
     "kind": "bad",
     "reason": "Mint spreads fast by underground runners and will overrun low thyme, and it wants moister soil than thyme does. Grow mint in its own pot.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "Illinois Extension: Mint",
       "url": "https://extension.illinois.edu/herbs/mint"
@@ -202,7 +202,7 @@
     "b": "sage",
     "kind": "bad",
     "reason": "Mint spreads fast by underground runners and will push into sage, which needs drier, free-draining soil. Grow mint in its own pot.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow mint",
       "url": "https://www.rhs.org.uk/herbs/mint/grow-your-own"
@@ -213,7 +213,7 @@
     "b": "parsley",
     "kind": "bad",
     "reason": "Mint spreads fast by underground runners and will crowd out parsley. Grow mint in its own pot. The spreading is the real problem, not any chemical effect.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow mint",
       "url": "https://www.rhs.org.uk/herbs/mint/grow-your-own"
@@ -264,6 +264,17 @@
     }
   },
   {
+    "a": "basil",
+    "b": "pepper",
+    "kind": "good",
+    "reason": "Let some basil flower. In a field trial, peppers grown near flowering basil had more bees, and the fruits were wider, longer and heavier.",
+    "evidence": "tested",
+    "source": {
+      "title": "Pereira and others, 2015, Journal of Insect Conservation: Intercropping with flowering basil enhances pollination and yield of bell pepper",
+      "url": "https://doi.org/10.1007/s10841-015-9768-3"
+    }
+  },
+  {
     "a": "lettuce",
     "b": "sweet-alyssum",
     "kind": "good",
@@ -300,8 +311,8 @@
     "a": "nasturtium",
     "b": "zucchini",
     "kind": "good",
-    "reason": "Traditional pairing said to keep squash bugs off zucchini. Extension guides repeat it, but no field trial was found; nasturtium cut cucumber beetles on melons in one study.",
-    "evidence": "traditional",
+    "reason": "Research backs this old pairing: nasturtium beside summer squash can cut squash bug numbers, and in an Iowa study squash bugs and cucumber beetles did less damage.",
+    "evidence": "tested",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
       "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
@@ -311,7 +322,7 @@
     "a": "nasturtium",
     "b": "winter-squash",
     "kind": "good",
-    "reason": "Traditional pairing said to keep squash bugs off squash. Extension guides repeat it, but no field trial was found; nasturtium cut cucumber beetles on melons in one study.",
+    "reason": "Said to keep squash bugs off winter squash. The trials that found fewer bugs were on summer squash, so here it is a fair guess rather than a proven one.",
     "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
@@ -322,7 +333,7 @@
     "a": "nasturtium",
     "b": "pumpkin",
     "kind": "good",
-    "reason": "Traditional pairing said to keep squash bugs off pumpkins. Extension guides repeat it, but no field trial was found; nasturtium cut cucumber beetles on melons in one study.",
+    "reason": "Said to keep squash bugs off pumpkins. The trials that found fewer bugs were on summer squash, so here it is a fair guess rather than a proven one.",
     "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
@@ -422,7 +433,7 @@
     "b": "radish",
     "kind": "good",
     "reason": "Radishes sprout in days and mark the row of slow carrots, which can take three weeks to come up. Pull the radishes as the carrots emerge to give them room.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Growing carrots and parsnips in home gardens",
       "url": "https://extension.umn.edu/vegetables/growing-carrots-and-parsnips"
@@ -433,7 +444,7 @@
     "b": "radish",
     "kind": "good",
     "reason": "Radishes sprout quickly and mark the row of slow-germinating parsnips, and they are pulled before they can hinder the parsnips.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow radishes",
       "url": "https://www.rhs.org.uk/vegetables/radishes/grow-your-own"
@@ -444,7 +455,7 @@
     "b": "sweet-corn",
     "kind": "good",
     "reason": "Lettuce sown between young sweetcorn is cut before the corn needs the space, and the corn gives the light summer shade that helps delay bolting.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow lettuces",
       "url": "https://www.rhs.org.uk/vegetables/lettuce/grow-your-own"
@@ -455,7 +466,7 @@
     "b": "parsnip",
     "kind": "good",
     "reason": "Lettuce sown between slow-growing parsnips is harvested before the parsnips need the room, so the gap is not wasted.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "RHS: How to grow lettuces",
       "url": "https://www.rhs.org.uk/vegetables/lettuce/grow-your-own"
@@ -466,7 +477,7 @@
     "b": "tomato",
     "kind": "good",
     "reason": "Lettuce planted early can share a bed with later tomato transplants: it is harvested as the tomato canopy fills in, which also helps keep weeds down.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
       "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
@@ -477,7 +488,7 @@
     "b": "tomato",
     "kind": "good",
     "reason": "Spinach sown early can share a bed with later tomato transplants: it is harvested as the tomato canopy fills in, which also helps keep weeds down.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
       "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
@@ -488,7 +499,7 @@
     "b": "pepper",
     "kind": "good",
     "reason": "Lettuce planted early can share a bed with later pepper transplants: it is harvested as the peppers fill in, which also helps keep weeds down.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
       "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
@@ -499,7 +510,7 @@
     "b": "spinach",
     "kind": "good",
     "reason": "Spinach sown early can share a bed with later pepper transplants: it is harvested as the peppers fill in, which also helps keep weeds down.",
-    "evidence": "tested",
+    "evidence": "traditional",
     "source": {
       "title": "University of Minnesota Extension: Companion planting in home gardens",
       "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
@@ -571,7 +582,11 @@
     "a": "borage",
     "b": "strawberry",
     "kind": "good",
-    "reason": "Traditional pairing: borage is said to improve strawberry crops. Its flowers do draw bees, but the yield claim is untested.",
-    "evidence": "traditional"
+    "reason": "In a trial across home gardens, strawberries grown beside borage set about a third more fruit, and the crop weighed about a third more. Sow borage early so both are in flower together.",
+    "evidence": "tested",
+    "source": {
+      "title": "Griffiths-Lee and others, 2020, Ecological Entomology: Companion planting to attract pollinators increases the yield and quality of strawberry fruit in gardens and allotments",
+      "url": "https://doi.org/10.1111/een.12880"
+    }
   }
 ]

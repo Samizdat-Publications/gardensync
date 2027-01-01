@@ -3,7 +3,7 @@
   "version": "8.4.0",
   "private": true,
   "type": "module",
-  "description": "Plan your beds square by square and get a sowing, planting and harvest schedule worked out for your own town.",
+  "description": "Build your garden as it really is, plant it where things will thrive, and be told what to do and when.",
   "license": "MIT",
   "author": "Stewart Gregerson",
   "repository": "github:Samizdat-Publications/gardensync",
@@ -23,6 +23,8 @@
     "deploy:production": "node scripts/deploy.mjs production"
   },
   "dependencies": {
+    "@fontsource-variable/besley": "^6.0.2",
+    "@fontsource-variable/libre-franklin": "^6.0.3",
     "@preact/signals": "^2.11.4",
     "preact": "^11.1.0",
     "three": "^0.188.0",

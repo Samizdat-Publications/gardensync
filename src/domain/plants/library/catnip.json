@@ -1,0 +1,42 @@
+{
+  "id": "catnip",
+  "name": "Catnip",
+  "latin": "Nepeta cataria",
+  "category": "herb",
+  "family": "Lamiaceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 29 },
+  "sun": "full",
+  "water": "low",
+  "density": { "squares": [2, 1] },
+  "spacingCm": { "inRow": 45, "betweenRows": 45 },
+  "container": { "minLitres": 11, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": false,
+  "maturity": { "days": 38, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [6, 8] },
+    "transplant": { "weeks": [0, 4] },
+    "direct": { "weeks": [0, 4] },
+    "plant": { "weeks": [-3, 3], "what": "divisions" }
+  },
+  "harvest": { "type": "cut-and-come-again", "windowDays": 120 },
+  "winterMinC": -40,
+  "spreads": true,
+  "purpose": ["pollinators", "display"],
+  "yield": { "amount": 100, "unit": "g", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [4, 24] },
+  "glyph": { "form": "sprig", "color": "#8fa882" },
+  "notes": {
+    "sowing": "Plant a division or a good-sized nursery plant in spring. From seed, start indoors at about {c:18}, 6 to 8 weeks before your last frost; press the seed onto the surface, since it needs light, and set plants out at about {cm:8} tall.",
+    "care": "Full sun and dry, well-drained soil; wet ground in winter can kill it. Put a wire cage over a young plant until it is bigger than the cat. Cut off the flower spikes after the first bloom for a second one, and to stop it seeding everywhere.",
+    "harvest": "Pick single leaves once it is growing strongly. For drying, cut whole stems in full bloom, when the scent is strongest, and hang them somewhere airy and out of the sun."
+  },
+  "sources": [
+    { "title": "University of Illinois Extension: Catnip", "url": "https://extension.illinois.edu/herbs/catnip" },
+    { "title": "Missouri Botanical Garden Plant Finder: Nepeta cataria", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281406" },
+    { "title": "North Carolina State Extension Plant Toolbox: Nepeta cataria", "url": "https://plants.ces.ncsu.edu/plants/nepeta-cataria/" },
+    { "title": "Johnny's Selected Seeds: Catnip Herb Seed", "url": "https://www.johnnyseeds.com/herbs/catnip/catnip-herb-seed-916.html" }
+  ]
+}

@@ -14,10 +14,10 @@
   "sun": "full",
   "water": "medium",
   "density": {
-    "perSquare": 9
+    "perSquare": 4
   },
   "spacingCm": {
-    "inRow": 10,
+    "inRow": 15,
     "betweenRows": 30
   },
   "container": null,

@@ -1,0 +1,42 @@
+{
+  "id": "lemon-balm",
+  "name": "Lemon balm",
+  "latin": "Melissa officinalis",
+  "category": "herb",
+  "family": "Lamiaceae",
+  "lifecycle": "perennial",
+  "frost": "hardy",
+  "temp": { "minC": 10, "maxC": 28 },
+  "sun": "partial",
+  "water": "medium",
+  "density": { "squares": [2, 1] },
+  "spacingCm": { "inRow": 45, "betweenRows": 60 },
+  "container": { "minLitres": 10, "perVessel": 1 },
+  "canopy": "mid",
+  "shadeTolerant": true,
+  "maturity": { "days": 30, "from": "transplant" },
+  "methods": {
+    "indoor": { "ageWeeks": [6, 8] },
+    "transplant": { "weeks": [0, 4] },
+    "direct": { "weeks": [0, 5] },
+    "plant": { "weeks": [-3, 3], "what": "divisions" }
+  },
+  "harvest": { "type": "cut-and-come-again", "windowDays": 150 },
+  "winterMinC": -34,
+  "spreads": true,
+  "purpose": ["food", "pollinators"],
+  "yield": { "amount": 150, "unit": "g", "per": "plant" },
+  "perennial": { "firstHarvestYear": 1, "harvestWeeks": [3, 24] },
+  "glyph": { "form": "sprig", "color": "#7fb84f" },
+  "notes": {
+    "sowing": "Plant a division or a nursery plant in spring; one is enough for most kitchens. From seed, start indoors at about {c:20}, 6 to 8 weeks before your last frost, and press the seed onto the surface, since it needs light to sprout.",
+    "care": "Happy in sun or part shade in soil that drains. Cut off the flower stalks before they seed, or it will come up all over the garden. Cut the whole plant back by half in midsummer for fresh growth. Mulch where winters are hard.",
+    "harvest": "Pick leaves once the plant is growing well. The flavor is best just before the small white flowers open. Use them fresh, because most of the scent goes when they dry."
+  },
+  "sources": [
+    { "title": "University of Illinois Extension: Lemon balm", "url": "https://extension.illinois.edu/herbs/lemon-balm" },
+    { "title": "Royal Horticultural Society: How to grow lemon balm", "url": "https://www.rhs.org.uk/herbs/lemon-balm/grow-your-own" },
+    { "title": "Missouri Botanical Garden Plant Finder: Melissa officinalis", "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=281399" },
+    { "title": "Johnny's Selected Seeds: Lemon Balm Herb Seed", "url": "https://www.johnnyseeds.com/herbs/lemon-balm/lemon-balm-herb-seed-766.html" }
+  ]
+}
