@@ -69,7 +69,7 @@ export function lifeOf(p: Planting, c: Crop, garden: Garden): { life: Life; phas
   // Seed potatoes, cloves and sets go in below the soil, so nothing shows at first.
   const asPlant = p.method !== 'direct' && !(BURIED.has(c.id) || (c.id === 'onion' && p.method === 'plant'));
   if (phases) {
-    const life: Life = { in: phases.bedIn, out: phases.bedOut, pick: phases.harvest, perennial, asPlant };
+    const life: Life = { in: phases.bedIn, out: phases.bedOut, pick: phases.harvest, perennial, asPlant, potted: p.method === 'bought' };
     const temps = dailyTemps(garden.climate);
     // What lives through a winter is measured in calendar days, cold ones included.
     const late = !perennial && phases.kind !== 'overwinter' && phases.harvest && phases.bedIn > seasonRefs(garden.climate, phases.season).W ? phases.harvest.start - phases.bedIn : 0;
@@ -85,7 +85,7 @@ export function lifeOf(p: Planting, c: Crop, garden: Garden): { life: Life; phas
     return { phases, life };
   }
   const start = dayFromParts(garden.year, 5, 20);
-  return { phases: null, life: { in: start, out: perennial ? null : start + 110, pick: null, perennial, asPlant } };
+  return { phases: null, life: { in: start, out: perennial ? null : start + 110, pick: null, perennial, asPlant, potted: p.method === 'bought' } };
 }
 
 const siteMemo = new WeakMap<Garden, Site>();

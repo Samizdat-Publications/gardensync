@@ -23,8 +23,8 @@ META = os.path.join(HERE, "src", "world", "sprites.json")
 PAD = 8          # clear pixels round each figure, so small mip levels do not bleed
 CELL_H = 640     # tallest figure in the atlas
 BURY = {"leek": 0.15, "scallion": 0.13}   # share of each figure that belongs under the soil: roots and white shank
-LEAFY = {"arugula"}      # painted in flower, but at its best in leaf: show figure 3 when it is ready to pick
-FERNY = {"asparagus"}    # leaves finer than a pixel, which drink up the ground color
+LEAFY = {"arugula", "fennel"}      # painted in flower, but at its best in leaf: show figure 3 when it is ready to pick
+FERNY = {"asparagus", "chamomile", "fennel"}    # leaves finer than a pixel, which drink up the ground color
 
 
 def cut(im):
@@ -131,11 +131,18 @@ def sheet(path, name):
     H = rgba.shape[0]
     notes = []
     if name in FERNY:
+        # Pull pink and gray leaf paint back to green. Pale paint is petals and bulbs, and stays as it is.
         r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
-        pink = np.clip((np.minimum(r, b) - g * 0.72) / 0.12, 0, 1)[..., None]
-        thin = ndi.uniform_filter((rgba[..., 3] > 0.9).astype(np.float32), 25)[..., None] < 0.62
-        light = np.clip(rgba[..., :3].mean(-1, keepdims=True) * 0.92, 0, 1)
-        rgba[..., :3] = np.where(thin, rgba[..., :3] * (1 - pink) + light * np.array([0.92, 1.22, 0.62]) * pink, rgba[..., :3])
+        lum = rgba[..., :3].mean(-1)
+        pink = np.clip((np.minimum(r, b) - g * 0.74) / 0.10, 0, 1) * np.clip((0.74 - lum) / 0.10, 0, 1)
+        if name == "asparagus":   # its spears really are purple at the tip
+            pink[:, figs[3][0]:] *= ndi.uniform_filter((rgba[..., 3] > 0.9).astype(np.float32), 25)[:, figs[3][0]:] < 0.62
+        if name == "chamomile":   # shade on a petal is gray too
+            near = ndi.binary_dilation((lum > 0.80) & (rgba[..., 3] > 0.9), iterations=5)
+            pink = pink * ~near
+        pink = pink[..., None]
+        light = np.clip(lum * 0.95, 0, 1)[..., None]
+        rgba[..., :3] = rgba[..., :3] * (1 - pink) + light * np.array([0.86, 1.26, 0.60]) * pink
     if name in LEAFY:
         figs[3] = figs[2]
     if name in BURY:

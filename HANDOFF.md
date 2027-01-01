@@ -10,8 +10,10 @@ Newest first. Read this, then [PROGRESS.md](PROGRESS.md), then
 yes to that. `master` and https://gardensync-e4e.pages.dev are still 8.4. Every planned screen works.
 Checks: see the top of PROGRESS.md.
 
-**Art:** 79 plants need paintings. Which are done is in the table `src/world/sprites.json`; a plant
-without its own picture borrows a near relative's. Studio: `D:\AI\projects\gardensync\studio`.
+**Art:** all 79 plants have their own painting, painted in Antigravity. The list with every figure's place
+is `src/world/sprites.json`. Studio: `D:\AI\projects\gardensync\studio`. A plant added later without a
+picture borrows a near relative's (`STAND_IN` in `src/world/flora.ts`). `tools/art/slice.py` has short lists
+at the top for the sheets that need special care (roots to bury, feathery leaves, shown in leaf).
 When new sheets land in `studio\out\plants\deliverables`:
 1. `python tools/art/slice.py D:/AI/projects/gardensync/studio/out/plants/deliverables`
 2. `python tools/art/shelf.py`

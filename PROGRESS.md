@@ -5,7 +5,8 @@
 Concept: [docs/v9/CONCEPT.md](docs/v9/CONCEPT.md). Decisions: [docs/v9/DECISIONS.md](docs/v9/DECISIONS.md).
 
 **Now:** built, play tested by four simulated gardeners and an outside design critic, and their findings
-worked through. Waiting on the last plant paintings, then Stewart's look at the preview.
+worked through. All 79 plants are painted. Waiting for Stewart's look at the preview,
+https://v9.gardensync-e4e.pages.dev.
 
 - 2027-01-01: Started over at Stewart's word. New 3D painted garden, 20 kinds of bed and 14 other
   things for the yard, shade and crowding worked out from real sun and grown sizes, friends and
