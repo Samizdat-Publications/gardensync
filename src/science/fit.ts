@@ -1,0 +1,283 @@
+// May this plant go here? The verdict, in order of what would actually go wrong, with the reason in
+// words and the plants to blame. Used while dragging, when suggesting, and to find trouble later.
+import type { DayNum } from '../domain/dates';
+import { dayFromParts } from '../domain/dates';
+import type { Bed, Garden, Planting } from '../garden/model';
+import { rootDepth, soilDepth, soilGallons, soilOutline, edgeDistance, toGarden } from '../garden/shapes';
+import { castersOn, plantingCasters, planted, raysOn, type Planted, type Site } from '../garden/site';
+import { friendship, type Friendship } from './friends';
+import { sizeOn, type Life } from './growth';
+import { shadeBlame, sunHoursAt, type Caster } from './shade';
+import { cap, dayWords, heightWords, hoursWords, monthWords, plural } from './words';
+
+export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun';
+export interface FitReason {
+  code: FitCode;
+  text: string;
+  /** Planting ids this is about. */
+  who: string[];
+}
+export interface Verdict {
+  ok: boolean;
+  /** Hours of direct sun here, averaged over the plant's main growing time. */
+  sun: number;
+  blocks: FitReason[];
+  cautions: FitReason[];
+  goods: FitReason[];
+  /** 0 to 1, for ranking spots. */
+  score: number;
+}
+
+/** Days that stand for the plant's growing life: getting going, filling out, at its best. */
+export function sampleDays(one: Planted, garden: Garden): DayNum[] {
+  const { life } = one;
+  if (life.perennial) {
+    const y = Math.max(garden.year, 0);
+    return [dayFromParts(y, 6, 1), dayFromParts(y, 7, 15), dayFromParts(y, 8, 25)];
+  }
+  const full = one.crop.body.daysToFullSize;
+  const end = Math.min(life.out ?? life.in + full * 1.5, life.in + full * 1.7);
+  const span = Math.max(10, end - life.in);
+  return [0.4, 0.68, 0.94].map((t) => Math.round(life.in + span * t));
+}
+
+const overlap = (a: Life, b: Life): [number, number] | null => {
+  const s = Math.max(a.in, b.in);
+  const e = Math.min(a.out ?? Infinity, b.out ?? Infinity);
+  return e > s ? [s, e] : null;
+};
+
+/** Distance two plants need, given how big each is while both are in the ground. */
+function needed(a: Planted, b: Planted): number {
+  const o = overlap(a.life, b.life);
+  if (!o) return 0;
+  const end = Math.min(o[1], o[0] + 400);
+  let need = 0;
+  for (const t of [0.3, 0.65, 0.98]) {
+    const d = Math.round(o[0] + (end - o[0]) * t);
+    const ga = sizeOn(a.crop.body, a.life, d).g;
+    const gb = sizeOn(b.crop.body, b.life, d).g;
+    need = Math.max(need, (a.spacing * Math.pow(ga, 0.8) + b.spacing * Math.pow(gb, 0.8)) / 2);
+  }
+  // Spacing already has a little slack in it, and square foot gardeners use all of it.
+  return Math.max(2, need * 0.84);
+}
+
+interface Ctx { site: Site; casters: Map<DayNum, Caster[]>; alone: Map<string, number> }
+const ctxMemo = new WeakMap<Site, Map<string, Ctx>>();
+/** Shared work for many trial spots: casters per day, and each neighbor's sun as things stand. */
+function context(site: Site, without: string): Ctx {
+  let m = ctxMemo.get(site);
+  if (!m) ctxMemo.set(site, (m = new Map()));
+  let c = m.get(without);
+  if (!c) m.set(without, (c = { site, casters: new Map(), alone: new Map() }));
+  return c;
+}
+function castersFor(c: Ctx, day: DayNum, without: string): Caster[] {
+  let k = c.casters.get(day);
+  if (!k) c.casters.set(day, (k = castersOn(c.site, day, without)));
+  return k;
+}
+
+const pickSpots = (one: Planted, near?: { x: number; y: number }, max = 4) => {
+  if (one.at.length <= max) return one.at;
+  if (near) return [...one.at].sort((a, b) => Math.hypot(a[0] - near.x, a[1] - near.y) - Math.hypot(b[0] - near.x, b[1] - near.y)).slice(0, max);
+  const n = one.at.length;
+  return [one.at[0]!, one.at[Math.floor(n / 3)]!, one.at[Math.floor((2 * n) / 3)]!, one.at[n - 1]!];
+};
+
+/** Average direct sun over the plant's growing life at its leaf height. */
+function lifeSun(one: Planted, garden: Garden, casters: (d: DayNum) => Caster[], spots = pickSpots(one)): { avg: number; worstDay: DayNum; worst: number } {
+  let sum = 0, worst = Infinity, worstDay = one.life.in;
+  const days = sampleDays(one, garden);
+  for (const d of days) {
+    const size = sizeOn(one.crop.body, one.life, d);
+    const z = soilDepth(one.bed) + Math.max(2, size.h * 0.62);
+    const rays = raysOn(garden, d);
+    const cs = casters(d);
+    let day = 0;
+    for (const [x, y] of spots) day += sunHoursAt(x, y, z, rays, cs, one.planting.id);
+    day /= Math.max(1, spots.length);
+    sum += day;
+    if (day < worst) { worst = day; worstDay = d; }
+  }
+  return { avg: sum / days.length, worst, worstDay };
+}
+
+export interface TrialOptions {
+  /** Skip the slower check of what this plant would do to its neighbors. */
+  quick?: boolean;
+}
+
+/** Judge a planting, whether it is already in the garden or only being held over it. */
+export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict {
+  const garden = site.garden;
+  const bed = site.beds.get(p.bedId);
+  const blocks: FitReason[] = [], cautions: FitReason[] = [], goods: FitReason[] = [];
+  const none: Verdict = { ok: false, sun: 0, blocks, cautions, goods, score: 0 };
+  const one = bed && planted(p, bed, garden);
+  if (!bed || !one) return none;
+  const { body, plant } = one.crop;
+  const name = plant.name.toLowerCase();
+  const many = plural(plant.name);
+
+  // 1. On the soil at all, with its stem clear of the wall.
+  const clear = Math.min(one.spacing * 0.3, 3);
+  const poly = soilOutline(bed);
+  if (one.spots.length === 0 || one.spots.some(([x, y]) => edgeDistance(poly, x, y) < clear)) {
+    blocks.push({ code: 'outside', who: [], text: `Too close to the edge. Keep ${many} at least ${Math.max(1, Math.round(clear))} inches from the side.` });
+    return none;
+  }
+
+  // 2. Enough soil under it.
+  const deep = rootDepth(bed);
+  if (body.minSoilDepthIn > deep + 0.5) {
+    blocks.push({ code: 'depth', who: [], text: `${cap(many)} need ${Math.round(body.minSoilDepthIn)} inches of soil. This ${bed.open ? 'bed' : 'one'} has about ${Math.round(deep)}.` });
+  }
+  const mates = (site.byBed.get(bed.id) ?? []).filter((o) => o.planting.id !== p.id);
+  if (!bed.open) {
+    const gal = soilGallons(bed);
+    let used = body.minGallons * one.at.length;
+    const sharing: Planted[] = [];
+    for (const m of mates) if (overlap(m.life, one.life)) { used += m.crop.body.minGallons * m.at.length * 0.8; sharing.push(m); }
+    // Roots share better in a big trough than the single-pot numbers say.
+    const room = gal * (gal > 30 ? 1.5 : 1.12);
+    if (used > room) {
+      blocks.push({
+        code: 'volume', who: sharing.map((s) => s.planting.id),
+        text: body.minGallons > room
+          ? `${cap(many)} need about ${Math.round(body.minGallons)} gallons of soil each. This holds ${Math.round(gal)}.`
+          : `Not enough soil left. This holds ${Math.round(gal)} gallons and ${sharing.length ? 'what is in it uses most of that' : 'that is too many plants for it'}.`,
+      });
+    }
+  }
+
+  // 3. Elbow room at full size.
+  let tight: { o: Planted; d: number; need: number } | null = null;
+  for (const o of mates) {
+    const need = needed(one, o);
+    if (need === 0) continue;
+    for (const [ax, ay] of one.spots) {
+      for (const [bx, by] of o.spots) {
+        const d = Math.hypot(ax - bx, ay - by);
+        if (d < need - 0.25 && (!tight || d / need < tight.d / tight.need)) tight = { o, d, need };
+      }
+    }
+  }
+  if (tight) {
+    const other = tight.o.crop;
+    const bigger = other.body.spreadIn >= body.spreadIn ? other : one.crop;
+    blocks.push({
+      code: 'crowd', who: [tight.o.planting.id],
+      text: `Too close. The ${bigger.plant.name.toLowerCase()} will be ${heightWords(bigger.body.spreadIn)} across, so these two need ${Math.round(tight.need)} inches between them. This is ${Math.round(tight.d)}.`,
+    });
+  }
+
+  // 4. Light, both ways.
+  const ctx = context(site, p.id);
+  const light = lifeSun(one, garden, (d) => castersFor(ctx, d, p.id));
+  const sun = light.avg;
+  if (sun < body.sunHours.min) {
+    const [x, y] = one.at[0]!;
+    const size = sizeOn(body, one.life, light.worstDay);
+    const blame = shadeBlame(x, y, soilDepth(bed) + Math.max(2, size.h * 0.62), raysOn(garden, light.worstDay), castersFor(ctx, light.worstDay, p.id));
+    const first = blame[0];
+    const culprit = first ? site.planted.get(first.id) : undefined;
+    const prop = first ? garden.props.find((q) => q.id === first.id) : undefined;
+    const why = culprit
+      ? `By ${monthWords(light.worstDay)} the ${culprit.crop.plant.name.toLowerCase()} is ${heightWords(sizeOn(culprit.crop.body, culprit.life, light.worstDay).h)} tall and leaves this spot ${hoursWords(light.worst)} of sun.`
+      : prop ? `The ${prop.name.toLowerCase()} leaves this spot ${hoursWords(light.worst)} of sun.` : `This spot gets ${hoursWords(sun)} of sun.`;
+    blocks.push({ code: 'shaded', who: first ? [first.id] : [], text: `${why} ${cap(name)} needs ${hoursWords(body.sunHours.min)} or more.` });
+  } else if (sun < body.sunHours.good && !body.shadeGain) {
+    cautions.push({ code: 'less-sun', who: [], text: `${hoursWords(sun)} of sun here. It will grow, but ${many} do better with ${hoursWords(body.sunHours.good)}.` });
+  }
+
+  if (!opts.quick) {
+    const reach = body.heightIn * 2.2 + body.spreadIn;
+    const [cx, cy] = toGarden(bed, p.x, p.y);
+    for (const o of site.planted.values()) {
+      if (o.planting.id === p.id || !overlap(o.life, one.life)) continue;
+      const spots = pickSpots(o, { x: cx, y: cy }, 3);
+      if (!spots.length || Math.hypot(spots[0]![0] - cx, spots[0]![1] - cy) > reach) continue;
+      if (o.crop.body.heightIn > body.heightIn * 1.25) continue;
+      const key = `${o.planting.id}|${spots.map((s) => s[0].toFixed(0) + s[1].toFixed(0)).join()}`;
+      let before = ctx.alone.get(key);
+      if (before === undefined) ctx.alone.set(key, (before = lifeSun(o, garden, (d) => castersFor(ctx, d, p.id), spots).avg));
+      const after = lifeSun(o, garden, (d) => [...castersFor(ctx, d, p.id), ...plantingCasters(one, sizeOn(body, one.life, d))], spots).avg;
+      const need = o.crop.body.sunHours.min;
+      const on = plural(o.crop.plant.name);
+      if (after < need && before >= need) {
+        blocks.push({ code: 'shades', who: [o.planting.id], text: `Here it would put the ${on} in the dark: ${hoursWords(after)} of sun instead of ${hoursWords(before)}, and they need ${hoursWords(need)}.` });
+      } else if (o.crop.body.shadeGain && before - after > 0.8) {
+        goods.push({ code: 'cool-shade', who: [o.planting.id], text: `Its shade keeps the ${on} cooler in the heat.` });
+      }
+    }
+  }
+  if (body.shadeGain && sun >= body.sunHours.min && sun < body.sunHours.good + 1.5) {
+    goods.push({ code: 'cool-shade', who: [], text: `Some shade here in the hot part of summer. ${cap(many)} like that and last longer.` });
+  }
+
+  // 5. Company.
+  for (const f of friendship(site, one)) {
+    (f.good ? goods : cautions).push({ code: f.good ? 'friend' : 'foe', who: [f.other], text: f.text });
+  }
+
+  // 6. A season to grow in.
+  if (!one.phases) cautions.push({ code: 'season', who: [], text: `No good planting window for ${many} here this year. Dates are a guess.` });
+
+  const sunScore = Math.min(1, sun / Math.max(1, body.sunHours.good));
+  const shadeBonus = body.shadeGain && sun < body.sunHours.good + 2 ? 0.1 : 0;
+  const friends = goods.filter((g) => g.code === 'friend').length, foes = cautions.filter((g) => g.code === 'foe').length;
+  const score = blocks.length ? 0 : Math.max(0.05, Math.min(1, 0.72 * sunScore + shadeBonus + 0.1 * Math.min(2, friends) - 0.2 * foes));
+  return { ok: blocks.length === 0, sun, blocks, cautions, goods, score };
+}
+
+/** Everything wrong in the garden right now. */
+export function troubles(site: Site): { planting: string; verdict: Verdict }[] {
+  const out: { planting: string; verdict: Verdict }[] = [];
+  for (const p of site.garden.plantings) {
+    const verdict = judge(site, p);
+    if (verdict.blocks.length || verdict.cautions.some((c) => c.code === 'foe')) out.push({ planting: p.id, verdict });
+  }
+  return out;
+}
+
+/** The closest spot that works, looking outward from where the plant was dropped. */
+export function nearestGood(site: Site, p: Planting, budgetMs = 60): { planting: Planting; verdict: Verdict; moved: number } | null {
+  const t0 = performance.now();
+  const tryAt = (bed: Bed, x: number, y: number) => {
+    const q = { ...p, bedId: bed.id, x, y };
+    const quick = judge(site, q, { quick: true });
+    if (!quick.ok) return null;
+    const full = judge(site, q);
+    return full.ok ? { planting: q, verdict: full } : null;
+  };
+  const home = site.beds.get(p.bedId);
+  if (home) {
+    for (let r = 2; r <= Math.max(home.w, home.l); r += r < 12 ? 2 : 4) {
+      const n = Math.max(8, Math.round((Math.PI * 2 * r) / 5));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const x = Math.round(p.x + r * Math.cos(a)), y = Math.round(p.y + r * Math.sin(a));
+        if (Math.abs(x) > home.w / 2 || Math.abs(y) > home.l / 2) continue;
+        const hit = tryAt(home, x, y);
+        if (hit) return { ...hit, moved: r };
+      }
+      if (performance.now() - t0 > budgetMs) break;
+    }
+  }
+  const from = home ? toGarden(home, p.x, p.y) : ([0, 0] as const);
+  const others = [...site.beds.values()].filter((b) => b.id !== p.bedId).sort((a, b) => Math.hypot(a.x - from[0], a.y - from[1]) - Math.hypot(b.x - from[0], b.y - from[1]));
+  for (const bed of others) {
+    for (let y = -bed.l / 2 + 4; y <= bed.l / 2 - 3; y += 6)
+      for (let x = -bed.w / 2 + 4; x <= bed.w / 2 - 3; x += 6) {
+        const hit = tryAt(bed, Math.round(x), Math.round(y));
+        if (hit) return { ...hit, moved: Math.hypot(bed.x - from[0], bed.y - from[1]) };
+      }
+    if (performance.now() - t0 > budgetMs * 3) break;
+  }
+  return null;
+}
+
+export { dayWords };
+export type { Friendship };

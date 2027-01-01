@@ -1,0 +1,4158 @@
+{
+  "arugula": {
+    "heightIn": 9,
+    "spreadIn": 8,
+    "spacingIn": 6,
+    "rowIn": 12,
+    "habit": "rosette",
+    "daysToFullSize": 38,
+    "growth": "fast-early",
+    "density": 0.55,
+    "sunHours": {
+      "min": 3,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 6,
+    "minGallons": 0.5,
+    "plantsPerPot": 4,
+    "kc": [
+      0.7,
+      1.0,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [
+      {
+        "job": "trap",
+        "target": [
+          "broccoli",
+          "cabbage"
+        ],
+        "evidence": "tested",
+        "note": "Flea beetles go for arugula first. Treat it as the sacrifice, and expect holes in it.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Sprouts in under a week and hates being moved. A pinch of seed every two weeks beats buying plants.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 500,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#5f8f2f",
+      "flower": "#f3efd9",
+      "fruit": null
+    }
+  },
+  "lettuce": {
+    "heightIn": 9,
+    "spreadIn": 10,
+    "spacingIn": 8,
+    "rowIn": 12,
+    "habit": "rosette",
+    "daysToFullSize": 45,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 3,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 6,
+    "minGallons": 1,
+    "plantsPerPot": 3,
+    "kc": [
+      0.7,
+      1.0,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [
+      {
+        "job": "ground-cover",
+        "target": [
+          "tomato",
+          "pepper"
+        ],
+        "evidence": "tested",
+        "note": "Early lettuce shades out weeds, then comes out as the taller plants fill in.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "seed-outdoors",
+      "why": "Easy either way. Sow a short row every two weeks, or buy a six pack for the first salads.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 500,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#7cc04b",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "spinach": {
+    "heightIn": 9,
+    "spreadIn": 9,
+    "spacingIn": 5,
+    "rowIn": 12,
+    "habit": "rosette",
+    "daysToFullSize": 40,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 3,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 0.6,
+    "plantsPerPot": 5,
+    "kc": [
+      0.7,
+      1.0,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [
+      {
+        "job": "ground-cover",
+        "target": [
+          "tomato",
+          "pepper"
+        ],
+        "evidence": "tested",
+        "note": "Early spinach covers bare soil, then comes out as the taller plants fill in.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Seed likes cold soil and dislikes being moved. Sow as soon as the ground can be worked.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 350,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#2f7d32",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "swiss-chard": {
+    "heightIn": 20,
+    "spreadIn": 15,
+    "spacingIn": 9,
+    "rowIn": 18,
+    "habit": "clump",
+    "daysToFullSize": 55,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 24,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Big seeds, easy to sow, and one sowing feeds you until hard frost.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 150,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#3f7f3a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "bok-choy": {
+    "heightIn": 14,
+    "spreadIn": 12,
+    "spacingIn": 8,
+    "rowIn": 18,
+    "habit": "rosette",
+    "daysToFullSize": 42,
+    "growth": "fast-early",
+    "density": 0.65,
+    "sunHours": {
+      "min": 3,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Quick from seed. Fall sowings are the easy ones, because spring heat makes it bolt.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 250,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#5d9a4a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "kale": {
+    "heightIn": 24,
+    "spreadIn": 20,
+    "spacingIn": 16,
+    "rowIn": 24,
+    "habit": "rosette",
+    "daysToFullSize": 60,
+    "growth": "steady",
+    "density": 0.7,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 10,
+    "minGallons": 4,
+    "plantsPerPot": 1,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "A few plants feed a family, so a small pack costs about the same as seed and saves a month.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#3d6b4f",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "collards": {
+    "heightIn": 28,
+    "spreadIn": 26,
+    "spacingIn": 18,
+    "rowIn": 30,
+    "habit": "rosette",
+    "daysToFullSize": 70,
+    "growth": "steady",
+    "density": 0.75,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [
+      {
+        "job": "trap",
+        "target": [
+          "cabbage"
+        ],
+        "evidence": "tested",
+        "note": "Ringed around cabbage, collards pull diamondback moths onto themselves.",
+        "url": "https://agresearchmag.ars.usda.gov/1999/mar/diam"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Two or three plants are plenty. Sow direct in summer for the sweetest fall leaves.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#4a7a5a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "broccoli": {
+    "heightIn": 26,
+    "spreadIn": 22,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "upright",
+    "daysToFullSize": 55,
+    "growth": "steady",
+    "density": 0.7,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Plants give heads before summer heat. Seed sown outside in spring runs out of cool weather.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#4f7f5f",
+      "flower": "#f2d648",
+      "fruit": null
+    }
+  },
+  "cabbage": {
+    "heightIn": 15,
+    "spreadIn": 22,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "rosette",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.85,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Set out sturdy plants early so the heads finish before the worst heat and worms.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#8fb98a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "cauliflower": {
+    "heightIn": 24,
+    "spreadIn": 24,
+    "spacingIn": 18,
+    "rowIn": 30,
+    "habit": "upright",
+    "daysToFullSize": 55,
+    "growth": "steady",
+    "density": 0.75,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "The fussy one. Healthy young plants set out on time make or break the head.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#6f9a70",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "brussels-sprouts": {
+    "heightIn": 32,
+    "spreadIn": 24,
+    "spacingIn": 20,
+    "rowIn": 30,
+    "habit": "upright",
+    "daysToFullSize": 95,
+    "growth": "late",
+    "density": 0.65,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "seed-indoors",
+      "why": "Needs a long run into fall. Stores rarely have plants in early summer, when you want them.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 75,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#5d8c5e",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "kohlrabi": {
+    "heightIn": 14,
+    "spreadIn": 12,
+    "spacingIn": 8,
+    "rowIn": 12,
+    "habit": "root-top",
+    "daysToFullSize": 42,
+    "growth": "fast-early",
+    "density": 0.5,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Six weeks from seed to supper, so plants from the store save very little.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#7fa86a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "carrot": {
+    "heightIn": 14,
+    "spreadIn": 7,
+    "spacingIn": 3,
+    "rowIn": 12,
+    "habit": "root-top",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.4,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 12,
+    "minGallons": 0.33,
+    "plantsPerPot": 12,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Carrots fork when moved. Sow in place and keep the top of the soil damp until they show.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 750,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#5a9a3c",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "beet": {
+    "heightIn": 14,
+    "spreadIn": 10,
+    "spacingIn": 4,
+    "rowIn": 12,
+    "habit": "root-top",
+    "daysToFullSize": 50,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 24,
+    "minSoilDepthIn": 8,
+    "minGallons": 0.6,
+    "plantsPerPot": 7,
+    "kc": [
+      0.5,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Each seed is a cluster, so thin to one. Plants from a pack tend to make odd shaped roots.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#4f7f3a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "radish": {
+    "heightIn": 7,
+    "spreadIn": 6,
+    "spacingIn": 2,
+    "rowIn": 6,
+    "habit": "root-top",
+    "daysToFullSize": 25,
+    "growth": "fast-early",
+    "density": 0.4,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 6,
+    "minGallons": 0.25,
+    "plantsPerPot": 16,
+    "kc": [
+      0.7,
+      0.9,
+      0.85
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "The fastest thing in the garden. Sow a short row every ten days while it is cool.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 250,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#5fa03c",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "turnip": {
+    "heightIn": 16,
+    "spreadIn": 12,
+    "spacingIn": 5,
+    "rowIn": 12,
+    "habit": "root-top",
+    "daysToFullSize": 45,
+    "growth": "fast-early",
+    "density": 0.5,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 8,
+    "minGallons": 1,
+    "plantsPerPot": 4,
+    "kc": [
+      0.5,
+      1.1,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Quick from seed and best sown in late summer for sweet fall roots.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 400,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#6fa24a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "parsnip": {
+    "heightIn": 20,
+    "spreadIn": 12,
+    "spacingIn": 5,
+    "rowIn": 18,
+    "habit": "root-top",
+    "daysToFullSize": 95,
+    "growth": "late",
+    "density": 0.5,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 15,
+    "minGallons": 1.5,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Use fresh seed every year and be patient. It takes up to three weeks to come up.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 300,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#5f9a45",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "onion": {
+    "heightIn": 18,
+    "spreadIn": 8,
+    "spacingIn": 5,
+    "rowIn": 12,
+    "habit": "upright",
+    "daysToFullSize": 80,
+    "growth": "steady",
+    "density": 0.25,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 0.8,
+    "plantsPerPot": 6,
+    "kc": [
+      0.7,
+      1.05,
+      0.75
+    ],
+    "flowers": null,
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "broccoli",
+          "cabbage"
+        ],
+        "evidence": "tested",
+        "note": "Onions cut cabbageworm and looper damage in one farm study.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "repel",
+        "target": [
+          "carrot"
+        ],
+        "evidence": "traditional",
+        "note": "Said to confuse carrot fly. Trials found only a small drop, while the onions were young.",
+        "url": "https://journal.fi/afs/article/view/72420"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "division-or-set",
+      "why": "Sets are the easy way in. Plants started from seed give bigger bulbs that keep longer.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 250,
+      "storePlantUsd": 0.1
+    },
+    "color": {
+      "leaf": "#7fa08a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "garlic": {
+    "heightIn": 20,
+    "spreadIn": 8,
+    "spacingIn": 5,
+    "rowIn": 12,
+    "habit": "upright",
+    "daysToFullSize": 235,
+    "growth": "late",
+    "density": 0.25,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 0.8,
+    "plantsPerPot": 5,
+    "kc": [
+      0.7,
+      1.0,
+      0.7
+    ],
+    "flowers": null,
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "strawberry"
+        ],
+        "evidence": "tested",
+        "note": "Garlic between strawberry plants cut spider mites by as much as half in a trial.",
+        "url": "https://doi.org/10.1007/s10493-016-0044-3"
+      }
+    ],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "division-or-set",
+      "why": "Plant single cloves from a seed bulb in fall. There is no seed to buy.",
+      "seedPacketUsd": 0,
+      "seedsPerPacket": 0,
+      "storePlantUsd": 0.5
+    },
+    "color": {
+      "leaf": "#8aa886",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "leek": {
+    "heightIn": 26,
+    "spreadIn": 10,
+    "spacingIn": 6,
+    "rowIn": 18,
+    "habit": "upright",
+    "daysToFullSize": 95,
+    "growth": "late",
+    "density": 0.3,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 10,
+    "minGallons": 1,
+    "plantsPerPot": 4,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Slow to start, so begin indoors in late winter or buy a bunch of little plants.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 0.25
+    },
+    "color": {
+      "leaf": "#6f9e7a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "scallion": {
+    "heightIn": 14,
+    "spreadIn": 4,
+    "spacingIn": 2,
+    "rowIn": 8,
+    "habit": "upright",
+    "daysToFullSize": 55,
+    "growth": "steady",
+    "density": 0.2,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 6,
+    "minGallons": 0.25,
+    "plantsPerPot": 16,
+    "kc": [
+      0.7,
+      1.0,
+      1.0
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "division-or-set",
+      "why": "Sow thick and never thin, or push in onion sets for green tops in a few weeks.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 400,
+      "storePlantUsd": 0.1
+    },
+    "color": {
+      "leaf": "#7db650",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "potato": {
+    "heightIn": 22,
+    "spreadIn": 20,
+    "spacingIn": 12,
+    "rowIn": 30,
+    "habit": "bush",
+    "daysToFullSize": 60,
+    "growth": "fast-early",
+    "density": 0.75,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 12,
+    "minGallons": 4.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      1.15,
+      0.75
+    ],
+    "flowers": {
+      "startDay": 40,
+      "endDay": 65,
+      "needsBees": "no",
+      "nectar": 0,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "division-or-set",
+      "why": "Plant certified seed potatoes. Ones from the grocery can carry disease or refuse to sprout.",
+      "seedPacketUsd": 0,
+      "seedsPerPacket": 0,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#4f8a3f",
+      "flower": "#efe6f5",
+      "fruit": null
+    }
+  },
+  "sweet-potato": {
+    "heightIn": 12,
+    "spreadIn": 60,
+    "spacingIn": 12,
+    "rowIn": 36,
+    "habit": "sprawler",
+    "daysToFullSize": 90,
+    "growth": "late",
+    "density": 0.8,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 39,
+    "minSoilDepthIn": 12,
+    "minGallons": 7.5,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      1.15,
+      0.65
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "division-or-set",
+      "why": "Grown from rooted slips, not seed. Wait for truly warm soil.",
+      "seedPacketUsd": 0,
+      "seedsPerPacket": 0,
+      "storePlantUsd": 1.5
+    },
+    "color": {
+      "leaf": "#5f8f45",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "celery": {
+    "heightIn": 24,
+    "spreadIn": 12,
+    "spacingIn": 8,
+    "rowIn": 18,
+    "habit": "clump",
+    "daysToFullSize": 90,
+    "growth": "late",
+    "density": 0.6,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 2,
+    "plantsPerPot": 2,
+    "kc": [
+      0.7,
+      1.05,
+      1.0
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Seed needs about ten weeks indoors and never drying out. Buy plants if you can find them.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 250,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#7fb54a",
+      "flower": null,
+      "fruit": null
+    },
+    "new": true
+  },
+  "tomato": {
+    "heightIn": 66,
+    "spreadIn": 30,
+    "spacingIn": 24,
+    "rowIn": 36,
+    "habit": "upright",
+    "daysToFullSize": 75,
+    "growth": "steady",
+    "density": 0.75,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 28,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.2,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 18,
+      "endDay": 115,
+      "needsBees": "helps",
+      "nectar": 0,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "A sturdy store plant saves eight weeks of lights and potting. Start seed for odd kinds.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 40,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#3f7a35",
+      "flower": "#f2d13a",
+      "fruit": "#d64545"
+    }
+  },
+  "pepper": {
+    "heightIn": 26,
+    "spreadIn": 18,
+    "spacingIn": 18,
+    "rowIn": 30,
+    "habit": "bush",
+    "daysToFullSize": 75,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 8,
+    "minGallons": 4,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.05,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 22,
+      "endDay": 110,
+      "needsBees": "helps",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "native-bees",
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Seed is slow and wants a warm mat. Store plants are well worth it for a few peppers.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 25,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#3f8a3a",
+      "flower": "#f4f1e2",
+      "fruit": "#c8362c"
+    }
+  },
+  "chili-pepper": {
+    "heightIn": 26,
+    "spreadIn": 18,
+    "spacingIn": 16,
+    "rowIn": 30,
+    "habit": "bush",
+    "daysToFullSize": 75,
+    "growth": "steady",
+    "density": 0.55,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 8,
+    "minGallons": 3.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.05,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 22,
+      "endDay": 110,
+      "needsBees": "helps",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "native-bees",
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Hot kinds are even slower from seed than sweet ones. Two store plants make plenty.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 25,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#3f8a3a",
+      "flower": "#f4f1e2",
+      "fruit": "#d8401f"
+    }
+  },
+  "eggplant": {
+    "heightIn": 32,
+    "spreadIn": 26,
+    "spacingIn": 20,
+    "rowIn": 32,
+    "habit": "bush",
+    "daysToFullSize": 75,
+    "growth": "steady",
+    "density": 0.7,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 28,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.05,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 28,
+      "endDay": 105,
+      "needsBees": "helps",
+      "nectar": 0,
+      "pollen": 2,
+      "feeds": [
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Needs long warm weeks. Buy plants, and keep flea beetles off them while they are small.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 25,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#6f8f6a",
+      "flower": "#9a72b8",
+      "fruit": "#4a2560"
+    }
+  },
+  "tomatillo": {
+    "heightIn": 42,
+    "spreadIn": 40,
+    "spacingIn": 30,
+    "rowIn": 48,
+    "habit": "sprawler",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 28,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.15,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 22,
+      "endDay": 95,
+      "needsBees": "yes",
+      "nectar": 0,
+      "pollen": 2,
+      "feeds": [
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "seed-indoors",
+      "why": "Grow at least two or you get empty husks. Plants are hard to find, and seed is easy.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 40,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#5f9a45",
+      "flower": "#f2d23c",
+      "fruit": "#a5c23a"
+    }
+  },
+  "okra": {
+    "heightIn": 60,
+    "spreadIn": 28,
+    "spacingIn": 15,
+    "rowIn": 36,
+    "habit": "upright",
+    "daysToFullSize": 75,
+    "growth": "late",
+    "density": 0.5,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 30,
+    "minSoilDepthIn": 12,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.15,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 50,
+      "endDay": 115,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Dislikes being moved. Soak the seed overnight and sow once the soil is properly warm.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#4f8a3f",
+      "flower": "#f5e9a8",
+      "fruit": "#7fae5b"
+    }
+  },
+  "cucumber": {
+    "heightIn": 60,
+    "spreadIn": 24,
+    "spacingIn": 12,
+    "rowIn": 48,
+    "habit": "climber",
+    "daysToFullSize": 50,
+    "growth": "fast-early",
+    "density": 0.65,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 28,
+    "minSoilDepthIn": 8,
+    "minGallons": 4,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.15,
+      0.75
+    ],
+    "flowers": {
+      "startDay": 34,
+      "endDay": 85,
+      "needsBees": "yes",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Sown in warm soil it soon catches up with store plants, which sulk when moved.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 30,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#4f8f3f",
+      "flower": "#f4cf2f",
+      "fruit": "#3f7d32"
+    }
+  },
+  "zucchini": {
+    "heightIn": 28,
+    "spreadIn": 42,
+    "spacingIn": 36,
+    "rowIn": 48,
+    "habit": "bush",
+    "daysToFullSize": 48,
+    "growth": "fast-early",
+    "density": 0.75,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 24,
+    "minSoilDepthIn": 10,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      0.95,
+      0.75
+    ],
+    "flowers": {
+      "startDay": 38,
+      "endDay": 90,
+      "needsBees": "yes",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "native-bees",
+        "bumble-bees",
+        "honey-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Big seed, up in a week, picking in seven. One or two plants feed the street.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 25,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#4a7f3f",
+      "flower": "#f5a81c",
+      "fruit": "#4f7a2a"
+    }
+  },
+  "winter-squash": {
+    "heightIn": 18,
+    "spreadIn": 96,
+    "spacingIn": 42,
+    "rowIn": 72,
+    "habit": "sprawler",
+    "daysToFullSize": 75,
+    "growth": "steady",
+    "density": 0.75,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 39,
+    "minSoilDepthIn": 12,
+    "minGallons": 15,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      1.0,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 48,
+      "endDay": 90,
+      "needsBees": "yes",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "native-bees",
+        "bumble-bees",
+        "honey-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "trap",
+        "target": [
+          "zucchini",
+          "cucumber"
+        ],
+        "evidence": "tested",
+        "note": "Blue Hubbard types draw cucumber beetles off other vines, if you hand pick or treat them.",
+        "url": "https://www.umass.edu/agriculture-food-environment/vegetable/research-reports/using-perimeter-trap-crops-to-manage-striped-cucumber-beetle-bacterial-wilt"
+      },
+      {
+        "job": "ground-cover",
+        "target": [
+          "sweet-corn"
+        ],
+        "evidence": "traditional",
+        "note": "Its leaves shade the soil under corn, as in a three sisters patch.",
+        "url": "https://ojs.ethnobiology.org/index.php/ebl/article/view/721"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Seed in warm soil grows so fast that bought plants gain only a few days.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 25,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#4f7f3f",
+      "flower": "#f5a81c",
+      "fruit": "#d3a468"
+    }
+  },
+  "pumpkin": {
+    "heightIn": 20,
+    "spreadIn": 120,
+    "spacingIn": 48,
+    "rowIn": 72,
+    "habit": "sprawler",
+    "daysToFullSize": 80,
+    "growth": "steady",
+    "density": 0.75,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 39,
+    "minSoilDepthIn": 12,
+    "minGallons": 20,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      1.0,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 48,
+      "endDay": 85,
+      "needsBees": "yes",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "native-bees",
+        "bumble-bees",
+        "honey-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "ground-cover",
+        "target": [
+          "sweet-corn"
+        ],
+        "evidence": "traditional",
+        "note": "Its leaves shade the soil under corn, as in a three sisters patch.",
+        "url": "https://ojs.ethnobiology.org/index.php/ebl/article/view/721"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Count back from fall, then sow in warm soil. Plants started too early just rot.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 25,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#4f7f3f",
+      "flower": "#f5a81c",
+      "fruit": "#f47a1f"
+    }
+  },
+  "melon": {
+    "heightIn": 14,
+    "spreadIn": 72,
+    "spacingIn": 36,
+    "rowIn": 60,
+    "habit": "sprawler",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 35,
+    "minSoilDepthIn": 12,
+    "minGallons": 8,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      0.85,
+      0.6
+    ],
+    "flowers": {
+      "startDay": 38,
+      "endDay": 75,
+      "needsBees": "yes",
+      "nectar": 2,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "A three week head start indoors, or a store plant, ripens fruit before the nights cool.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 30,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#6f9a4f",
+      "flower": "#f4cf2f",
+      "fruit": "#d9b27c"
+    }
+  },
+  "watermelon": {
+    "heightIn": 14,
+    "spreadIn": 96,
+    "spacingIn": 42,
+    "rowIn": 72,
+    "habit": "sprawler",
+    "daysToFullSize": 70,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 7,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 31,
+    "minSoilDepthIn": 12,
+    "minGallons": 15,
+    "plantsPerPot": 0,
+    "kc": [
+      0.4,
+      1.0,
+      0.75
+    ],
+    "flowers": {
+      "startDay": 42,
+      "endDay": 75,
+      "needsBees": "yes",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Pick a small, early kind and give it a head start. Big ones run short of summer.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 30,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#6f9a5f",
+      "flower": "#f2d84a",
+      "fruit": "#3f7a45"
+    }
+  },
+  "sweet-corn": {
+    "heightIn": 78,
+    "spreadIn": 24,
+    "spacingIn": 12,
+    "rowIn": 30,
+    "habit": "upright",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 31,
+    "minSoilDepthIn": 12,
+    "minGallons": 5,
+    "plantsPerPot": 0,
+    "kc": [
+      0.3,
+      1.15,
+      1.05
+    ],
+    "flowers": {
+      "startDay": 58,
+      "endDay": 70,
+      "needsBees": "no",
+      "nectar": 0,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "support",
+        "target": [
+          "pole-bean"
+        ],
+        "evidence": "traditional",
+        "note": "Beans climb the stalks. Let the corn reach knee height first, or the vines pull it over.",
+        "url": "https://ojs.ethnobiology.org/index.php/ebl/article/view/721"
+      },
+      {
+        "job": "shade",
+        "target": [
+          "lettuce"
+        ],
+        "evidence": "traditional",
+        "note": "Shade cloth kept summer lettuce less bitter in a trial. Tall corn can do that job, but was not tested.",
+        "url": "https://sites.udel.edu/weeklycropupdate/?p=19864"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Sow a block of at least four short rows, so the wind can carry the pollen around.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 150,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#5f9a3f",
+      "flower": "#e6d08a",
+      "fruit": "#f2d23c"
+    }
+  },
+  "bush-bean": {
+    "heightIn": 18,
+    "spreadIn": 14,
+    "spacingIn": 6,
+    "rowIn": 18,
+    "habit": "bush",
+    "daysToFullSize": 45,
+    "growth": "fast-early",
+    "density": 0.65,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.25,
+    "plantsPerPot": 4,
+    "kc": [
+      0.5,
+      1.05,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 38,
+      "endDay": 60,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Big seeds, warm soil, up in a week. They do not like being moved.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 150,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#4f9a3f",
+      "flower": "#f3eef5",
+      "fruit": "#5aa832"
+    }
+  },
+  "pole-bean": {
+    "heightIn": 78,
+    "spreadIn": 16,
+    "spacingIn": 6,
+    "rowIn": 36,
+    "habit": "climber",
+    "daysToFullSize": 60,
+    "growth": "steady",
+    "density": 0.7,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      1.15,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 45,
+      "endDay": 100,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Sow right at the foot of the trellis once the soil is warm.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#3f8a3a",
+      "flower": "#f3eef5",
+      "fruit": "#4f9a3a"
+    }
+  },
+  "pea": {
+    "heightIn": 48,
+    "spreadIn": 10,
+    "spacingIn": 4,
+    "rowIn": 24,
+    "habit": "climber",
+    "daysToFullSize": 55,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": true,
+    "rootDepthIn": 24,
+    "minSoilDepthIn": 8,
+    "minGallons": 0.6,
+    "plantsPerPot": 8,
+    "kc": [
+      0.5,
+      1.15,
+      1.1
+    ],
+    "flowers": {
+      "startDay": 48,
+      "endDay": 66,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Likes cold soil and a string to climb. Sow as soon as the ground can be worked.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#6fae5a",
+      "flower": "#f6f3ec",
+      "fruit": "#8cc63c"
+    }
+  },
+  "fava-bean": {
+    "heightIn": 36,
+    "spreadIn": 14,
+    "spacingIn": 8,
+    "rowIn": 18,
+    "habit": "upright",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 10,
+    "minGallons": 2.25,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      1.15,
+      1.1
+    ],
+    "flowers": {
+      "startDay": 42,
+      "endDay": 68,
+      "needsBees": "helps",
+      "nectar": 2,
+      "pollen": 2,
+      "feeds": [
+        "bumble-bees",
+        "honey-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "nitrogen",
+        "target": "next-crop",
+        "evidence": "tested",
+        "note": "Fixes a lot of its own nitrogen. Dig the plants in after picking to feed what comes next.",
+        "url": "https://pubs.nmsu.edu/_a/A129/"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Sow as early as peas. It wants to finish before real heat.",
+      "seedPacketUsd": 5,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#7f9f7a",
+      "flower": "#f2efe9",
+      "fruit": "#7fa85a"
+    }
+  },
+  "asparagus": {
+    "heightIn": 54,
+    "spreadIn": 30,
+    "spacingIn": 15,
+    "rowIn": 42,
+    "habit": "upright",
+    "daysToFullSize": 900,
+    "growth": "late",
+    "density": 0.4,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 47,
+    "minSoilDepthIn": 15,
+    "minGallons": 10,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      0.95,
+      0.3
+    ],
+    "flowers": {
+      "startDay": "06-05",
+      "endDay": "07-10",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "division-or-set",
+      "why": "One year old crowns save a year of waiting. Expect a real harvest in the third spring.",
+      "seedPacketUsd": 5,
+      "seedsPerPacket": 30,
+      "storePlantUsd": 2.5
+    },
+    "color": {
+      "leaf": "#7da85a",
+      "flower": "#e4e0a0",
+      "fruit": null
+    }
+  },
+  "rhubarb": {
+    "heightIn": 30,
+    "spreadIn": 40,
+    "spacingIn": 36,
+    "rowIn": 48,
+    "habit": "clump",
+    "daysToFullSize": 800,
+    "growth": "steady",
+    "density": 0.85,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 30,
+    "minSoilDepthIn": 15,
+    "minGallons": 20,
+    "plantsPerPot": 0,
+    "kc": [
+      0.5,
+      0.95,
+      0.75
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "division-or-set",
+      "why": "A crown or a chunk from a neighbor. Seedlings vary and take an extra year.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 10
+    },
+    "color": {
+      "leaf": "#4f8a3f",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "strawberry": {
+    "heightIn": 8,
+    "spreadIn": 16,
+    "spacingIn": 12,
+    "rowIn": 36,
+    "habit": "mat",
+    "daysToFullSize": 90,
+    "growth": "steady",
+    "density": 0.7,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 8,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.4,
+      0.85,
+      0.75
+    ],
+    "flowers": {
+      "startDay": "05-01",
+      "endDay": "05-28",
+      "needsBees": "helps",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "native-bees",
+        "honey-bees",
+        "hoverflies"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Bare root bundles are cheapest in early spring. Potted plants are foolproof, but cost more.",
+      "seedPacketUsd": 5,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 1.25
+    },
+    "color": {
+      "leaf": "#4a8f3f",
+      "flower": "#fbfaf3",
+      "fruit": "#e5383b"
+    }
+  },
+  "raspberry": {
+    "heightIn": 60,
+    "spreadIn": 30,
+    "spacingIn": 24,
+    "rowIn": 80,
+    "habit": "upright",
+    "daysToFullSize": 450,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 22,
+    "minSoilDepthIn": 12,
+    "minGallons": 10,
+    "plantsPerPot": 0,
+    "kc": [
+      0.3,
+      1.05,
+      0.5
+    ],
+    "flowers": {
+      "startDay": "05-25",
+      "endDay": "06-18",
+      "needsBees": "yes",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Buy certified virus free canes. Free ones from over the fence often bring disease along.",
+      "seedPacketUsd": 0,
+      "seedsPerPacket": 0,
+      "storePlantUsd": 12
+    },
+    "color": {
+      "leaf": "#5f9a50",
+      "flower": "#f7f5ee",
+      "fruit": "#c21f5b"
+    }
+  },
+  "blueberry": {
+    "heightIn": 60,
+    "spreadIn": 54,
+    "spacingIn": 48,
+    "rowIn": 96,
+    "habit": "tree-form",
+    "daysToFullSize": 2000,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 15,
+    "minGallons": 12,
+    "plantsPerPot": 0,
+    "kc": [
+      0.3,
+      1.05,
+      0.5
+    ],
+    "flowers": {
+      "startDay": "05-01",
+      "endDay": "05-22",
+      "needsBees": "yes",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees",
+        "native-bees",
+        "honey-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "Buy two kinds that bloom together, three years old. They need sour soil from day one.",
+      "seedPacketUsd": 0,
+      "seedsPerPacket": 0,
+      "storePlantUsd": 25
+    },
+    "color": {
+      "leaf": "#5f8f5a",
+      "flower": "#f6efe6",
+      "fruit": "#4b5ea8"
+    }
+  },
+  "basil": {
+    "heightIn": 20,
+    "spreadIn": 14,
+    "spacingIn": 10,
+    "rowIn": 18,
+    "habit": "bush",
+    "daysToFullSize": 50,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.5,
+    "plantsPerPot": 3,
+    "kc": [
+      0.6,
+      1.05,
+      0.95
+    ],
+    "flowers": {
+      "startDay": 50,
+      "endDay": 120,
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "bumble-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "tomato"
+        ],
+        "evidence": "tested",
+        "note": "Basil among tomatoes cut thrips in field and greenhouse studies. Better flavor is folklore.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "pollination",
+        "target": [
+          "pepper"
+        ],
+        "evidence": "tested",
+        "note": "Left to flower, basil drew more bees to peppers in a field trial, and the fruits grew heavier.",
+        "url": "https://doi.org/10.1007/s10841-015-9768-3"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "One store pot is often a dozen seedlings. Split it and you have a row.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#3d9a4b",
+      "flower": "#f4f0f6",
+      "fruit": null
+    }
+  },
+  "cilantro": {
+    "heightIn": 18,
+    "spreadIn": 10,
+    "spacingIn": 4,
+    "rowIn": 12,
+    "habit": "clump",
+    "daysToFullSize": 45,
+    "growth": "fast-early",
+    "density": 0.45,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 0.6,
+    "plantsPerPot": 7,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": {
+      "startDay": 48,
+      "endDay": 72,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "hoverflies",
+        "parasitic-wasps",
+        "native-bees",
+        "honey-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Open flowers feed hoverflies and tiny wasps. No trial shows fewer pests beside it.",
+        "url": "https://extension.oregonstate.edu/sites/default/files/documents/pnw550.pdf"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Bolts if moved. Sow a little every two weeks and let the last row flower for the good bugs.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#5faa45",
+      "flower": "#fbf8f6",
+      "fruit": null
+    }
+  },
+  "dill": {
+    "heightIn": 38,
+    "spreadIn": 20,
+    "spacingIn": 9,
+    "rowIn": 18,
+    "habit": "upright",
+    "daysToFullSize": 55,
+    "growth": "fast-early",
+    "density": 0.3,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.5,
+    "plantsPerPot": 3,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": {
+      "startDay": 50,
+      "endDay": 80,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "hoverflies",
+        "lady-beetles",
+        "parasitic-wasps",
+        "lacewings"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "eggplant"
+        ],
+        "evidence": "tested",
+        "note": "Dill beside eggplant drew lady beetles and lacewings that ate more potato beetle eggs.",
+        "url": "https://edis.ifas.ufl.edu/publication/IN922"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Has a long taproot and hates moving. It often reseeds itself from then on.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#7fa860",
+      "flower": "#e2cf3a",
+      "fruit": null
+    }
+  },
+  "parsley": {
+    "heightIn": 14,
+    "spreadIn": 12,
+    "spacingIn": 8,
+    "rowIn": 12,
+    "habit": "clump",
+    "daysToFullSize": 70,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.7,
+      1.05,
+      0.95
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Seed can sulk for a month. One or two store plants cover most kitchens.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#2f8a3a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "chives": {
+    "heightIn": 13,
+    "spreadIn": 13,
+    "spacingIn": 8,
+    "rowIn": 12,
+    "habit": "clump",
+    "daysToFullSize": 300,
+    "growth": "steady",
+    "density": 0.45,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 10,
+    "minSoilDepthIn": 6,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.7,
+      1.0,
+      0.95
+    ],
+    "flowers": {
+      "startDay": "05-12",
+      "endDay": "06-10",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "One clump lasts for years and can be split. Ask a neighbor first.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#5f9f5a",
+      "flower": "#a77bc4",
+      "fruit": null
+    }
+  },
+  "mint": {
+    "heightIn": 20,
+    "spreadIn": 24,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "mat",
+    "daysToFullSize": 110,
+    "growth": "fast-early",
+    "density": 0.75,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.6,
+      1.15,
+      1.1
+    ],
+    "flowers": {
+      "startDay": "07-05",
+      "endDay": "08-31",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "hoverflies"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Buy one you have smelled, and keep it in a pot. Seed never matches the scent you want.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#3fa86a",
+      "flower": "#c9b3dd",
+      "fruit": null
+    }
+  },
+  "oregano": {
+    "heightIn": 18,
+    "spreadIn": 18,
+    "spacingIn": 12,
+    "rowIn": 18,
+    "habit": "mat",
+    "daysToFullSize": 150,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.4,
+      0.65,
+      0.55
+    ],
+    "flowers": {
+      "startDay": "07-05",
+      "endDay": "09-05",
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "Flavor varies a lot from seed. Rub a leaf at the store and buy the one you like.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#6f8f3f",
+      "flower": "#e6d3e4",
+      "fruit": null
+    }
+  },
+  "rosemary": {
+    "heightIn": 28,
+    "spreadIn": 24,
+    "spacingIn": 24,
+    "rowIn": 36,
+    "habit": "bush",
+    "daysToFullSize": 700,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 4,
+    "plantsPerPot": 1,
+    "kc": [
+      0.4,
+      0.6,
+      0.5
+    ],
+    "flowers": null,
+    "helps": [],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "Very slow and patchy from seed. Buy a plant and bring it in for winter where it freezes hard.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#5a7a6a",
+      "flower": null,
+      "fruit": null
+    }
+  },
+  "sage": {
+    "heightIn": 24,
+    "spreadIn": 28,
+    "spacingIn": 20,
+    "rowIn": 24,
+    "habit": "bush",
+    "daysToFullSize": 400,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 3.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.4,
+      0.65,
+      0.55
+    ],
+    "flowers": {
+      "startDay": "05-28",
+      "endDay": "06-25",
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees",
+        "honey-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "brussels-sprouts"
+        ],
+        "evidence": "tested",
+        "note": "Cut diamondback moths on sprouts, but only in a greenhouse trial.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "One plant is plenty, and it lives for years.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#8fa89a",
+      "flower": "#8f7fc4",
+      "fruit": null
+    }
+  },
+  "thyme": {
+    "heightIn": 10,
+    "spreadIn": 12,
+    "spacingIn": 10,
+    "rowIn": 16,
+    "habit": "mat",
+    "daysToFullSize": 330,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 10,
+    "minSoilDepthIn": 6,
+    "minGallons": 1,
+    "plantsPerPot": 3,
+    "kc": [
+      0.4,
+      0.6,
+      0.5
+    ],
+    "flowers": {
+      "startDay": "06-01",
+      "endDay": "07-05",
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "broccoli"
+        ],
+        "evidence": "tested",
+        "note": "Thyme cut cabbageworm and looper damage on broccoli in one farm study.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "repel",
+        "target": [
+          "brussels-sprouts"
+        ],
+        "evidence": "tested",
+        "note": "Cut diamondback moths on sprouts, but only in a greenhouse trial.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "Seed is like dust and slow. A store plant spreads into a mat in its second year.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#7f956a",
+      "flower": "#d9b9dd",
+      "fruit": null
+    }
+  },
+  "borage": {
+    "heightIn": 26,
+    "spreadIn": 20,
+    "spacingIn": 17,
+    "rowIn": 24,
+    "habit": "bush",
+    "daysToFullSize": 55,
+    "growth": "fast-early",
+    "density": 0.6,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 4,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      1.0,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 50,
+      "endDay": 110,
+      "needsBees": "no",
+      "nectar": 3,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "pollination",
+        "target": [
+          "strawberry"
+        ],
+        "evidence": "tested",
+        "note": "Strawberries beside borage gave about a third more fruit in home garden trials.",
+        "url": "https://doi.org/10.1111/een.12880"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Drop a few seeds in place once. It comes back on its own for years.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#7f9f7f",
+      "flower": "#4a7fd4",
+      "fruit": null
+    }
+  },
+  "calendula": {
+    "heightIn": 18,
+    "spreadIn": 14,
+    "spacingIn": 10,
+    "rowIn": 12,
+    "habit": "bush",
+    "daysToFullSize": 50,
+    "growth": "steady",
+    "density": 0.55,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 2,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 50,
+      "endDay": 140,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "native-bees",
+        "hoverflies",
+        "honey-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Grown to feed bees and hoverflies. No trial shows fewer pests beside it.",
+        "url": "https://extension.oregonstate.edu/sites/default/files/documents/12846/companion-herbs-flowers.pdf"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Big curly seeds, hard to get wrong. Shrugs off light frost.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#6f9f4f",
+      "flower": "#f5a623",
+      "fruit": null
+    }
+  },
+  "marigold": {
+    "heightIn": 11,
+    "spreadIn": 10,
+    "spacingIn": 9,
+    "rowIn": 12,
+    "habit": "bush",
+    "daysToFullSize": 50,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 10,
+    "minSoilDepthIn": 6,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 45,
+      "endDay": 145,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "hoverflies",
+        "butterflies"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "tomato"
+        ],
+        "evidence": "tested",
+        "note": "French marigolds among tomatoes slowed whitefly in greenhouse trials.",
+        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0213071"
+      },
+      {
+        "job": "repel",
+        "target": [
+          "zucchini"
+        ],
+        "evidence": "tested",
+        "note": "Squash bug and cucumber beetle damage fell beside marigolds in one small trial.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "repel",
+        "target": [
+          "cabbage"
+        ],
+        "evidence": "tested",
+        "note": "Cabbageworms and loopers were fewer on cabbage beside marigolds in one farm study.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "A six pack is already in bloom and costs about what seed and potting mix do.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#4f7f3a",
+      "flower": "#f28c1c",
+      "fruit": null
+    }
+  },
+  "nasturtium": {
+    "heightIn": 14,
+    "spreadIn": 22,
+    "spacingIn": 12,
+    "rowIn": 18,
+    "habit": "sprawler",
+    "daysToFullSize": 50,
+    "growth": "steady",
+    "density": 0.65,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": false,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 50,
+      "endDay": 130,
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees",
+        "hummingbirds",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "zucchini"
+        ],
+        "evidence": "tested",
+        "note": "Squash bugs and cucumber beetles did less damage beside nasturtium in one small trial.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "repel",
+        "target": [
+          "broccoli",
+          "cabbage"
+        ],
+        "evidence": "tested",
+        "note": "Cabbageworm and looper damage fell beside nasturtium in one farm study.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "repel",
+        "target": [
+          "winter-squash",
+          "pumpkin"
+        ],
+        "evidence": "traditional",
+        "note": "Said to keep squash bugs away. The trials were on summer squash.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Pea sized seeds kids can plant. Poor soil gives more flowers and fewer leaves.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#6faa5a",
+      "flower": "#e8542a",
+      "fruit": null
+    }
+  },
+  "cosmos": {
+    "heightIn": 40,
+    "spreadIn": 24,
+    "spacingIn": 12,
+    "rowIn": 24,
+    "habit": "upright",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.35,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      0.9,
+      0.75
+    ],
+    "flowers": {
+      "startDay": 58,
+      "endDay": 135,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "hoverflies",
+        "lacewings",
+        "butterflies"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Open flowers feed lacewings and hoverflies. No trial shows fewer pests beside it.",
+        "url": "https://hgic.clemson.edu/attracting-beneficial-insects/"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Scatter it in warm soil and step back. Rich soil only makes it floppy.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#6fa05a",
+      "flower": "#e88bc4",
+      "fruit": null
+    }
+  },
+  "zinnia": {
+    "heightIn": 32,
+    "spreadIn": 12,
+    "spacingIn": 10,
+    "rowIn": 16,
+    "habit": "upright",
+    "daysToFullSize": 62,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 2,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 58,
+      "endDay": 135,
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "butterflies",
+        "bumble-bees",
+        "hummingbirds",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Single kinds feed hoverflies and small wasps. No trial shows fewer pests beside it.",
+        "url": "https://hgic.clemson.edu/attracting-beneficial-insects/"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Up in five days in warm soil. Sow where it will stay.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#5f9a45",
+      "flower": "#e0457b",
+      "fruit": null
+    }
+  },
+  "sunflower": {
+    "heightIn": 72,
+    "spreadIn": 22,
+    "spacingIn": 18,
+    "rowIn": 30,
+    "habit": "upright",
+    "daysToFullSize": 65,
+    "growth": "steady",
+    "density": 0.45,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 31,
+    "minSoilDepthIn": 12,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.35,
+      1.1,
+      0.35
+    ],
+    "flowers": {
+      "startDay": 60,
+      "endDay": 85,
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees",
+        "lady-beetles"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "pepper"
+        ],
+        "evidence": "tested",
+        "note": "Sunflower borders raised the tiny bugs that eat thrips in pepper fields.",
+        "url": "https://edis.ifas.ufl.edu/publication/IN922"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Push a seed an inch down and guard it from squirrels. It hates being moved.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#5f8f3f",
+      "flower": "#f2c418",
+      "fruit": null
+    }
+  },
+  "sweet-alyssum": {
+    "heightIn": 6,
+    "spreadIn": 10,
+    "spacingIn": 6,
+    "rowIn": 8,
+    "habit": "mat",
+    "daysToFullSize": 45,
+    "growth": "fast-early",
+    "density": 0.6,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 8,
+    "minSoilDepthIn": 6,
+    "minGallons": 0.5,
+    "plantsPerPot": 4,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 42,
+      "endDay": 135,
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "hoverflies",
+        "parasitic-wasps",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "lettuce"
+        ],
+        "evidence": "tested",
+        "note": "Hoverflies fed by alyssum ate the aphids on lettuce in field trials.",
+        "url": "https://www.ucdavis.edu/news/aphid-relief-sweet-alyssum"
+      },
+      {
+        "job": "predators",
+        "target": [
+          "zucchini"
+        ],
+        "evidence": "tested",
+        "note": "With squash it raised the enemies of aphids, and yields a little, in one study.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Tiny seed. A six pack is in flower from the first day.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 300,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#7fa85f",
+      "flower": "#f6f2fb",
+      "fruit": null
+    }
+  },
+  "bee-balm": {
+    "heightIn": 38,
+    "spreadIn": 28,
+    "spacingIn": 20,
+    "rowIn": 24,
+    "habit": "clump",
+    "daysToFullSize": 330,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 10,
+    "minGallons": 3.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      1.0,
+      0.8
+    ],
+    "flowers": {
+      "startDay": "07-01",
+      "endDay": "08-20",
+      "needsBees": "no",
+      "nectar": 3,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees",
+        "native-bees",
+        "butterflies",
+        "hummingbirds"
+      ]
+    },
+    "helps": [
+      {
+        "job": "pollination",
+        "target": [
+          "tomato",
+          "pepper",
+          "eggplant",
+          "zucchini"
+        ],
+        "evidence": "traditional",
+        "note": "Bumble bees work it for weeks. No trial has measured bigger harvests beside it.",
+        "url": "https://plants.ces.ncsu.edu/plants/monarda-didyma/"
+      }
+    ],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Easy to split and easy to share. Named kinds resist mildew better than seedlings.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 12
+    },
+    "color": {
+      "leaf": "#4f8a50",
+      "flower": "#cf2f45",
+      "fruit": null
+    },
+    "new": true
+  },
+  "echinacea": {
+    "heightIn": 36,
+    "spreadIn": 20,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "clump",
+    "daysToFullSize": 360,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 18,
+    "minSoilDepthIn": 10,
+    "minGallons": 3.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      0.9,
+      0.7
+    ],
+    "flowers": {
+      "startDay": "06-25",
+      "endDay": "08-25",
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 2,
+      "feeds": [
+        "bumble-bees",
+        "honey-bees",
+        "native-bees",
+        "butterflies",
+        "hoverflies"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Flowers feed lady beetles, lacewings and small wasps. Not tested beside vegetables.",
+        "url": "https://hgic.clemson.edu/attracting-beneficial-insects/"
+      }
+    ],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "Seed seldom flowers the first year. A potted plant does.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 12
+    },
+    "color": {
+      "leaf": "#4f7f45",
+      "flower": "#c9679f",
+      "fruit": null
+    },
+    "new": true
+  },
+  "black-eyed-susan": {
+    "heightIn": 28,
+    "spreadIn": 16,
+    "spacingIn": 14,
+    "rowIn": 18,
+    "habit": "clump",
+    "daysToFullSize": 150,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.5,
+      0.9,
+      0.7
+    ],
+    "flowers": {
+      "startDay": "06-25",
+      "endDay": "09-10",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "native-bees",
+        "honey-bees",
+        "butterflies",
+        "hoverflies"
+      ]
+    },
+    "helps": [
+      {
+        "job": "pollination",
+        "target": [
+          "cucumber",
+          "zucchini",
+          "pepper"
+        ],
+        "evidence": "traditional",
+        "note": "Small native bees feed here in midsummer. No trial has measured bigger harvests beside it.",
+        "url": "https://plants.ces.ncsu.edu/plants/rudbeckia-hirta/"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Started early it blooms the same year, and then it reseeds itself.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 10
+    },
+    "color": {
+      "leaf": "#5f8f4f",
+      "flower": "#f2b41c",
+      "fruit": null
+    },
+    "new": true
+  },
+  "yarrow": {
+    "heightIn": 28,
+    "spreadIn": 26,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "mat",
+    "daysToFullSize": 200,
+    "growth": "steady",
+    "density": 0.5,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.4,
+      0.75,
+      0.6
+    ],
+    "flowers": {
+      "startDay": "06-10",
+      "endDay": "08-31",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "hoverflies",
+        "lady-beetles",
+        "parasitic-wasps",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Feeds lady beetles and small wasps, yet did little against squash bugs in a farm trial.",
+        "url": "https://projects.sare.org/project-reports/os13-080/"
+      }
+    ],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Spreads by runners, so one plant is enough. Keep it at the edge.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 100,
+      "storePlantUsd": 10
+    },
+    "color": {
+      "leaf": "#7f9a78",
+      "flower": "#f4efe2",
+      "fruit": null
+    },
+    "new": true
+  },
+  "lavender": {
+    "heightIn": 24,
+    "spreadIn": 28,
+    "spacingIn": 20,
+    "rowIn": 36,
+    "habit": "bush",
+    "daysToFullSize": 700,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 16,
+    "minSoilDepthIn": 10,
+    "minGallons": 3.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.4,
+      0.6,
+      0.5
+    ],
+    "flowers": {
+      "startDay": "06-15",
+      "endDay": "07-25",
+      "needsBees": "no",
+      "nectar": 3,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "butterflies",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "pollination",
+        "target": [
+          "cucumber",
+          "zucchini",
+          "tomato"
+        ],
+        "evidence": "traditional",
+        "note": "Busy with bees in early summer. No trial has measured bigger harvests beside it.",
+        "url": "https://plants.ces.ncsu.edu/plants/lavandula-angustifolia/"
+      }
+    ],
+    "startFrom": {
+      "best": "store-plant",
+      "beginner": "store-plant",
+      "why": "Seed is slow and mixed. Buy a hardy English kind and plant it high and dry.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 10
+    },
+    "color": {
+      "leaf": "#8fa396",
+      "flower": "#8f79c9",
+      "fruit": null
+    },
+    "new": true
+  },
+  "phacelia": {
+    "heightIn": 32,
+    "spreadIn": 14,
+    "spacingIn": 8,
+    "rowIn": 12,
+    "habit": "upright",
+    "daysToFullSize": 50,
+    "growth": "fast-early",
+    "density": 0.5,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 1,
+    "plantsPerPot": 3,
+    "kc": [
+      0.5,
+      1.0,
+      0.6
+    ],
+    "flowers": {
+      "startDay": 48,
+      "endDay": 85,
+      "needsBees": "no",
+      "nectar": 3,
+      "pollen": 3,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees",
+        "hoverflies",
+        "parasitic-wasps"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "tested",
+        "note": "Strips beside grain brought in more hoverflies. The drop in aphids was mixed.",
+        "url": "https://doi.org/10.1093/jee/89.4.832"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Cheap seed, up fast. Rake it in and keep it dark, because light stops it sprouting.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#7f9f7a",
+      "flower": "#8f86d0",
+      "fruit": null
+    },
+    "new": true
+  },
+  "buckwheat": {
+    "heightIn": 32,
+    "spreadIn": 10,
+    "spacingIn": 4,
+    "rowIn": 7,
+    "habit": "upright",
+    "daysToFullSize": 35,
+    "growth": "fast-early",
+    "density": 0.7,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 10,
+    "minSoilDepthIn": 6,
+    "minGallons": 0.5,
+    "plantsPerPot": 0,
+    "kc": [
+      0.35,
+      1.1,
+      0.35
+    ],
+    "flowers": {
+      "startDay": 25,
+      "endDay": 65,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "hoverflies",
+        "parasitic-wasps",
+        "lady-beetles"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "sweet-corn"
+        ],
+        "evidence": "tested",
+        "note": "Flowering buckwheat in corn raised the insects that eat corn earworm.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      },
+      {
+        "job": "ground-cover",
+        "target": [
+          "zucchini"
+        ],
+        "evidence": "tested",
+        "note": "Grown between squash rows, it cut whiteflies and aphids in field trials.",
+        "url": "https://edis.ifas.ufl.edu/publication/IN922"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Sold by the bag as a cover crop. In flower in about four weeks. Cut it before it sets seed.",
+      "seedPacketUsd": 5,
+      "seedsPerPacket": 2000,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#6faa4f",
+      "flower": "#f8f2ee",
+      "fruit": null
+    },
+    "new": true
+  },
+  "crimson-clover": {
+    "heightIn": 18,
+    "spreadIn": 10,
+    "spacingIn": 4,
+    "rowIn": 7,
+    "habit": "mat",
+    "daysToFullSize": 75,
+    "growth": "steady",
+    "density": 0.8,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 24,
+    "minSoilDepthIn": 6,
+    "minGallons": 0.5,
+    "plantsPerPot": 0,
+    "kc": [
+      0.4,
+      1.15,
+      1.1
+    ],
+    "flowers": {
+      "startDay": 75,
+      "endDay": 105,
+      "needsBees": "no",
+      "nectar": 3,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees",
+        "lady-beetles"
+      ]
+    },
+    "helps": [
+      {
+        "job": "nitrogen",
+        "target": "next-crop",
+        "evidence": "tested",
+        "note": "Cut and dug in at bloom, it feeds the next crop. Little reaches its neighbors before then.",
+        "url": "https://www.sare.org/publications/managing-cover-crops-profitably/legume-cover-crops/crimson-clover/"
+      },
+      {
+        "job": "ground-cover",
+        "target": [
+          "broccoli"
+        ],
+        "evidence": "tested",
+        "note": "Grown under broccoli, it raised the number of hunting spiders in a trial.",
+        "url": "https://www.ncat.org/wp-content/uploads/2025/12/companion-planting.pdf"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Broadcast it on bare soil and rake. Cut it at full bloom to feed the next crop.",
+      "seedPacketUsd": 5,
+      "seedsPerPacket": 2000,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#5f9a45",
+      "flower": "#c2283f",
+      "fruit": null
+    },
+    "new": true
+  },
+  "snapdragon": {
+    "heightIn": 26,
+    "spreadIn": 10,
+    "spacingIn": 9,
+    "rowIn": 12,
+    "habit": "upright",
+    "daysToFullSize": 70,
+    "growth": "steady",
+    "density": 0.4,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": true,
+    "rootDepthIn": 12,
+    "minSoilDepthIn": 8,
+    "minGallons": 1.25,
+    "plantsPerPot": 3,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 30,
+      "endDay": 140,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Seed takes ten weeks indoors. A pack gives color from the start.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 1
+    },
+    "color": {
+      "leaf": "#4f8a45",
+      "flower": "#e86a8f",
+      "fruit": null
+    },
+    "new": true
+  },
+  "sweet-pea": {
+    "heightIn": 66,
+    "spreadIn": 16,
+    "spacingIn": 6,
+    "rowIn": 24,
+    "habit": "climber",
+    "daysToFullSize": 70,
+    "growth": "steady",
+    "density": 0.45,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": true,
+    "rootDepthIn": 18,
+    "minSoilDepthIn": 10,
+    "minGallons": 1,
+    "plantsPerPot": 4,
+    "kc": [
+      0.5,
+      1.05,
+      0.9
+    ],
+    "flowers": {
+      "startDay": 65,
+      "endDay": 105,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "bumble-bees"
+      ]
+    },
+    "helps": [],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Soak, then sow as early as garden peas. Pretty, but every part is poisonous to eat.",
+      "seedPacketUsd": 4,
+      "seedsPerPacket": 50,
+      "storePlantUsd": 0
+    },
+    "color": {
+      "leaf": "#6fa06a",
+      "flower": "#d98ac0",
+      "fruit": null
+    },
+    "new": true
+  },
+  "lemon-balm": {
+    "heightIn": 22,
+    "spreadIn": 24,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "clump",
+    "daysToFullSize": 140,
+    "growth": "fast-early",
+    "density": 0.65,
+    "sunHours": {
+      "min": 4,
+      "good": 6
+    },
+    "shadeGain": true,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      1.0,
+      0.85
+    ],
+    "flowers": {
+      "startDay": "06-25",
+      "endDay": "08-25",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "native-bees",
+        "bumble-bees",
+        "hoverflies"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Flowers feed hoverflies and small wasps. Not tested beside vegetables.",
+        "url": "https://hgic.clemson.edu/attracting-beneficial-insects/"
+      }
+    ],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Split a clump or buy one. Cut it before it seeds, or you will have hundreds.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#7fb84f",
+      "flower": "#fbf8ee",
+      "fruit": null
+    },
+    "new": true
+  },
+  "chamomile": {
+    "heightIn": 18,
+    "spreadIn": 10,
+    "spacingIn": 8,
+    "rowIn": 12,
+    "habit": "clump",
+    "daysToFullSize": 60,
+    "growth": "steady",
+    "density": 0.35,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 10,
+    "minSoilDepthIn": 6,
+    "minGallons": 1,
+    "plantsPerPot": 3,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": 55,
+      "endDay": 100,
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 1,
+      "feeds": [
+        "hoverflies",
+        "parasitic-wasps",
+        "lady-beetles"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Said to help cabbages and onions. It feeds hoverflies, but no garden trial was found.",
+        "url": "https://extension.oregonstate.edu/sites/default/files/documents/12846/companion-herbs-flowers.pdf"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "seed-outdoors",
+      "why": "Press the dust fine seed onto damp soil and do not cover it. It reseeds freely.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 500,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#7fa860",
+      "flower": "#fbf6e6",
+      "fruit": null
+    },
+    "new": true
+  },
+  "fennel": {
+    "heightIn": 56,
+    "spreadIn": 26,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "upright",
+    "daysToFullSize": 120,
+    "growth": "steady",
+    "density": 0.35,
+    "sunHours": {
+      "min": 6,
+      "good": 8
+    },
+    "shadeGain": false,
+    "rootDepthIn": 20,
+    "minSoilDepthIn": 12,
+    "minGallons": 5,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      1.05,
+      0.9
+    ],
+    "flowers": {
+      "startDay": "07-10",
+      "endDay": "09-05",
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 2,
+      "feeds": [
+        "parasitic-wasps",
+        "hoverflies",
+        "lady-beetles",
+        "lacewings",
+        "honey-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "predators",
+        "target": [
+          "aphids"
+        ],
+        "evidence": "traditional",
+        "note": "Flowers feed tiny wasps, lady beetles and lacewings. Not tested beside vegetables.",
+        "url": "https://hgic.clemson.edu/attracting-beneficial-insects/"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-outdoors",
+      "beginner": "store-plant",
+      "why": "This is the tall herb, not the bulb. It has a taproot, so place it once and leave it.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#8fb06a",
+      "flower": "#e0c838",
+      "fruit": null
+    },
+    "new": true
+  },
+  "hyssop": {
+    "heightIn": 22,
+    "spreadIn": 16,
+    "spacingIn": 12,
+    "rowIn": 18,
+    "habit": "bush",
+    "daysToFullSize": 350,
+    "growth": "steady",
+    "density": 0.6,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 2.5,
+    "plantsPerPot": 2,
+    "kc": [
+      0.4,
+      0.7,
+      0.6
+    ],
+    "flowers": {
+      "startDay": "06-20",
+      "endDay": "08-31",
+      "needsBees": "no",
+      "nectar": 2,
+      "pollen": 1,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "butterflies",
+        "hummingbirds"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "cabbage",
+          "broccoli"
+        ],
+        "evidence": "traditional",
+        "note": "Said to lure cabbage loopers away. No garden trial was found.",
+        "url": "https://extension.oregonstate.edu/sites/default/files/documents/12846/companion-herbs-flowers.pdf"
+      }
+    ],
+    "startFrom": {
+      "best": "seed-indoors",
+      "beginner": "store-plant",
+      "why": "Easy from seed, but one or two plants are all you need.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#5f8f5f",
+      "flower": "#6a6fc9",
+      "fruit": null
+    },
+    "new": true
+  },
+  "catnip": {
+    "heightIn": 30,
+    "spreadIn": 28,
+    "spacingIn": 18,
+    "rowIn": 24,
+    "habit": "clump",
+    "daysToFullSize": 120,
+    "growth": "fast-early",
+    "density": 0.6,
+    "sunHours": {
+      "min": 5,
+      "good": 7
+    },
+    "shadeGain": false,
+    "rootDepthIn": 14,
+    "minSoilDepthIn": 8,
+    "minGallons": 3,
+    "plantsPerPot": 1,
+    "kc": [
+      0.5,
+      0.95,
+      0.8
+    ],
+    "flowers": {
+      "startDay": "06-05",
+      "endDay": "09-05",
+      "needsBees": "no",
+      "nectar": 1,
+      "pollen": 2,
+      "feeds": [
+        "honey-bees",
+        "bumble-bees",
+        "native-bees"
+      ]
+    },
+    "helps": [
+      {
+        "job": "repel",
+        "target": [
+          "eggplant"
+        ],
+        "evidence": "traditional",
+        "note": "Said to chase flea beetles off. No trial of the living plant beside vegetables was found.",
+        "url": "https://extension.umn.edu/planting-and-growing-guides/companion-planting-home-gardens"
+      }
+    ],
+    "startFrom": {
+      "best": "division-or-set",
+      "beginner": "store-plant",
+      "why": "Buy a big one. Small plants rarely survive the cats.",
+      "seedPacketUsd": 3,
+      "seedsPerPacket": 200,
+      "storePlantUsd": 5
+    },
+    "color": {
+      "leaf": "#8fa882",
+      "flower": "#f3eef6",
+      "fruit": null
+    },
+    "new": true
+  }
+}

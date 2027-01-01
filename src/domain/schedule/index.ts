@@ -31,5 +31,3 @@ export {
   type PlantingPhases,
   type AnchorWindow,
 } from './project';
-export { tasksFor, taskId, taskSeason, type Task, type TaskKind } from './tasks';
-export { nextWindow, type WindowChoice } from './next';

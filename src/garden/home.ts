@@ -1,0 +1,100 @@
+// The built-in town, and the gardens a person can start from.
+import { eastCantonNormals } from '../domain/climate/normals';
+import { bedFromPreset, presetById, propFromPreset, PROP_PRESETS } from './catalog';
+import { newId, SCHEMA, type Bed, type Garden, type Planting, type Town } from './model';
+import { BODIES } from '../science/body';
+import { PLANTS_BY_ID } from '../domain/plants/library';
+
+/**
+ * East Canton. The weather grid sits on warmer high ground than the town's low spots: the nearest
+ * long-running station freezes about a week later in spring and earlier in fall, so the frost dates
+ * and frost odds are moved to the station's. docs/v9/research/east-canton.md has the comparison.
+ */
+let home: Town | null = null;
+export function eastCanton(): Town {
+  if (home) return home;
+  const t = eastCantonNormals();
+  const shift = (a: readonly number[]) => a.map((_, i) => a[i < 196 ? Math.max(0, i - 7) : Math.min(364, i + 8)]!);
+  home = {
+    ...t,
+    lastFrost: { p50: '04-24', p90: '05-11' },
+    firstFrost: { p50: '10-26', p10: '10-11' },
+    zone: '6b',
+    daily: { ...t.daily, pFrost32: shift(t.daily.pFrost32), pFrost28: shift(t.daily.pFrost28) },
+  };
+  return home;
+}
+
+export function emptyGarden(year: number, climate: Town = eastCanton()): Garden {
+  return { schema: SCHEMA, id: newId('g'), name: 'My garden', north: 0, year, climate, beds: [], props: [], plantings: [], done: {}, picked: [], people: 2 };
+}
+
+/** The way most people would start this plant, as a planting method. */
+export function usualMethod(plantId: string): Planting['method'] {
+  const p = PLANTS_BY_ID.get(plantId);
+  const b = BODIES[plantId];
+  const m = p?.methods;
+  if (!m) return 'direct';
+  const way = b?.startFrom.beginner ?? 'seed-outdoors';
+  if (way === 'seed-outdoors' && m.direct) return 'direct';
+  if (way === 'division-or-set' && m.plant) return 'plant';
+  if (way === 'seed-indoors' && m.indoor && m.transplant) return 'indoor';
+  if (way === 'store-plant' && m.transplant) return 'bought';
+  return m.transplant ? 'bought' : m.direct ? 'direct' : m.plant ? 'plant' : 'direct';
+}
+
+export function usualWindow(plantId: string): 'spring' | 'fall' | 'overwinter' | 'perennial' {
+  const p = PLANTS_BY_ID.get(plantId);
+  if (!p) return 'spring';
+  if (p.lifecycle === 'perennial' || p.perennial) return 'perennial';
+  if (plantId === 'garlic') return 'overwinter';
+  return 'spring';
+}
+
+export function newPlanting(plantId: string, bedId: string, x: number, y: number, w: number, l: number, year: number, more: Partial<Planting> = {}): Planting {
+  const window = usualWindow(plantId);
+  return {
+    id: newId('p'), bedId, plantId, x, y, w, l, method: usualMethod(plantId),
+    anchor: { kind: 'auto', window, season: window === 'overwinter' ? year - 1 : year, offsetDays: 0 }, ...more,
+  };
+}
+
+/** A believable backyard to look at, for anyone who wants to see the thing working first. */
+export function exampleGarden(year: number, climate: Town = eastCanton()): Garden {
+  const g = emptyGarden(year, climate);
+  g.name = 'Example backyard';
+  const bed = (preset: string, size: number, x: number, y: number, name: string, more: Partial<Bed> = {}): Bed => {
+    const b = { ...bedFromPreset(presetById(preset), size, { x, y }, newId('b'), name), ...more };
+    g.beds.push(b);
+    return b;
+  };
+  const plant = (b: Bed, id: string, x: number, y: number, w: number, l: number, more: Partial<Planting> = {}) => g.plantings.push(newPlanting(id, b.id, x, y, w, l, year, more));
+
+  const a = bed('wood-bed', 0, -66, -44, 'Salsa bed');
+  for (const x of [-36, -12, 12, 36]) plant(a, 'tomato', x, -12, 20, 20);
+  for (const x of [-39, -25]) plant(a, 'pepper', x, 13, 14, 16);
+  plant(a, 'basil', -6, 13, 22, 12);
+  plant(a, 'marigold', 13, 15, 10, 10);
+  plant(a, 'onion', 33, 13, 24, 16);
+
+  const c = bed('wood-bed', 0, 66, -44, 'Greens & roots');
+  plant(c, 'pole-bean', -4, -16, 84, 8);
+  plant(c, 'carrot', -33, 6, 24, 24);
+  plant(c, 'lettuce', -7, 6, 24, 24);
+  plant(c, 'bush-bean', 19, 6, 18, 24);
+  plant(c, 'sweet-alyssum', 38, 6, 12, 24);
+
+  const t = bed('stock-tank', 1, -84, 40, 'Squash tank');
+  plant(t, 'zucchini', 0, 0, 30, 20);
+  const p1 = bed('clay-pot', 2, -28, 36, 'Basil pot');
+  plant(p1, 'basil', 0, 0, 10, 10);
+  const p2 = bed('bucket', 0, 2, 38, 'Pepper bucket');
+  plant(p2, 'pepper', 0, 0, 9, 9);
+  const p3 = bed('grow-bag', 0, 32, 36, 'Borage bag');
+  plant(p3, 'borage', 0, 0, 12, 12);
+  const r = bed('round-tank', 0, 84, 40, 'Flowers');
+  plant(r, 'borage', -6, 0, 12, 12);
+  plant(r, 'marigold', 8, 4, 12, 16);
+  void propFromPreset; void PROP_PRESETS;
+  return g;
+}

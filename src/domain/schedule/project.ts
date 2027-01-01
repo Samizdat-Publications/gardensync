@@ -8,10 +8,9 @@
 // actual dates are out of order has no dates: plantingPhases returns null, as ops.ts refuses both.
 // Results are memoised per planting, plant and climate object; the document is immutable, so an
 // unchanged planting is the same object and costs nothing the second time.
-import { isDraft } from 'immer';
 import { toDay, type DayNum, type DayRange } from '../dates';
 import type { ClimateProfile } from '../climate/types';
-import type { Anchor, Planting } from '../doc/schema';
+import type { Anchor, Planting } from '../../garden/model';
 import type { Plant } from '../plants/schema';
 import type { Method, Reason } from './reasons';
 import { seasonOf, seasonRefs } from './seasons';
@@ -138,7 +137,6 @@ const phaseMemo = new WeakMap<Planting, WeakMap<Plant, WeakMap<object, PlantingP
  * result is shared between callers (memoised) and must not be changed.
  */
 export function plantingPhases(planting: Planting, plant: Plant, climate: ClimateProfile | null): PlantingPhases | null {
-  if (isDraft(planting) || isDraft(plant)) return computePhases(planting, plant, climate);
   let byPlant = phaseMemo.get(planting);
   if (!byPlant) phaseMemo.set(planting, (byPlant = new WeakMap()));
   let byClimate = byPlant.get(plant);
