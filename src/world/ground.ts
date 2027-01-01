@@ -74,7 +74,8 @@ export class Ground {
           float edge = smoothstep(0.46, 0.54, mask + rough * (1.0 - abs(mask * 2.0 - 1.0)));
           vec3 paint = mix(grass * mix(1.0, 0.72, smoothstep(0.1, 0.5, mask)), bark, edge);
           paint *= mix(1.0, 0.72, uWet * edge);
-          float cover = smoothstep(0.0, 0.5, uSnow) * smoothstep(0.1, 0.5, mid.b * 0.6 + big.b * 0.3 + uSnow * 0.55 - 0.12);
+          // Thin snow lies in patches with clean edges, white where it lies at all. A see-through veil of it looks like sand.
+          float cover = smoothstep(0.0, 0.05, uSnow) * smoothstep(0.66, 0.76, mid.b * 0.6 + big.b * 0.3 + fine.g * 0.12 - edge * 0.1 + uSnow * 1.3);
           paint = mix(paint, vec3(0.80, 0.87, 0.95) * (0.9 + 0.13 * mid.r), cover);
           vec3 c = inLight(paint, mix(uSun.y, max(uSun.y, 0.34), cover), getShadowMask());
           // Far off, the lawn settles into the color of the painted field behind it.

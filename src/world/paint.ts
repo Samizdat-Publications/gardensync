@@ -129,7 +129,7 @@ export function surface(o: SurfaceOptions): THREE.ShaderMaterial {
         // A little grime and bounce where the wall meets the ground.
         float low = smoothstep(0.0, uGround, vW.y);
         paint *= mix(0.62, 1.0, low * 0.7 + 0.3 * smoothstep(0.0, uGround * 0.35, vW.y));
-        float snow = smoothstep(0.0, 0.5, uSnow) * smoothstep(0.55, 0.8, n.y) * smoothstep(0.15, 0.5, drift + uSnow * 0.5);
+        float snow = smoothstep(0.0, 0.05, uSnow) * smoothstep(0.55, 0.8, n.y) * smoothstep(0.62, 0.76, drift + uSnow * 1.3);
         paint = mix(paint, vec3(0.82, 0.88, 0.95), snow);
         vec3 c = inLight(paint, mix(dot(n, uSun), max(dot(n, uSun), 0.34), snow), getShadowMask());
         gl_FragColor = vec4(c, 1.0 - uThin * 0.74);
@@ -175,7 +175,7 @@ export function soilSurface(map: THREE.Texture, straw: THREE.Texture): THREE.Sha
         paint = mix(paint, texture2D(uStraw, p * 0.4).rgb, uMulched);
         paint *= mix(1.0, 0.62, uWet);
         paint *= mix(0.55, 1.0, smoothstep(0.0, 1.0, vEdge));
-        float snow = smoothstep(0.0, 0.5, uSnow) * smoothstep(0.2, 0.55, n.g + uSnow * 0.55);
+        float snow = smoothstep(0.0, 0.05, uSnow) * smoothstep(0.74, 0.84, n.g + uSnow * 1.3); // dark soil melts first
         paint = mix(paint, vec3(0.82, 0.88, 0.95), snow);
         vec3 c = inLight(paint, mix(uSun.y, max(uSun.y, 0.34), snow), getShadowMask());
         if (uOverlayOn > 0.001) {

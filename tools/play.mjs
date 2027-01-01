@@ -1,4 +1,5 @@
 // Play the app with a script: node tools/play.mjs SCRIPT.mjs [WxH] [query] [touch]
+// It plays the dev server, or whatever address BASE names (the preview, say).
 // The script exports default async ({ page, shot, wait, at }) => {}. Pictures go to D:\AI\projects\gardensync\shots\.
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +11,7 @@ const ctx = await b.newContext({ viewport: { width, height }, hasTouch: !!touch,
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 600)); });
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message, e.stack?.split('\n').slice(1, 4).join(' | ')));
-await page.goto(`http://localhost:5199/index.html${query}`);
+await page.goto(`${process.env.BASE ?? 'http://localhost:5199/index.html'}${query}`);
 await page.waitForFunction('window.stage');
 await page.waitForTimeout(1200);
 const wait = (ms) => page.waitForTimeout(ms);

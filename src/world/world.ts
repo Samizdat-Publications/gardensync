@@ -159,7 +159,7 @@ export class World {
     const low = 1 - Math.min(1, Math.max(0, (s.alt - 8) / 34));
     shared.uLight.value.setRGB(1.2 + 0.06 * low, 1.11 - 0.09 * low, 0.93 - 0.24 * low);
     // Snow light is white, whatever the hour.
-    shared.uLight.value.lerp(new THREE.Color(1.1, 1.08, 1.04), this.sky.snow * 0.85);
+    shared.uLight.value.lerp(new THREE.Color(1.1, 1.08, 1.04), Math.min(0.75, this.sky.snow * 2.4));
     shared.uShade.value.setRGB(0.25 + 0.05 * low, 0.35 - 0.02 * low, 0.42 + 0.03 * low);
     const b = this.bounds(g);
     const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;

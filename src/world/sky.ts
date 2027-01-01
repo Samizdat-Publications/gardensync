@@ -13,7 +13,8 @@ export function skyOn(town: Town, day: DayNum): Weather {
   const fall = south ? doy < 182 : doy > 182;
   // Grass wakes slower in spring than it fades in fall.
   return {
-    snow: ease((31.5 - f) / 5) * 0.85,
+    // A cold month is painted as a snowy one, even where real snow comes and goes.
+    snow: ease((33 - f) / 3.6) * 0.85,
     dormant: ease(((fall ? 46 : 48) - f) / 12),
     leaves: fall ? ease((56 - f) / 8) * ease((f - 33) / 6) : 0,
     wet: 0,

@@ -207,13 +207,13 @@ function When() {
   const all = [...site.value.planted.values()];
   const up = all.some((p) => sizeOn(p.crop.body, p.life, d).h > 0);
   const away = Math.abs(d - t) > 2;
-  const text = !all.length || up ? (away ? `Showing ${dated(d)}` : null)
-    : all.some((p) => p.life.in > d) ? `${away || t !== today.value ? dated(d) : `Today is ${dayWords(d)}`}. Nothing is up yet.` : `${dated(d)}. Everything is finished.`;
-  if (!text) return null;
+  const bare = all.length > 0 && !up;
+  if (!bare && !away) return null;
+  const which = bare ? (away || t !== today.value ? dated(d) : `Today is ${dayWords(d)}`) : `Showing ${dated(d)}`;
   return (
-    <div class={`when${!all.length || up ? ' brief' : ''}`} data-panel>
-      <span>{text}</span>
-      {all.length > 0 && !up && <button type="button" onClick={() => showDay(highSummer.value, 1600)}>See July</button>}
+    <div class={`when${bare ? '' : ' brief'}`} data-panel>
+      <p><span>{which}{bare && '. '}</span>{bare && (all.some((p) => p.life.in > d) ? 'Nothing is up yet.' : 'Everything is finished.')}</p>
+      {bare && <button type="button" onClick={() => showDay(highSummer.value, 1600)}>See July</button>}
       {away && <button type="button" onClick={() => showDay(t)}>{t === today.value ? 'Back to today' : `Back to ${dated(t)}`}</button>}
     </div>
   );
