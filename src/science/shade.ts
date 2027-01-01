@@ -15,6 +15,8 @@ export interface Caster {
   box?: { hx: number; hy: number; rot: number };
   /** Trees have a clear trunk: canopy starts this high. */
   clear?: number;
+  /** Tall and narrow, like a caged tomato or a pole of beans: as wide at the top as in the middle. */
+  column?: boolean;
 }
 
 /** Share of light that gets past one caster along one ray from (x, y, z). */
@@ -41,6 +43,20 @@ export function passes(c: Caster, x: number, y: number, z: number, s: SunRay): n
       }
     }
     return t1 > t0 ? 1 - c.density : 1;
+  }
+  if (c.column) {
+    const f = Math.hypot(s.x, s.y);
+    if (f < 1e-6) return 1;
+    const ux = s.x / f, uy = s.y / f;
+    const gx = c.x - x, gy = c.y - y;
+    const mid = gx * ux + gy * uy;
+    const off = Math.abs(gx * uy - gy * ux);
+    if (off >= c.r) return 1;
+    const half = Math.sqrt(c.r * c.r - off * off);
+    const climb = s.z / f;
+    const from = Math.max(0, mid - half), to = Math.min(mid + half, (top - z) / climb);
+    if (to <= from) return 1;
+    return Math.pow(1 - c.density, Math.min(1, (to - from) / (2 * c.r)) * 1.25);
   }
   // A canopy is an upright egg. Light is lost in proportion to how much of it the ray crosses.
   const low = c.base + (c.clear ?? 0);

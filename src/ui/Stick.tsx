@@ -92,7 +92,7 @@ export function Stick() {
         {months.map((m, i) => (
           <g key={i}>
             <path d={`M${m.x.toFixed(1)} ${top}V${H}`} stroke="#4a3018" stroke-width="1.5" opacity=".8" />
-            <text x={m.x + (px > 2.6 ? 8 : 4)} y={top + 21} class="stick-month">{W > 900 ? m.name : W > 560 ? m.name.slice(0, 3) : m.name[0]}</text>
+            <text x={m.x + (px > 2.6 ? 8 : 4)} y={top + 21} class="stick-month">{W > 1240 ? m.name : W > 560 ? m.name.slice(0, 3) : m.name[0]}</text>
           </g>
         ))}
         {list.map((b, i) => <rect key={i} class={`band ${b.tone}`} x={X(b.from)} y={top - 1} width={Math.max(0, X(b.to) - X(b.from))} height={8} />)}

@@ -10,7 +10,7 @@ import { sizeOn, type Life } from './growth';
 import { shadeBlame, sunHoursAt, type Caster } from './shade';
 import { cap, dayWords, heightWords, hoursWords, monthWords, plural, lower, verbFor } from './words';
 
-export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun';
+export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun' | 'later-shade' | 'later-shades';
 export interface FitReason {
   code: FitCode;
   text: string;
@@ -63,7 +63,7 @@ function needed(a: Planted, b: Planted): number {
   return Math.max(2, need * 0.84);
 }
 
-interface Ctx { site: Site; casters: Map<DayNum, Caster[]>; alone: Map<string, number> }
+interface Ctx { site: Site; casters: Map<DayNum, Caster[]>; alone: Map<string, { avg: number; worst: number }> }
 const ctxMemo = new WeakMap<Site, Map<string, Ctx>>();
 /** Shared work for many trial spots: casters per day, and each neighbor's sun as things stand. */
 function context(site: Site, without: string): Ctx {
@@ -102,6 +102,16 @@ function lifeSun(one: Planted, garden: Garden, casters: (d: DayNum) => Caster[],
     if (day < worst) { worst = day; worstDay = d; }
   }
   return { avg: sum / days.length, worst, worstDay };
+}
+
+/** Enough light over the whole season, but well under what it needs by the end of it: worth a word, not a refusal. */
+const LATE = 0.75;
+/** The plant that takes the most light from this one on a day, if a plant is to blame at all. */
+function culpritAt(site: Site, ctx: Ctx, garden: Garden, one: Planted, day: DayNum, without: string): Planted | undefined {
+  const [x, y] = one.at[0]!;
+  const size = sizeOn(one.crop.body, one.life, day);
+  const blame = shadeBlame(x, y, soilDepth(one.bed) + Math.max(2, size.h * 0.62), raysOn(garden, day), castersFor(ctx, day, without));
+  return blame[0] ? site.planted.get(blame[0].id) : undefined;
 }
 
 export interface TrialOptions {
@@ -188,6 +198,9 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
       ? `By ${monthWords(light.worstDay)} the ${culprit.crop.plant.name.toLowerCase()} is ${heightWords(sizeOn(culprit.crop.body, culprit.life, light.worstDay).h)} tall and leaves this spot ${hoursWords(light.worst)} of sun.`
       : prop ? `The ${prop.name.toLowerCase()} leaves this spot ${hoursWords(light.worst)} of sun.` : `This spot gets ${hoursWords(sun)} of sun.`;
     blocks.push({ code: 'shaded', who: first ? [first.id] : [], text: `${why} ${cap(name)} needs ${hoursWords(body.sunHours.min)} or more.` });
+  } else if (light.worst < body.sunHours.min * LATE && culpritAt(site, ctx, garden, one, light.worstDay, p.id)) {
+    const c = culpritAt(site, ctx, garden, one, light.worstDay, p.id)!;
+    cautions.push({ code: 'later-shade', who: [c.planting.id], text: `Fine at first. By ${monthWords(light.worstDay)} the ${lower(c.crop.plant.name)} will stand over it at midday and leave ${hoursWords(light.worst)} of sun. The south side of the ${lower(c.crop.plant.name)} is brighter.` });
   } else if (sun < body.sunHours.good - 0.75 && !body.shadeGain) {
     cautions.push({ code: 'less-sun', who: [], text: `${hoursWords(sun)} of sun here. It will grow, but ${many} do better with ${hoursWords(body.sunHours.good)}.` });
   }
@@ -202,13 +215,15 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
       if (o.crop.body.heightIn > body.heightIn * 1.25) continue;
       const key = `${o.planting.id}|${spots.map((s) => s[0].toFixed(0) + s[1].toFixed(0)).join()}`;
       let before = ctx.alone.get(key);
-      if (before === undefined) ctx.alone.set(key, (before = lifeSun(o, garden, (d) => castersFor(ctx, d, p.id), spots).avg));
-      const after = lifeSun(o, garden, (d) => [...castersFor(ctx, d, p.id), ...plantingCasters(one, sizeOn(body, one.life, d))], spots).avg;
+      if (before === undefined) ctx.alone.set(key, (before = lifeSun(o, garden, (d) => castersFor(ctx, d, p.id), spots)));
+      const after = lifeSun(o, garden, (d) => [...castersFor(ctx, d, p.id), ...plantingCasters(one, sizeOn(body, one.life, d))], spots);
       const need = o.crop.body.sunHours.min;
       const on = plural(o.crop.plant.name);
-      if (after < need && before >= need) {
-        blocks.push({ code: 'shades', who: [o.planting.id], text: `Here it would put the ${on} in the dark: ${hoursWords(after)} of sun instead of ${hoursWords(before)}, and they need ${hoursWords(need)}.` });
-      } else if (o.crop.body.shadeGain && before - after > 0.8) {
+      if (after.avg < need && before.avg >= need) {
+        blocks.push({ code: 'shades', who: [o.planting.id], text: `Here it would put the ${on} in the dark: ${hoursWords(after.avg)} of sun instead of ${hoursWords(before.avg)}, and they need ${hoursWords(need)}.` });
+      } else if (after.worst < need * LATE && before.worst >= need * LATE) {
+        cautions.push({ code: 'later-shades', who: [o.planting.id], text: `By ${monthWords(after.worstDay)} it will stand over the ${on} at midday and leave ${hoursWords(after.worst)} of sun. The north side of the ${on} is kinder to both.` });
+      } else if (o.crop.body.shadeGain && before.avg - after.avg > 0.8) {
         goods.push({ code: 'cool-shade', who: [o.planting.id], text: `Its shade keeps the ${on} cooler in the heat.` });
       }
     }
@@ -227,7 +242,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
 
   const sunScore = Math.min(1, sun / Math.max(1, body.sunHours.good));
   const shadeBonus = body.shadeGain && sun < body.sunHours.good + 2 ? 0.1 : 0;
-  const friends = goods.filter((g) => g.code === 'friend').length, foes = cautions.filter((g) => g.code === 'foe').length;
+  const friends = goods.filter((g) => g.code === 'friend').length, foes = cautions.filter((g) => g.code === 'foe' || g.code === 'later-shade' || g.code === 'later-shades').length;
   const score = blocks.length ? 0 : Math.max(0.05, Math.min(1, 0.72 * sunScore + shadeBonus + 0.1 * Math.min(2, friends) - 0.2 * foes));
   return { ok: blocks.length === 0, sun, blocks, cautions, goods, score };
 }

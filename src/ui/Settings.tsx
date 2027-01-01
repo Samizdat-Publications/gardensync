@@ -9,6 +9,7 @@ import { fetchTown } from '../platform/town';
 import { dayWords } from '../science/words';
 import { dayFromParts } from '../domain/dates';
 import { Icon } from './parts';
+import { fromV8 } from '../platform/v8';
 import { change, dialog, garden, nextYear, open, planYear, say, step, today, undo } from './store';
 
 const md = (s: string | null) => (s ? dayWords(dayFromParts(2001, +s.slice(0, 2), +s.slice(3))) : null);
@@ -87,7 +88,9 @@ export function Settings() {
               if (!f) return;
               try {
                 if (f.size > 8e6) throw new Error('too big');
-                open(v.parse(GardenSchema, JSON.parse(await f.text())), 'opening a copy');
+                const data: unknown = JSON.parse(await f.text());
+                const old = fromV8(data);
+                open(old ? old.garden : v.parse(GardenSchema, data), 'opening a copy');
                 close();
                 say('Your garden is open.', 'good', { label: 'Undo', run: undo });
               } catch { setErr('That file is not a garden saved from here.'); }

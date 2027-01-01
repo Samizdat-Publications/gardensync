@@ -39,12 +39,15 @@ export class Art {
     t.needsUpdate = true;
     this.textures.set(name, t);
     const keep = t;
-    new THREE.ImageLoader().load(`${BASE}tex/${name}.webp`, (img) => {
-      keep.dispose();
-      keep.image = img;
-      keep.needsUpdate = true;
-      this.onLoad();
-    }, undefined, () => undefined);
+    const get = (tries: number): void => {
+      new THREE.ImageLoader().load(`${BASE}tex/${name}.webp`, (img) => {
+        keep.dispose();
+        keep.image = img;
+        keep.needsUpdate = true;
+        this.onLoad();
+      }, undefined, () => { if (tries > 0) setTimeout(() => get(tries - 1), 1500); });
+    };
+    get(3);
     return t;
   }
 

@@ -6,7 +6,7 @@ import { soilOutline, inside, rootDepth, soilGallons, WALL } from '../garden/sha
 import { planted, siteOf, type Site } from '../garden/site';
 import { allCrops, crop, type Crop } from './body';
 import { judge, type Verdict } from './fit';
-import { beeGaps, wantsBees } from './friends';
+import { beeGaps, wantsBees, APHID_PRONE } from './friends';
 import { flowerDays } from './growth';
 import { dayShort, plural } from './words';
 
@@ -202,7 +202,9 @@ export function helperIdeas(site: Site, max = 5): HelperIdea[] {
     let best: { h: (typeof jobs)[number]; who: typeof all } | null = null;
     for (const h of jobs) {
       const t = Array.isArray(h.target) ? h.target : [h.target];
-      const who = all.filter((p) => t.includes(p.crop.id));
+      const named = all.filter((p) => t.includes(p.crop.id));
+      // Flowers that feed aphid hunters help whatever aphids go for.
+      const who = named.length || !t.includes('aphids') ? named : all.filter((p) => APHID_PRONE.has(p.crop.id));
       if (who.length && (!best || (h.evidence === 'tested' && best.h.evidence !== 'tested') || (h.evidence === best.h.evidence && who.length > best.who.length))) best = { h, who };
     }
     if (!best) continue;

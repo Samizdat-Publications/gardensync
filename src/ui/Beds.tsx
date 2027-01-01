@@ -48,7 +48,7 @@ function Mine() {
     <ul class="mine">
       {[...s.beds.values()].map((b) => {
         const kinds = [...new Set((s.byBed.get(b.id) ?? []).map((p) => plural(p.crop.plant.name)))];
-        return <li key={b.id}><button type="button" aria-pressed={sel === b.id} onClick={() => { picked.value = { kind: 'bed', id: b.id }; }}><b>{b.name}</b><span>{b.shape === 'round' ? `${ftIn(b.w)} across` : `${ftIn(b.w)} by ${ftIn(b.l)}`}{kinds.length ? `. ${cap(listWords(kinds.slice(0, 4)))}${kinds.length > 4 ? ` and ${kinds.length - 4} more` : ''}` : '. Empty'}</span></button></li>;
+        return <li key={b.id}><button type="button" aria-pressed={sel === b.id} onClick={() => { picked.value = { kind: 'bed', id: b.id }; }}><b>{b.name}</b><span>{b.shape === 'round' ? `${ftIn(b.w)} across` : `${ftIn(b.w)} by ${ftIn(b.l)}`}{kinds.length ? `. ${cap(listWords(kinds.length > 4 ? [...kinds.slice(0, 3), `${kinds.length - 3} more`] : kinds))}` : '. Empty'}</span></button></li>;
       })}
       {s.garden.props.map((o) => <li key={o.id}><button type="button" aria-pressed={sel === o.id} onClick={() => { picked.value = { kind: 'prop', id: o.id }; }}><b>{o.name}</b><span>{ftIn(o.w)}{o.l > 6 ? ` by ${ftIn(o.l)}` : ''}</span></button></li>)}
     </ul>

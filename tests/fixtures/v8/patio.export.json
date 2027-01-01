@@ -1,0 +1,291 @@
+{
+  "format": "gardensync",
+  "schemaVersion": 1,
+  "exportedAt": "2027-01-01T12:00:00.000Z",
+  "app": "8.4.0",
+  "doc": {
+    "schemaVersion": 1,
+    "gardens": [
+      {
+        "id": "g1",
+        "name": "Patio",
+        "createdAt": "2027-01-01",
+        "cellCm": 30,
+        "climate": {
+          "source": "computed",
+          "place": {
+            "name": "Edinburgh",
+            "country": "United Kingdom",
+            "lat": 55.95,
+            "lon": -3.19
+          },
+          "years": [
+            1997,
+            2026
+          ],
+          "hemisphere": "north",
+          "warmestMonth": 7,
+          "frostClass": "frost",
+          "frostYearsShare": 1,
+          "lastFrost": {
+            "p50": "04-19",
+            "p90": "04-29"
+          },
+          "firstFrost": {
+            "p50": "11-03",
+            "p10": "10-22"
+          },
+          "firstHardFrost": {
+            "minus2": "11-13",
+            "minus5": "12-01"
+          },
+          "extremeMinC": -21.1,
+          "zone": "6a",
+          "monthly": {
+            "meanC": [
+              -2.9,
+              -1.1,
+              3.9,
+              10,
+              15.6,
+              20.5,
+              22.8,
+              21.9,
+              18.7,
+              12.2,
+              5.7,
+              0.5
+            ],
+            "minC": [
+              -7,
+              -6,
+              -1.3,
+              4.4,
+              10.4,
+              15.5,
+              17.9,
+              17.2,
+              13.9,
+              7.7,
+              1.7,
+              -3.1
+            ],
+            "maxC": [
+              1.3,
+              3.7,
+              9.2,
+              15.6,
+              20.9,
+              25.5,
+              27.7,
+              26.7,
+              23.5,
+              16.7,
+              9.7,
+              4.1
+            ]
+          },
+          "asOf": "2027-01-01"
+        },
+        "containers": [
+          {
+            "id": "id1",
+            "form": "vessel",
+            "kind": "pot",
+            "name": "Tomato pot",
+            "x": 40,
+            "y": 60,
+            "diameterCm": 45,
+            "litres": 40
+          },
+          {
+            "id": "id3",
+            "form": "vessel",
+            "kind": "pot",
+            "name": "Pepper pot",
+            "x": 130,
+            "y": 60,
+            "diameterCm": 35,
+            "litres": 20
+          },
+          {
+            "id": "id5",
+            "form": "vessel",
+            "kind": "pot",
+            "name": "Basil pot",
+            "x": 205,
+            "y": 60,
+            "diameterCm": 25,
+            "litres": 8
+          },
+          {
+            "id": "id7",
+            "form": "vessel",
+            "kind": "pot",
+            "name": "Mint pot",
+            "x": 265,
+            "y": 60,
+            "diameterCm": 30,
+            "litres": 12
+          },
+          {
+            "id": "id9",
+            "form": "grid",
+            "kind": "window-box",
+            "name": "Herb box",
+            "x": 20,
+            "y": 140,
+            "cols": 3,
+            "rows": 1,
+            "rotation": 0
+          },
+          {
+            "id": "id13",
+            "form": "vessel",
+            "kind": "grow-bag",
+            "name": "Salad bag",
+            "x": 200,
+            "y": 160,
+            "diameterCm": 45,
+            "litres": 40
+          }
+        ],
+        "plantings": [
+          {
+            "plantId": "tomato",
+            "count": 1,
+            "method": "transplant",
+            "id": "id2",
+            "containerId": "id1",
+            "anchor": {
+              "kind": "auto",
+              "window": "spring",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "pepper",
+            "count": 1,
+            "method": "transplant",
+            "id": "id4",
+            "containerId": "id3",
+            "anchor": {
+              "kind": "auto",
+              "window": "spring",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "basil",
+            "count": 2,
+            "method": "transplant",
+            "id": "id6",
+            "containerId": "id5",
+            "anchor": {
+              "kind": "auto",
+              "window": "spring",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "mint",
+            "count": 1,
+            "method": "plant",
+            "id": "id8",
+            "containerId": "id7",
+            "anchor": {
+              "kind": "auto",
+              "window": "perennial",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "parsley",
+            "cells": {
+              "col": 0,
+              "row": 0,
+              "w": 1,
+              "h": 1
+            },
+            "count": 4,
+            "method": "transplant",
+            "id": "id10",
+            "containerId": "id9",
+            "anchor": {
+              "kind": "auto",
+              "window": "spring",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "chives",
+            "cells": {
+              "col": 1,
+              "row": 0,
+              "w": 1,
+              "h": 1
+            },
+            "count": 4,
+            "method": "transplant",
+            "id": "id11",
+            "containerId": "id9",
+            "anchor": {
+              "kind": "auto",
+              "window": "perennial",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "thyme",
+            "cells": {
+              "col": 2,
+              "row": 0,
+              "w": 1,
+              "h": 1
+            },
+            "count": 1,
+            "method": "transplant",
+            "id": "id12",
+            "containerId": "id9",
+            "anchor": {
+              "kind": "auto",
+              "window": "perennial",
+              "season": 2027,
+              "offsetDays": 0
+            }
+          },
+          {
+            "plantId": "lettuce",
+            "count": 4,
+            "method": "direct",
+            "id": "id14",
+            "containerId": "id13",
+            "anchor": {
+              "kind": "auto",
+              "window": "spring",
+              "season": 2027,
+              "round": 0,
+              "offsetDays": 0
+            }
+          }
+        ],
+        "series": [],
+        "harvests": [],
+        "journal": [],
+        "customPlants": [],
+        "taskState": {}
+      }
+    ],
+    "settings": {
+      "units": "metric",
+      "theme": "system",
+      "activeGardenId": "g1"
+    }
+  }
+}

@@ -64,7 +64,7 @@ const BEES_SEEN: Record<string, string> = {
  * Crops aphids trouble often enough to plan for: the vegetable hosts in Wisconsin Extension's table
  * (hort.extension.wisc.edu/articles/aphids) and UC IPM's aphid page.
  */
-const APHID_PRONE = new Set(['lettuce', 'spinach', 'celery', 'pepper', 'chili-pepper', 'kale', 'collards', 'cabbage', 'broccoli', 'cauliflower', 'brussels-sprouts', 'kohlrabi', 'bok-choy', 'fava-bean']);
+export const APHID_PRONE = new Set(['lettuce', 'spinach', 'celery', 'pepper', 'chili-pepper', 'kale', 'collards', 'cabbage', 'broccoli', 'cauliflower', 'brussels-sprouts', 'kohlrabi', 'bok-choy', 'fava-bean']);
 
 /** Every link between two plantings. */
 export function between(a: Planted, b: Planted): Link[] {

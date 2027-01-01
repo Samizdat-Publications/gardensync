@@ -48,13 +48,17 @@ export interface SunRay {
   x: number;
   y: number;
   z: number;
-  /** Hours this sample stands for. */
+  /** Hours this sample stands for, with strong noon sun counted for more than weak evening sun. */
   hours: number;
 }
 
 /**
  * The day's sun as rays in plan coordinates. Light below 6 degrees is ignored: it is weak, and every
  * hedge and house on the horizon blocks it.
+ *
+ * A level leaf catches light in proportion to the sine of the sun's height, so losing the two hours
+ * round noon costs a plant far more than losing two in the evening. Each sample's hours are weighted
+ * that way and then scaled so that open ground still adds up to the real length of the day.
  */
 export function sunRays(lat: number, doy: number, north: number, step = 0.5): SunRay[] {
   const out: SunRay[] = [];
@@ -65,5 +69,7 @@ export function sunRays(lat: number, doy: number, north: number, step = 0.5): Su
     const c = Math.cos(s.alt * RAD);
     out.push({ x: Math.sin(a) * c, y: -Math.cos(a) * c, z: Math.sin(s.alt * RAD), hours: step });
   }
+  const mean = out.reduce((sum, r) => sum + r.z, 0) / Math.max(1, out.length);
+  for (const r of out) r.hours *= r.z / mean;
   return out;
 }

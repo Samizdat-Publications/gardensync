@@ -339,3 +339,26 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
 .mine b { font: 620 17px/1.25 var(--sign); }
 .mine span { color: var(--dim); font-size: 15px; line-height: 1.3; }
 .mine button[aria-pressed='true'] span { color: #cfe0da; }
+
+/* ---- The opening ---- */
+.app.intro { grid-template: 1fr var(--stick) / 1fr; grid-template-areas: 'stage' 'stick'; }
+.intro :is(.steps, .panel, .tools) { display: none; }
+.intro .stage > canvas { pointer-events: none; }
+.opening { position: absolute; inset: clamp(24px, 6.5vh, 70px) auto 20px clamp(24px, 5vw, 96px); width: min(720px, calc(100% - 48px)); display: grid; grid-template-rows: auto auto auto 1fr; gap: 14px; align-items: start; pointer-events: none; }
+.opening button { pointer-events: auto; }
+.opening h1 { font: 660 clamp(38px, 4.6vw, 66px)/1.02 var(--sign); letter-spacing: -0.015em; }
+.opening p { font-size: 19px; line-height: 1.42; max-width: 30em; }
+.opening-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+.opening-do .do { font-size: 19px; padding: 14px 24px; }
+.opening .opening-town { font-size: 17px; align-self: end; color: #fff; text-shadow: 0 1px 4px #17332d, 0 0 12px #17332d88; }
+.opening .opening-town .plain-link { color: #fff; }
+.opening .plain-link { padding: 0; }
+@media (max-width: 760px) {
+  .app.intro { grid-template: 1fr var(--stick) / 100%; grid-template-areas: 'stage' 'stick'; }
+  .opening { inset: 22px 20px 18px; width: auto; grid-template-rows: auto auto 1fr auto auto; gap: 10px; }
+  .opening h1 { font-size: 36px; }
+  .opening p { font-size: 17px; }
+  .opening-do { grid-row: 4; display: grid; }
+  .opening-do .do { padding: 15px; }
+  .opening .opening-town { grid-row: 5; }
+}

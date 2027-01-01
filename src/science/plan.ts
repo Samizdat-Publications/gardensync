@@ -49,6 +49,13 @@ export function seedsToStart(want: number): number {
   return want <= 2 ? want + 1 : Math.ceil(want * 1.25);
 }
 
+/** The sentence about planting this kind of thing, past any about raising it from seed. */
+function plantingLine(text: string, what: string): string {
+  const all = firstSentences(text, 9);
+  const key = what.split(' ').at(-1)!;
+  return all.find((t) => t.startsWith('Plant') && t.includes(key)) ?? all.find((t) => t.startsWith('Plant')) ?? all[0] ?? '';
+}
+
 interface Draft { kind: JobKind; p: Planted; day: DayNum; until: DayNum }
 
 /** Crops that need one more thing, at the point in life when they need it. `at` is days after going in. */
@@ -203,7 +210,7 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       const deep = /\{cm:[\d.]+\}(?: to \{cm:[\d.]+\})? deep/.exec(c.plant.notes.sowing)?.[0];
       return {
         title: `Sow ${many}`,
-        steps: [deep ? `Sow ${note(deep)}, a little thicker than you want them. They should end up ${spacingWords(p)}.` : s[0] ?? 'Sow where they will grow.', 'Keep the top inch damp until they come up. A board or a piece of burlap over the row helps; lift it the day you see green.'],
+        steps: [...(c.plant.support ? [`Put the ${c.plant.support} up first, so you never have to push it through roots.`] : []), deep ? `Sow ${note(deep)}, a little thicker than you want them. They should end up ${spacingWords(p)}.` : s[0] ?? 'Sow where they will grow.', 'Keep the top inch damp until they come up. A board or a piece of burlap over the row helps; lift it the day you see green.'],
         why: tender ? `The seed rots in cold soil. By ${dayWords(day)} the ground here has usually warmed up enough.` : `These like it cool. Sown by ${dayWords(until)} they finish before the real heat.`,
       };
     }
@@ -212,7 +219,7 @@ function words(kind: JobKind, c: Crop, count: number, day: DayNum, until: DayNum
       const over = ph.kind === 'overwinter';
       return {
         title: `Plant ${lower(c.plant.name) === what ? what : `${name} ${what.replace(new RegExp(`^(seed )?${name}e?s?$`), '')}`.trim()}`,
-        steps: firstSentences(c.plant.notes.sowing, 1).map(note).concat(`Space them ${spacingWords(p)} and water them in.`),
+        steps: [note(plantingLine(c.plant.notes.sowing, what))].concat(`Space them ${spacingWords(p)} and water them in.`),
         why: over ? `${cap(many)} ${/s$/.test(many) ? 'root' : 'roots'} before the ground freezes, sleep through winter, and are ready in early summer.` : 'In early, they get settled before summer.',
       };
     }

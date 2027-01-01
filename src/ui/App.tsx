@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { dayFromParts } from '../domain/dates';
+import { exampleGarden } from '../garden/home';
 import { toBed } from '../garden/shapes';
 import { FT } from '../world/paint';
 import { crop } from '../science/body';
@@ -14,7 +15,7 @@ import { Stage } from './stage';
 import { Stick } from './Stick';
 import { YearPanel, part } from './Year';
 import {
-  canRedo, canUndo, change, day, dialog, draft, dragging, fresh, garden, held, hour, picked, redo, removeThing, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
+  brought, canRedo, canUndo, doc, intro, open, planYear, say, change, day, dialog, draft, dragging, fresh, garden, held, hour, picked, redo, removeThing, saveFailed, saveNow, selectedBed, showDay, site, step, sunMap, toast, today, undo, upNext, withBed, highSummer, type StepName,
 } from './store';
 import { coldNight, now, watchWeather } from './weather-now';
 
@@ -163,6 +164,22 @@ function NextStrip() {
   );
 }
 
+/** The opening. The garden is the picture; these are the only words on it. */
+function Opening({ stage }: { stage: Stage }) {
+  const place = garden.value.climate.place;
+  return (
+    <section class="opening" data-panel>
+      <h1>See your garden before you dig it</h1>
+      <p>Build your beds and pots to the inch. Plant them where things will really thrive. Then be told what to do, week by week, all year.</p>
+      <div class="opening-do">
+        <button type="button" class="do loud" onClick={() => stage.begin()}>Build my garden</button>
+        <button type="button" class="do" onClick={() => { open(exampleGarden(planYear(), garden.value.climate), 'opening the example'); step.value = 'plants'; stage.whole(); }}>Try it with this one</button>
+      </div>
+      <p class="opening-town">Every date comes from 30 years of weather in {place?.name ?? 'your town'}. <button type="button" class="plain-link" onClick={() => { dialog.value = 'settings'; }}>Garden somewhere else?</button></p>
+    </section>
+  );
+}
+
 export function App() {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -174,7 +191,8 @@ export function App() {
     (window as unknown as { stage?: Stage }).stage = s;
     const fit = () => { const r = box.current!.getBoundingClientRect(); if (r.width && r.height) { s.world.resize(r.width, r.height); } };
     fit();
-    s.world.view.frame(s.world.focus(garden.value), true);
+    if (intro.peek()) s.opening(); else s.world.view.frame(s.world.focus(garden.value), true);
+    if (brought) say(brought.left.length ? `Your garden from the old GardenSync is here. ${brought.left.slice(0, 2).join(' ')}` : 'Your garden from the old GardenSync is here, all of it.', 'good', undefined, 12000);
     const ro = new ResizeObserver(fit);
     ro.observe(box.current!);
     setStage(s);
@@ -208,8 +226,9 @@ export function App() {
   const t = toast.value;
   const st = step.value;
   const h = held.value;
+  const start = intro.value;
   return (
-    <div class={`app step-${st}${tall.value ? ' tall' : ''}${h ? ' holding' : ''}${picked.value && !h ? ' picking' : ''}`}>
+    <div class={`app${start ? ' intro' : ''} step-${st}${tall.value ? ' tall' : ''}${h ? ' holding' : ''}${picked.value && !h ? ' picking' : ''}`}>
       <nav class="steps" data-panel aria-label="Steps">
         {STEPS.map((s) => <button type="button" key={s.id} aria-current={st === s.id ? 'page' : undefined} onClick={() => go(s.id)}>{s.label}</button>)}
       </nav>
@@ -217,10 +236,11 @@ export function App() {
         {stage && (st === 'beds' ? <BedsPanel stage={stage} /> : st === 'plants' ? <PlantsPanel stage={stage} /> : <YearPanel />)}
       </div>
       <main class="stage" ref={box}>
-        <canvas ref={canvas} aria-label={`Your garden on ${dayWords(day.value)}: ${garden.value.beds.length} beds, ${garden.value.plantings.length} plantings`} role="img" />
+        <canvas ref={canvas} aria-label={`Your garden on ${dayWords(day.value)}: ${doc.value.beds.length} beds, ${doc.value.plantings.length} plantings`} role="img" />
         {broken && <div class="broken"><h1>This browser cannot draw the garden</h1><p>It needs WebGL 2. An up to date Chrome, Edge, Firefox or Safari will work. Your saved garden is safe.</p></div>}
         {stage && <><Grips stage={stage} /><HandNote stage={stage} /></>}
-        {stage && fresh.value && st === 'beds' && !h && <p class="first-hint">Drag something onto the grass</p>}
+        {stage && start && <Opening stage={stage} />}
+        {stage && !start && fresh.value && st === 'beds' && !h && <p class="first-hint">Drag something onto the grass</p>}
         <div class="tools" data-panel>
           <button type="button" class="round" disabled={!canUndo.value} title={canUndo.value ? `Undo ${canUndo.value}` : 'Nothing to undo'} aria-label={canUndo.value ? `Undo ${canUndo.value}` : 'Undo'} onClick={undo}><Icon n="undo" /></button>
           <button type="button" class="round" disabled={!canRedo.value} title={canRedo.value ? `Redo ${canRedo.value}` : 'Nothing to redo'} aria-label={canRedo.value ? `Redo ${canRedo.value}` : 'Redo'} onClick={redo}><Icon n="redo" /></button>

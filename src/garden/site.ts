@@ -122,7 +122,8 @@ export function plantingCasters(one: Planted, size: Size): Caster[] {
     const [x, y] = toGarden(one.bed, one.planting.x, one.planting.y);
     return [{ id, x, y, base, h: size.h, r: 0, density: body.density * 0.9, box: { hx: one.planting.w / 2, hy: one.planting.l / 2, rot: one.bed.rot } }];
   }
-  return one.at.map(([x, y]) => ({ id, x, y, base, h: size.h, r: size.r, density: body.density }));
+  const column = size.h > size.r * 3.2;
+  return one.at.map(([x, y]) => ({ id, x, y, base, h: size.h, r: size.r, density: body.density, column }));
 }
 
 /** Everything that casts shade on a day. */

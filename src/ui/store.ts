@@ -3,9 +3,10 @@
 import { batch, computed, effect, signal } from '@preact/signals';
 import * as v from 'valibot';
 import { dayFromParts, isIsoDate, isoFromLocal, partsFromDay, toDay, toIso, type DayNum } from '../domain/dates';
-import { emptyGarden, setYearNow } from '../garden/home';
+import { emptyGarden, exampleGarden, setYearNow } from '../garden/home';
 import { GardenSchema, type Bed, type Garden, type Planting, type Prop } from '../garden/model';
 import { siteOf } from '../garden/site';
+import { readV8 } from '../platform/v8';
 import { judge, type Verdict } from '../science/fit';
 import { nextJob, planJobs, type Job } from '../science/plan';
 
@@ -33,13 +34,19 @@ function load(key: string): Garden | null {
     return null;
   }
 }
-const saved = typeof localStorage === 'undefined' ? null : load(KEY);
+const mine = typeof localStorage === 'undefined' ? null : load(KEY);
+/** A garden made with version 8 in this same browser opens by itself. The old save is left where it was. */
+export const brought = mine || typeof localStorage === 'undefined' ? null : readV8(localStorage);
+const saved = mine ?? brought?.garden ?? null;
 export const fresh = signal(saved === null);
 export const garden = signal<Garden>(saved ?? emptyGarden(planYear()));
 export const lastYear = signal<Garden | null>(typeof localStorage === 'undefined' ? null : load(LAST));
 /** The garden as it looks mid-drag. Never saved. */
 export const draft = signal<Garden | null>(null);
-export const doc = computed(() => draft.value ?? garden.value);
+/** The first thing a newcomer sees: somebody's garden in full summer, before any of the tools. */
+export const intro = signal(saved === null);
+const shownOff = saved === null ? ((g: Garden): Garden => ({ ...g, props: g.props.filter((p) => p.what !== 'tree') }))(exampleGarden(planYear())) : null;
+export const doc = computed(() => draft.value ?? (intro.value && shownOff ? shownOff : garden.value));
 export const site = computed(() => siteOf(doc.value));
 /** The settled garden, for anything slow enough to skip while dragging. */
 export const settled = computed(() => siteOf(garden.value));
@@ -119,6 +126,7 @@ export function open(g: Garden, label = 'opening a garden'): void {
   batch(() => {
     picked.value = null;
     held.value = null;
+    intro.value = false;
     change(label, g);
   });
 }

@@ -18,7 +18,7 @@ import { World } from '../world/world';
 import { linksOf } from '../science/friends';
 import { skyOn } from '../world/sky';
 import {
-  calm, change, day, doc, highSummer, stopGlide, draft, dragging, garden, held, hint, hour, picked, say, showDay, site, step, sunMap, withBed, withPlanting, withProp, type Held, type Pick,
+  calm, change, day, doc, highSummer, stopGlide, draft, dragging, garden, held, hint, hour, intro, picked, say, showDay, site, step, sunMap, withBed, withPlanting, withProp, type Held, type Pick,
 } from './store';
 
 interface Finger { id: number; x: number; y: number; x0: number; y0: number; touch: boolean }
@@ -70,6 +70,8 @@ export class Stage {
     this.stopAll.push(effect(() => this.sync()));
     this.stopAll.push(effect(() => { this.world.calm = calm.value; this.world.view.still = calm.value; }));
     this.stopAll.push(effect(() => { this.world.hour = hour.value; this.world.poke(); }));
+    // The opening leaves room for its words; the tools need the whole stage.
+    this.stopAll.push(effect(() => { if (!intro.value) this.world.view.inset = { left: 0, right: 0, top: 0, bottom: 0 }; }));
   }
   destroy(): void { this.stopAll.forEach((f) => f()); this.world.destroy(); }
 
@@ -646,6 +648,29 @@ export class Stage {
     const b = this.world.focus(garden.value);
     v.want = { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 - 1, yaw: v.want.yaw, pitch: 0.1, dist: Math.max(15, Math.min(38, (b.x1 - b.x0) * 0.82 + 6)) };
     this.world.poke();
+  }
+  /** The opening: at the edge of somebody's garden while spring turns into summer. */
+  opening(): void {
+    const v = this.world.view;
+    const b = this.world.focus(doc.value);
+    const wide = v.size.w / v.size.h > 1.2;
+    // Leave the sky, and on a wide screen the left side, for the words.
+    v.inset = wide ? { left: v.size.w * 0.16, right: 0, top: v.size.h * 0.3, bottom: 0 } : { left: 0, right: 0, top: v.size.h * 0.08, bottom: 0 };
+    v.want = { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 - 1, yaw: -0.2, pitch: 0.085, dist: wide ? 27 : 33 };
+    v.now = { ...v.want };
+    v.apply();
+    this.first = false;
+    if (calm.value) { day.value = highSummer.value; return; }
+    stopGlide();
+    day.value = dayFromParts(garden.value.year, 5, 14);
+    setTimeout(() => { if (intro.value) { showDay(highSummer.value, 7000); v.want.yaw = 0.02; this.world.poke(); } }, 700);
+  }
+  /** From the opening to your own bare lawn. */
+  begin(): void {
+    intro.value = false;
+    stopGlide();
+    day.value = dayFromParts(garden.value.year, 6, 12);
+    this.whole();
   }
   /** Showing off: stand in the garden while the season runs, then climb up for the plan. */
   tour(): void {
