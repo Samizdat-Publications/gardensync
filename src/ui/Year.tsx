@@ -1,20 +1,22 @@
 // The point of the whole thing: what to do, and when. The next job first, then the year by month,
 // with water, shopping and harvest worked out from the same plan.
 import { useMemo, useState } from 'preact/hooks';
-import { dayFromParts, partsFromDay, toIso, weekday, type DayNum } from '../domain/dates';
+import { dayFromParts, partsFromDay, toDay, toIso, weekday, type DayNum } from '../domain/dates';
 import type { Planting } from '../garden/model';
 import { toIcs } from '../platform/ics';
 import { crop } from '../science/body';
 import { gaps, harvestOf, amountWords, peopleMeals, type PeopleLine } from '../science/harvest';
 import { holdFor, type Job } from '../science/plan';
 import { rotationWarnings } from '../science/rotation';
+import { entryOf, totals, totalWords, type LogUnit } from '../science/log';
+import { newId } from '../garden/model';
 import { shoppingList, SHOP_GROUP_NAMES, type ShopGroup } from '../science/shopping';
 import { trial } from '../science/suggest';
 import { judge, nearestGood } from '../science/fit';
 import { newPlanting } from '../garden/home';
 import { startPatch } from '../science/suggest';
 import { normalDay, waterBeds, weekPlan } from '../science/water';
-import { cap, dayShort, dayWords, listWords, monthWords } from '../science/words';
+import { plural, cap, dayShort, dayWords, listWords, monthWords } from '../science/words';
 import { forecast } from './weather-now';
 import { printPlan } from './print';
 import { Fig, Icon, money, Plain } from './parts';
@@ -274,6 +276,51 @@ function eatWords(p: PeopleLine): string {
   if (p.enough === 'enough') return `About right for ${who}`;
   return `${cap(who)} would eat around ${amountWords(p.plantId, p.want, p.unit)}`;
 }
+/** One line to write down a picking. Crops being picked about now come first. */
+function WriteDown({ foods }: { foods: { plantId: string; name: string; unit: string; start: number; end: number }[] }) {
+  const s = settled.value, t = today.value;
+  const now = (f: { start: number; end: number }) => t >= f.start - 14 && t <= f.end + 21;
+  const list = [...foods].sort((a, b) => Number(now(b)) - Number(now(a)));
+  const [id, setId] = useState(''), [text, setText] = useState(''), [unit, setUnit] = useState<LogUnit | ''>(''), [bed, setBed] = useState(''), [bad, setBad] = useState(false);
+  const f = list.find((x) => x.plantId === id) ?? list[0]!;
+  const u: LogUnit = unit || (f.unit === 'lb' ? 'lb' : 'count');
+  const beds = [...new Set([...s.planted.values()].filter((p) => p.crop.id === f.plantId).map((p) => p.bed.id))];
+  const at = beds.length === 1 ? beds[0] : beds.includes(bed) ? bed : undefined;
+  return (
+    <form class="write-down" onSubmit={(e) => {
+      e.preventDefault();
+      const on = Math.max(dayFromParts(garden.value.year, 1, 1), Math.min(dayFromParts(garden.value.year, 12, 31), t));
+      const one = entryOf(newId('k'), f.plantId, text, u, toIso(on), at);
+      if (!one) { setBad(true); return; }
+      change('writing down a picking', { ...garden.value, picked: [...garden.value.picked, one] });
+      say(`${totalWords(f.plantId, { oz: one.oz ?? 0, count: one.count ?? 0 })}${one.count ? '' : ` of ${plural(f.name)}`} written down.`, 'good', { label: 'Undo', run: undo });
+      setText(''); setBad(false);
+    }}>
+      <h2>Picked something?</h2>
+      <label><span>What</span><select value={f.plantId} onChange={(e) => { setId(e.currentTarget.value); setUnit(''); setBed(''); }}>{list.map((x) => <option key={x.plantId} value={x.plantId}>{x.name}</option>)}</select></label>
+      {beds.length > 1 && <label><span>From</span><select value={at ?? ''} onChange={(e) => setBed(e.currentTarget.value)}><option value="">Any bed</option>{beds.map((b) => <option key={b} value={b}>{s.beds.get(b)!.name}</option>)}</select></label>}
+      <div class="write-amount">
+        <input inputMode="decimal" autoComplete="off" aria-label="How much" aria-invalid={bad} placeholder="How much" value={text} onInput={(e) => { setText(e.currentTarget.value); setBad(false); }} />
+        <select aria-label="Measured in" value={u} onChange={(e) => setUnit(e.currentTarget.value as LogUnit)}><option value="lb">pounds</option><option value="oz">ounces</option><option value="count">of them</option></select>
+        <button type="submit" class="do">Write it down</button>
+      </div>
+      {bad && <p class="why no" role="alert"><Icon n="no" size={20} />Type a number, like 2 or 1.5.</p>}
+    </form>
+  );
+}
+/** Every picking, newest first, to check or take back. */
+function Written() {
+  const g = garden.value;
+  if (!g.picked.length) return null;
+  return (
+    <details class="gone"><summary>{g.picked.length === 1 ? 'The picking you wrote down' : `The ${g.picked.length} pickings you wrote down`}</summary>
+      <ul class="lines">{[...g.picked].reverse().sort((a, b) => b.on.localeCompare(a.on)).slice(0, 200).map((e) => (
+        <li key={e.id}><div><b>{cap(crop(e.plantId)?.plant.name ?? e.plantId)}</b><em>{totalWords(e.plantId, { oz: e.oz ?? 0, count: e.count ?? 0 })}</em>
+          <span>{dayWords(toDay(e.on))}{e.bedId && g.beds.some((b) => b.id === e.bedId) ? `, ${g.beds.find((b) => b.id === e.bedId)!.name}` : ''}. <button type="button" class="plain-link" onClick={() => change('taking back a picking', { ...g, picked: g.picked.filter((x) => x.id !== e.id) })}>Take it off the list</button></span></div></li>
+      ))}</ul>
+    </details>
+  );
+}
 function Harvest() {
   const s = settled.value;
   const h = harvestOf(s);
@@ -281,14 +328,17 @@ function Harvest() {
   const empty = gaps(s).slice(0, 4);
   const byId = new Map(people.map((p) => [p.plantId, p]));
   const food = h.crops.filter((c) => c.food);
+  const got = totals(garden.value), season = food.length > 0 && (garden.value.picked.length > 0 || today.value >= Math.min(...food.map((c) => c.start)) - 14);
   if (!food.length) return <p class="lead">Plant something to eat and this page tells you how much to expect, and when.</p>;
   return (
     <>
       <h1>Around {Math.round(h.pounds)} pounds of food</h1>
       <p class="lead">A fair year, with the sun each plant really gets in your garden. Weather, bugs and rabbits will have their say.</p>
+      {season && <WriteDown foods={food} />}
       <ul class="lines">{food.map((c) => { const p = byId.get(c.plantId); return (
-        <li key={c.plantId} class={p?.enough ?? ''}><div><i class="line-fig"><Fig id={c.plantId} /></i><b>{c.name}</b><em>{amountWords(c.plantId, c.amount, c.unit)}</em><span>{dayShort(c.start)} to {dayShort(c.end)}{p ? `. ${eatWords(p)}` : ''}</span></div></li>
+        <li key={c.plantId} class={p?.enough ?? ''}><div><i class="line-fig"><Fig id={c.plantId} /></i><b>{c.name}</b><em>{amountWords(c.plantId, c.amount, c.unit)}</em><span>{dayShort(c.start)} to {dayShort(c.end)}{p ? `. ${eatWords(p)}` : ''}{got.has(c.plantId) && <b class="got">{totalWords(c.plantId, got.get(c.plantId)!)} picked so far</b>}</span></div></li>
       ); })}</ul>
+      <Written />
       <label class="people">People eating from this garden
         <input type="number" min={1} max={30} value={garden.value.people} onChange={(e) => change('changing how many people', { ...garden.value, people: Math.max(1, Math.min(30, Math.round(+e.currentTarget.value) || 1)) })} />
       </label>

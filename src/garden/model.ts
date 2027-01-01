@@ -126,7 +126,7 @@ export const GardenSchema = v.object({
   /** Finished jobs: job id to the day it was done. */
   done: v.record(v.string(), Iso),
   /** What was picked. */
-  picked: v.pipe(v.array(v.object({ id: Id, plantId: Id, on: Iso, oz: v.optional(v.number()), count: v.optional(v.number()) })), v.maxLength(5000)),
+  picked: v.pipe(v.array(v.object({ id: Id, plantId: Id, bedId: v.optional(Id), on: Iso, oz: v.optional(v.number()), count: v.optional(v.number()) })), v.maxLength(5000)),
   people: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(30)),
 });
 export type Garden = v.InferOutput<typeof GardenSchema>;

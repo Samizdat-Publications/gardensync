@@ -1,7 +1,9 @@
 // An earlier year, kept whole. You can walk round it and slide through its calendar, and nothing in it
 // can be changed.
 import { siteOf, type Planted } from '../garden/site';
+import { crop } from '../science/body';
 import { dayWords, plural, cap } from '../science/words';
+import { totals, totalWords } from '../science/log';
 import { garden, looking, lookAt } from './store';
 import { Fig } from './parts';
 
@@ -17,7 +19,7 @@ function alike(list: Planted[]): { p: Planted; n: number }[] {
 export function PastPanel() {
   const g = looking.value;
   if (!g) return null;
-  const s = siteOf(g);
+  const s = siteOf(g), got = totals(g), crops = [...new Set(g.picked.map((e) => e.plantId))].sort((a, b) => got.get(b)!.oz - got.get(a)!.oz);
   const beds = [...s.beds.values()].map((b) => ({ b, list: (s.byBed.get(b.id) ?? []).filter((p) => p.at.length).sort((a, c) => a.life.in - c.life.in) })).filter((x) => x.list.length);
   return (
     <div class="panel-body year">
@@ -25,6 +27,12 @@ export function PastPanel() {
         <h1>Your garden in {g.year}</h1>
         <p class="lead">Kept the way you left it. Slide the ruler to see any day of it again.</p>
         <button type="button" class="do" onClick={() => lookAt(null)}>Back to {garden.value.year}</button>
+        {crops.length > 0 && (
+          <section class="month"><h2>What you picked</h2>
+            <ul class="lines">{crops.map((id) => <li key={id}><div><i class="line-fig"><Fig id={id} /></i><b>{cap(crop(id)?.plant.name ?? id)}</b><em>{totalWords(id, got.get(id)!)}</em>
+              <span>{[...s.beds.values()].filter((b) => got.has(`${id}|${b.id}`)).map((b) => `${totalWords(id, got.get(`${id}|${b.id}`)!)} from ${b.name}`).join(', ')}</span></div></li>)}</ul>
+          </section>
+        )}
         {beds.map(({ b, list }) => (
           <section class="month" key={b.id}><h2>{b.name}</h2>
             <ul class="lines">{alike(list).map(({ p, n }) => (

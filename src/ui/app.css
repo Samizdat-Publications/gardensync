@@ -83,10 +83,10 @@ small { font-size: 16px; }
 .in-hand .do, .in-hand .do:hover:not(:disabled) { background: #fff; color: var(--kale); }
 .in-hand-do { display: flex; gap: 10px; }
 .in-hand-do .do { flex: 1; }
-.fit-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; font-size: 16px; color: #d5e2de; }
+.fit-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; font-size: 16px; color: #d5e2de; }
+.fit-key span { display: flex; align-items: center; gap: 7px; }
 .fit-key i { width: 16px; height: 16px; border-radius: 3px; background: #b3bf80; }
-.fit-key i:not(:first-child) { margin-left: 9px; }
-.fit-key .later { background: #eaa031; } .fit-key .bad { background: #a8384f; }
+.fit-key .again { background: #8fa9cf; } .fit-key .later { background: #eaa031; } .fit-key .bad { background: #a8384f; }
 .in-hand .back { display: none; color: #fff; font-weight: 640; text-decoration: underline; text-underline-offset: 3px; padding: 10px; }
 .sizes { display: flex; flex-wrap: wrap; gap: 6px; }
 .sizes button { min-height: 42px; padding: 6px 12px; border-radius: 4px; border: 1.5px solid #6f8c84; font-weight: 600; font-size: 16px; }
@@ -151,6 +151,8 @@ small { font-size: 16px; }
 .carry { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; background: var(--kale); color: #fff; padding: 8px 8px 8px 18px; border-radius: 4px; max-width: calc(100% - 24px); z-index: 2; }
 .carry button { background: #fff; color: var(--kale); font-weight: 640; padding: 9px 14px; border-radius: 3px; white-space: nowrap; }
 .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: min(620px, calc(100% - 24px)); width: max-content; background: var(--white); border-left: 7px solid var(--dim); padding: 12px 16px; border-radius: 3px; box-shadow: 0 3px 16px #17332d55; z-index: 4; animation: up 0.22s ease-out; }
+/* Beside an open card, never over its name. */
+@media (min-width: 761px) { .stage:has(.tag) > .toast { left: calc((100% - var(--card, 372px) + 84px) / 2); max-width: min(620px, calc(100% - var(--card, 372px) - 116px)); flex-wrap: wrap; } }
 .toast.good { border-color: var(--leaf); }
 .toast.no { border-color: var(--zinnia); }
 .toast > div { display: flex; flex-wrap: wrap; gap: 2px 18px; }
@@ -347,7 +349,7 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
 .band.flower { fill: #e0457a; }
 
 /* ---- Narrower ---- */
-@media (max-width: 1180px) { :root { --panel: 340px; } .tag { width: 340px; } .sun-bar { flex-wrap: wrap; width: min(520px, calc(100% - 110px)); gap: 6px 16px; } .sun-bar label { flex: 1 1 190px; order: 4; } .sun-bar > button:not(.round) { order: 5; } .sun-bar label input { flex: 1; min-width: 60px; } .sun-key { flex: 1; } .parts button .icon { display: none; } }
+@media (max-width: 1180px) { :root { --panel: 340px; } .stage { --card: 340px; } .tag { width: 340px; } .sun-bar { flex-wrap: wrap; width: min(520px, calc(100% - 110px)); gap: 6px 16px; } .sun-bar label { flex: 1 1 190px; order: 4; } .sun-bar > button:not(.round) { order: 5; } .sun-bar label input { flex: 1; min-width: 60px; } .sun-key { flex: 1; } .parts button .icon { display: none; } }
 
 /* ---- Phone: garden on top, one shelf under the thumb ---- */
 @media (max-width: 760px) {
@@ -457,3 +459,15 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
 .ask { display: grid; gap: 10px; padding: 14px 16px; margin-bottom: 16px; background: var(--white); border-left: 5px solid var(--squash); }
 .ask h2 { font: 640 19px/1.25 var(--sign); }
 .find input::-webkit-search-cancel-button { display: none; }
+
+/* ---- Writing down what was picked ---- */
+.write-down { display: grid; gap: 10px; padding: 14px 16px 16px; margin: 0 0 18px; background: var(--white); border-left: 5px solid var(--leaf); }
+.write-down h2 { font: 640 19px/1.25 var(--sign); }
+.write-down label { display: grid; grid-template-columns: 56px 1fr; align-items: center; }
+.write-down :is(select, input), .packet input { height: 44px; border: 1.5px solid var(--line); border-radius: 4px; background: #fff; padding: 0 10px; font: inherit; color: inherit; min-width: 0; }
+.write-amount { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.write-amount .do { grid-column: 1 / -1; }
+.write-down input[aria-invalid='true'] { border-color: var(--zinnia); }
+.lines .got { display: block; color: var(--leaf); }
+.packet { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; line-height: 1.25; margin-top: 8px; }
+.packet input { width: 72px; text-align: center; font-weight: 640; }

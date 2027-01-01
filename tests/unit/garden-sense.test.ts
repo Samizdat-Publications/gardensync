@@ -1,10 +1,13 @@
 // What an experienced gardener would notice: roots under a tree, a bed filled by itself, the reason
 // nothing fits, and dates that agree with each other.
 import { afterEach, describe, expect, it } from 'vitest';
-import { dayFromParts, toIso } from '../../src/domain/dates';
+import { dayFromParts, partsFromDay, toIso } from '../../src/domain/dates';
 import { bedFromPreset, presetById } from '../../src/garden/catalog';
 import { emptyGarden, newPlanting, setYearNow } from '../../src/garden/home';
-import type { Bed, Garden, Planting, Prop } from '../../src/garden/model';
+import { turnYear } from '../../src/garden/next';
+import * as v from 'valibot';
+import { GardenSchema, newId, type Bed, type Garden, type Planting, type Prop } from '../../src/garden/model';
+import { entryOf, totals, totalWords } from '../../src/science/log';
 import { siteOf } from '../../src/garden/site';
 import { crop } from '../../src/science/body';
 import { judge } from '../../src/science/fit';
@@ -112,6 +115,23 @@ describe('plants that share the ground', () => {
   });
 });
 
+describe('a new year', () => {
+  it('keeps garlic from the fall, on the same days, and perennials; takes the tomatoes out', () => {
+    setToday(dayFromParts(Y, 9, 20)); setYearNow(Y);
+    const { g } = make(['wood-bed', 0]);
+    const put = (id: string, x: number) => newPlanting(id, 'b0', x, 0, 12, 12, Y);
+    const now = { ...g, plantings: [put('garlic', -30), put('chives', 0), put('tomato', 30)], done: { 'x:mulch': '2027-06-01' } };
+    const next = turnYear(now), was = siteOf(now), is = siteOf(next);
+    expect(next.year).toBe(Y + 1);
+    expect(next.plantings.map((p) => p.plantId)).toEqual(['garlic', 'chives']);
+    expect(next.done).toEqual({});
+    expect(next.beds[0]!.full).toBe(true);
+    const garlic = now.plantings[0]!.id, a = was.planted.get(garlic)!.life, b = is.planted.get(garlic)!.life;
+    expect(partsFromDay(a.in).year).toBe(Y);
+    expect([b.in, b.out, b.pick]).toEqual([a.in, a.out, a.pick]);
+  });
+});
+
 describe('the spring top-up', () => {
   it('is the same number of bags in the jobs and on the shopping list', () => {
     setYearNow(Y);
@@ -121,5 +141,38 @@ describe('the spring top-up', () => {
     const { bags, feet } = compostFor(s);
     expect(feet).toBeGreaterThan(2);
     expect(shoppingList(s).lines.find((x) => x.group === 'compost')?.many).toBe(bags);
+  });
+});
+
+describe('writing down what was picked', () => {
+  const pick = (text: string, unit: 'lb' | 'oz' | 'count', bed?: string) => entryOf(newId('k'), unit === 'count' ? 'cucumber' : 'tomato', text, unit, '2027-08-02', bed);
+  it('reads pounds, ounces, counts and a decimal comma, and refuses the rest', () => {
+    expect(pick('1.5', 'lb')).toMatchObject({ oz: 24 });
+    expect(pick('1,5', 'lb')).toMatchObject({ oz: 24 });
+    expect(pick('6', 'oz')).toMatchObject({ oz: 6 });
+    expect(pick('3', 'count', 'b0')).toMatchObject({ count: 3, bedId: 'b0' });
+    for (const bad of ['', ' ', '0', '-2', 'lots', '1e9']) expect(pick(bad, 'lb')).toBeNull();
+  });
+  it('adds up by crop and by bed, and survives being saved', () => {
+    const { g } = make(['wood-bed', 0], ['bucket', 0]);
+    const full = { ...g, picked: [pick('1', 'lb', 'b0')!, pick('8', 'oz', 'b1')!, pick('2', 'count', 'b0')!] };
+    const t = totals(full);
+    expect(totalWords('tomato', t.get('tomato')!)).toBe('1.5 lb');
+    expect(totalWords('tomato', t.get('tomato|b1')!)).toBe('8 oz');
+    expect(totalWords('cucumber', t.get('cucumber')!)).toBe('2 cucumbers');
+    expect(v.parse(GardenSchema, JSON.parse(JSON.stringify(full))).picked).toEqual(full.picked);
+  });
+});
+
+describe('the days on the packet', () => {
+  it('move the picking, not the planting', () => {
+    setYearNow(Y);
+    const { g } = make(['wood-bed', 0]);
+    const p = newPlanting('tomato', 'b0', 0, 0, 20, 20, Y);
+    const life = (q: Planting) => [...siteOf({ ...g, plantings: [q] }).planted.values()][0]!.life;
+    const usual = life(p), quick = life({ ...p, variety: 'Early Girl', days: 52 }), slow = life({ ...p, days: 90 });
+    expect(quick.in).toBe(usual.in);
+    expect(quick.pick!.start).toBeLessThan(usual.pick!.start);
+    expect(slow.pick!.start).toBeGreaterThan(quick.pick!.start + 20);
   });
 });

@@ -318,6 +318,10 @@ function PlantCard({ p }: { p: Planted }) {
         <div>
           <p>{heightWords(c.body.heightIn)} tall and {heightWords(c.body.spreadIn)} across when grown.{outside || v.blocks.some((b) => b.code === 'shaded') ? ` In ${p.bed.name}.` : ` Gets ${hoursWords(v.sun)} of sun in ${p.bed.name}${v.near && v.near.inches < 40 ? `, ${Math.round(v.near.inches)} inches from the next ${v.near.name}` : ''}.`}{before ? ` Goes in after the ${plural(before.crop.plant.name)}, out around ${dayShort(before.life.out!)}.` : ''}</p>
           <input class="variety" placeholder="Which variety?" aria-label="Variety" value={pl.variety ?? ''} maxLength={50} onChange={(e) => put({ variety: e.currentTarget.value.trim() || undefined } as Partial<Planting>, 'naming')} />
+          {(pl.variety || pl.days) && ph && !p.life.perennial && <label class="packet"><span>Days to harvest on the packet</span><input inputMode="numeric" value={pl.days ?? ''} placeholder={String(c.plant.maturity.days)} onChange={(e) => {
+            const n = Math.round(Number(e.currentTarget.value)), { days: _, ...rest } = pl;
+            if (!e.currentTarget.value.trim()) { if (pl.days) change('the days on the packet', withPlanting(garden.value, rest)); } else if (n >= 15 && n <= 400) put({ days: n }, 'the days on the packet'); else e.currentTarget.value = pl.days ? String(pl.days) : '';
+          }} /></label>}
         </div>
       </div>
       <div class="row">

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { newPlanting } from '../garden/home';
 import { patchGrid } from '../garden/site';
 import { allCrops, crop, type Crop } from '../science/body';
+import { repeats } from '../science/rotation';
 import { bestSpot, helperIdeas, startPatch, whyNowhere, type HelperIdea } from '../science/suggest';
 import { timed, tooLate } from '../science/timing';
 import { partsFromDay } from '../domain/dates';
@@ -132,6 +133,7 @@ export function PlantsPanel({ stage }: { stage: Stage }) {
   const h = held.value;
   const c = h?.what === 'plant' ? crop(h.plantId) : null;
   const grid = c && h?.what === 'plant' ? patchGrid(h.planting.w, h.planting.l, h.planting.spacing ?? c.body.spacingIn) : null, many = grid ? grid.nx * grid.ny : 1;
+  const again = h?.what === 'plant' && garden.value.beds.some((b) => repeats(b, h.planting) !== null);
   const late = h?.what === 'plant' ? tooLate(h.planting, garden.value) : null;
   const gone = useMemo(() => new Set(garden.value.year > partsFromDay(today.value).year ? [] : all.filter((x) => tooLate(newPlanting(x.id, 'yard', 0, 0, 12, 12, garden.value.year), garden.value) !== null).map((x) => x.id)), [garden.value.climate, garden.value.year, today.value]);
   return (
@@ -159,7 +161,7 @@ export function PlantsPanel({ stage }: { stage: Stage }) {
       {c && h?.what === 'plant' && (
         <div class="in-hand">
           <div><b>{h.planting.w * h.planting.l > 0 && many > 1 ? `${c.plant.name}, ${many} at a time` : c.plant.name}</b><span>Grows {heightWords(c.body.heightIn)} tall and {heightWords(c.body.spreadIn)} across. Wants {c.body.sunHours.good} hours of sun{c.body.sunHours.min < c.body.sunHours.good - 1 ? `, gets by on ${c.body.sunHours.min}` : ''}.{Math.abs(day.value - today.value) > 20 && ` The garden shows ${dayWords(day.value)}, when ${plural(c.plant.name)} are full grown.`}</span></div>
-          {late !== null ? <p class="too-late"><Icon n="calendar" size={20} />Too late to start this year. The next good day is {dayWords(late)}{partsFromDay(late).year > garden.value.year + 1 ? `, ${partsFromDay(late).year}` : ''}.</p> : garden.value.beds.length > 0 && <p class="fit-key"><i class="good" />Good spot<i class="later" />Free later on<i class="bad" />Not here</p>}
+          {late !== null ? <p class="too-late"><Icon n="calendar" size={20} />Too late to start this year. The next good day is {dayWords(late)}{partsFromDay(late).year > garden.value.year + 1 ? `, ${partsFromDay(late).year}` : ''}.</p> : garden.value.beds.length > 0 && <p class="fit-key"><span><i class="good" />Good spot</span>{again && <span><i class="again" />Family grew here last year</span>}<span><i class="later" />Free later on</span><span><i class="bad" />Not here</span></p>}
           <div class="in-hand-do"><button type="button" class="do" disabled={!garden.value.beds.length} hidden={late !== null} onClick={() => {
             const b = bestSpot(settled.value, c);
             if (!b) { say(whyNowhere(settled.value, c), 'no'); return; }

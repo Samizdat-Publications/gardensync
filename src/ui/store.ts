@@ -4,6 +4,7 @@ import { batch, computed, effect, signal } from '@preact/signals';
 import * as v from 'valibot';
 import { dayFromParts, daysInMonth, isIsoDate, isoFromLocal, partsFromDay, toDay, toIso, type DayNum } from '../domain/dates';
 import { emptyGarden, exampleGarden, setYearNow } from '../garden/home';
+import { turnYear } from '../garden/next';
 import { GardenSchema, type Bed, type Garden, type Planting, type Prop } from '../garden/model';
 import { siteOf } from '../garden/site';
 import { judge, troubleWith, type Trouble, type Verdict } from '../science/fit';
@@ -189,21 +190,7 @@ export function open(g: Garden, label = 'opening a garden'): void {
 export function nextYear(): void {
   const g = garden.value;
   keepYear(g);
-  const year = g.year + 1;
-  const at = siteOf(g);
-  change('starting a new year', {
-    ...g, year, done: {}, picked: [],
-    // Whatever grew something has soil in it already.
-    beds: g.beds.map((b) => (!b.full && at.byBed.get(b.id)?.length ? { ...b, full: true } : b)),
-    plantings: g.plantings.flatMap((p) => {
-      const one = at.planted.get(p.id);
-      if (!one || p.actual?.failed) return [];
-      // Perennials stay, and so does garlic that went in last fall.
-      const on = one.life.perennial || (one.life.out ?? 0) > dayFromParts(year, 1, 1);
-      if (!on) return [];
-      return [p.anchor.kind === 'auto' && one.life.perennial ? { ...p, anchor: { kind: 'pinned' as const, bedIn: toIso(one.life.in) } } : p];
-    }),
-  });
+  change('starting a new year', turnYear(g));
 }
 
 // ---- What is on screen ----

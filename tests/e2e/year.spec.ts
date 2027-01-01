@@ -53,3 +53,19 @@ test('the fridge page opens with the plan and the jobs on it', async ({ page, co
   await expect(sheet.locator('svg').first()).toBeVisible();
   expect(await sheet.evaluate(() => document.adoptedStyleSheets.length)).toBe(1);
 });
+
+test('what was picked is written down, added up and kept with the year', async ({ page }) => {
+  await example(page, '2027-08-12');
+  await page.getByRole('button', { name: 'My year' }).click();
+  await page.getByRole('tab', { name: 'Harvest' }).click();
+  const form = page.locator('.write-down');
+  await form.getByRole('button', { name: 'Write it down' }).click();
+  await expect(form.getByRole('alert')).toContainText('Type a number');
+  await form.getByLabel('What').selectOption('tomato');
+  for (const n of ['4.5', '3']) { await form.getByLabel('How much').fill(n); await form.getByLabel('How much').press('Enter'); await expect(form.getByLabel('How much')).toHaveValue(''); }
+  await expect(page.locator('.lines .got')).toHaveText('7.5 lb picked so far');
+  await expect.poll(async () => (await saved(page))?.picked.map((p) => p.oz)).toEqual([72, 48]);
+  await page.getByText('The 2 pickings you wrote down').click();
+  await page.getByRole('button', { name: 'Take it off the list' }).first().click();
+  await expect.poll(async () => (await saved(page))?.picked.length).toBe(1);
+});

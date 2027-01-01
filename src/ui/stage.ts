@@ -8,6 +8,7 @@ import { inside, soilDepth, soilOutline, toBed, toGarden } from '../garden/shape
 import { planted, siteOf, type Planted, type Site } from '../garden/site';
 import { crop } from '../science/body';
 import { judge, nearestGood, poor, standAt, type Verdict } from '../science/fit';
+import { repeats } from '../science/rotation';
 import { afterThese, followOn, inTheWay, type Follow } from '../science/follow';
 import { sizeOn } from '../science/growth';
 import { sunHoursAt } from '../science/shade';
@@ -27,7 +28,7 @@ import {
 
 interface Finger { id: number; x: number; y: number; x0: number; y0: number; touch: boolean }
 /** Thin gouache over the soil: you can still see what you are planting in. */
-const WASH: Record<'good' | 'later' | 'no', [number, number, number, number]> = { good: [0.82, 0.96, 0.4, 0.36], later: [0.871, 0.392, 0.021, 0.58], no: [0.392, 0.032, 0.069, 0.5] };
+const WASH: Record<'good' | 'again' | 'later' | 'no', [number, number, number, number]> = { good: [0.82, 0.96, 0.4, 0.36], again: [0.42, 0.58, 0.9, 0.42], later: [0.871, 0.392, 0.021, 0.58], no: [0.392, 0.032, 0.069, 0.5] };
 type Mode = null | 'maybe' | 'pan' | 'orbit' | 'pinch' | 'move' | 'carry' | 'sow';
 
 const dist = (a: Finger, b: Finger) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -301,7 +302,9 @@ export class Stage {
       const m = list.find((x) => !x.done);
       if (m) {
         m.run(5);
-        this.paint(m.bed.id, m.nx, m.ny, (i) => { const c = m.cells[i]!; return c < 0 ? [0.3, 0.3, 0.3, 0] : m.later[i] && !(h?.what === 'plant' && h.moving) ? WASH.later : c === 0 ? WASH.no : [WASH.good[0], WASH.good[1], WASH.good[2], 0.18 + 0.3 * c]; });
+        // The same family grew in this bed last year: allowed, but it has its own color and its own word in the key.
+        const ok = h?.what === 'plant' && repeats(m.bed, h.planting) ? WASH.again : WASH.good;
+        this.paint(m.bed.id, m.nx, m.ny, (i) => { const c = m.cells[i]!; return c < 0 ? [0.3, 0.3, 0.3, 0] : m.later[i] && !(h?.what === 'plant' && h.moving) ? WASH.later : c === 0 ? WASH.no : [ok[0], ok[1], ok[2], 0.18 + 0.3 * c]; });
         this.world.poke();
       }
     }
