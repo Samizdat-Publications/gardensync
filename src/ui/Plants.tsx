@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { newPlanting } from '../garden/home';
 import { patchGrid } from '../garden/site';
 import { allCrops, crop, type Crop } from '../science/body';
-import { bestSpot, helperIdeas, startPatch, type HelperIdea } from '../science/suggest';
+import { bestSpot, helperIdeas, startPatch, whyNowhere, type HelperIdea } from '../science/suggest';
 import { timed, tooLate } from '../science/timing';
 import { partsFromDay } from '../domain/dates';
 import { dayWords, heightWords, lower, plural } from '../science/words';
@@ -162,7 +162,7 @@ export function PlantsPanel({ stage }: { stage: Stage }) {
           {late !== null ? <p class="too-late"><Icon n="calendar" size={20} />Too late to start this year. The next good day is {dayWords(late)}{partsFromDay(late).year > garden.value.year + 1 ? `, ${partsFromDay(late).year}` : ''}.</p> : garden.value.beds.length > 0 && <p class="fit-key"><i class="good" />Good spot<i class="later" />Free later on<i class="bad" />Not here</p>}
           <div class="in-hand-do"><button type="button" class="do" disabled={!garden.value.beds.length} hidden={late !== null} onClick={() => {
             const b = bestSpot(settled.value, c);
-            if (!b) { say(`There is no good spot left for ${c.plant.name.toLowerCase()}. Add a bed, or make room.`, 'no'); return; }
+            if (!b) { say(whyNowhere(settled.value, c), 'no'); return; }
             stage.drop();
             stage.plant(b.planting, b.verdict, false);
             picked.value = { kind: 'plant', id: b.planting.id };

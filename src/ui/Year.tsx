@@ -88,18 +88,23 @@ function Next({ j }: { j: Job }) {
   );
 }
 
+/** Jobs that are not about one plant get the thing you would be holding. */
+const TOOL: Partial<Record<Job['kind'], string>> = { order: 'seed-packet', fill: 'trowel', mulch: 'trug', cover: 'row-cover', rest: 'gloves', feed: 'watering-can' };
+function Pic({ j }: { j: Job }) {
+  const tool = j.plantId ? null : TOOL[j.kind];
+  return <span class="job-fig">{j.plantId ? <Fig id={j.plantId} /> : tool ? <img class="fig" src={`${import.meta.env.BASE_URL}art/things/${tool}.webp`} alt="" draggable={false} loading="lazy" decoding="async" /> : <Icon n="list" size={26} />}</span>;
+}
 function Row({ j }: { j: Job }) {
   const [open, setOpen] = useState(false);
   const late = !j.done && j.until < today.value && j.kind !== 'bloom' && j.kind !== 'pick';
   return (
     <li class={`job ${j.kind}${j.done ? ' done' : ''}${late ? ' late' : ''}`}>
-      {j.kind === 'bloom' ? <span class="bloom-dot" aria-hidden="true" /> : j.idea ? <span class="idea-dot"><Icon n="plus" size={20} /></span> : (
-        <button type="button" class="box" role="checkbox" aria-checked={j.done} aria-label={`${j.title}: done`} onClick={() => tick(j, !j.done)}>{j.done && <Icon n="check" size={20} />}</button>
-      )}
       <button type="button" class="job-main" aria-expanded={open} onClick={() => { setOpen(!open); if (!open) { showDay(j.day); if (j.plantings[0]) picked.value = null; } }}>
+        <Pic j={j} />
         <b>{j.title}</b>
         <span>{j.idea ? 'An idea, if you like. ' : ''}{j.every && !j.done ? `${dayShort(j.day)}, then ${everyWords(j)}` : j.until - j.day > 6 && j.kind !== 'clear' ? `${dayShort(j.day)} to ${dayShort(j.until)}` : dayShort(j.day)}{late ? '. Late, but worth doing if you still can' : ''}{j.where && !late ? `, ${j.where}` : ''}</span>
       </button>
+      {j.kind !== 'bloom' && !j.idea && <button type="button" class="box" role="checkbox" aria-checked={j.done} aria-label={`${j.title}: done`} onClick={() => tick(j, !j.done)}>{j.done && <Icon n="check" size={20} />}</button>}
       {open && <div class="job-more"><ol>{j.steps.map((s) => <li key={s}><Plain text={s} /></li>)}</ol>{j.why && <p><Plain text={j.why} /></p>}{j.idea && <div class="row"><button type="button" class="do" onClick={() => addIdea(j)}>Add it to my plan</button></div>}</div>}
     </li>
   );

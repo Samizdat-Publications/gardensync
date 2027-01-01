@@ -145,7 +145,7 @@ function dims(sheet: Sheet, frame: number, size: Size): [number, number] {
 const RUNS: readonly (readonly [number, number, number])[] = [[0, 0, 0.6], [0.56, 0.16, 0.48], [-0.54, 0.3, 0.5], [0.16, -0.5, 0.44], [-0.1, 0.62, 0.46]];
 const sprawls = (b: Body) => b.habit === 'sprawler' && b.spreadIn >= 60;
 function frameOf(stage: number): number {
-  return stage < 0.62 ? 0 : stage < 1.6 ? 1 : stage < 2.55 ? 2 : 3;
+  return stage < 0.62 ? 0 : stage < 1.6 ? 1 : stage < 2.85 ? 2 : 3;
 }
 function hash(n: number): number {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -164,7 +164,7 @@ interface Batch {
   cap: number;
   sheet: Sheet;
 }
-interface Mood { frame: number; prev: number; mix: number; born: number; quiet: number }
+interface Mood { frame: number; prev: number; mix: number; born: number; quiet: number; wait: number }
 
 export class Flora {
   readonly group = new THREE.Group();
@@ -194,7 +194,7 @@ export class Flora {
     let moving = false;
     for (const m of this.moods.values()) {
       if (m.mix < 1) { m.mix = Math.min(1, m.mix + dt * 2.4); moving = true; }
-      if (m.born > 0) { m.born += dt; if (m.born > 1.1) m.born = 0; moving = true; }
+      if (m.wait > 0) { m.wait -= dt; moving = true; } else if (m.born > 0) { m.born += dt; if (m.born > 1.1) m.born = 0; moving = true; }
     }
     const q = this.state.quiet;
     for (const p of this.plants) {
@@ -253,6 +253,9 @@ export class Flora {
       e.list.push(p);
       e.n += p.at.length * (sprawls(p.crop.body) ? RUNS.length : 1);
     }
+    // A bed planted all at once comes up one plant after another.
+    const fresh = this.settled ? this.plants.filter((p) => !this.moods.has(p.planting.id)).map((p) => p.planting.id) : [];
+    const turn = new Map(fresh.length > 2 ? fresh.map((id, i) => [id, Math.min(i * 0.06, 2)]) : []);
     for (const [id, b] of this.batches) if (!by.has(id)) b.mesh.geometry.instanceCount = 0;
     for (const [id, e] of by) {
       const b = this.batch(id, e.sheet, e.n);
@@ -263,7 +266,7 @@ export class Flora {
         const key = p.planting.id;
         const f = frameOf(size.stage);
         let m = this.moods.get(key);
-        if (!m) this.moods.set(key, (m = { frame: f, prev: f, mix: 1, born: this.settled ? 0.001 : 0, quiet: 0 }));
+        if (!m) this.moods.set(key, (m = { frame: f, prev: f, mix: 1, born: this.settled ? 0.001 : 0, quiet: 0, wait: turn.get(key) ?? 0 }));
         if (size.h <= 0) { m.frame = m.prev = 0; m.mix = 1; continue; }
         if (m.frame !== f) { m.prev = m.frame; m.frame = f; m.mix = 0; }
         const [aw, ah] = dims(e.sheet, m.prev, size);
@@ -271,7 +274,7 @@ export class Flora {
         const y = soilDepth(p.bed) * FT;
         const ghost = this.state.ghost.has(key) ? 1 : 0;
         const brown = Math.max(0, Math.min(1, size.stage - 3.25));
-        const loose = p.at.length > 1 ? p.spacing * 0.05 : 0;
+        const loose = p.at.length > 1 ? Math.min(1.5, p.spacing * 0.16) : 0, vary = p.at.length > 3 ? 0.36 : 0.18;
         const runs = sprawls(p.crop.body);
         if (runs) {
           const poly = soilOutline(p.bed);
@@ -294,12 +297,15 @@ export class Flora {
           });
           continue;
         }
+        const at = new Set(p.at.length > 8 ? p.at.map(([x, z]) => `${Math.round(x)},${Math.round(z)}`) : []);
         p.at.forEach(([x, z], i) => {
           const s1 = hash(x * 3.7 + z * 1.3 + i), s2 = hash(x * 1.9 - z * 2.3 + i * 3);
           iPos.setXYZ(n, (x + (s1 - 0.5) * 2 * loose) * FT, y, (z + (s2 - 0.5) * 2 * loose) * FT);
           iA.setXYZW(n, m.prev, aw, ah, m.mix);
           iB.setXYZW(n, m.frame, bw, bh, m.born > 0 ? Math.max(0.0001, m.born - s1 * 0.12) : 0);
-          iC.setXYZW(n, size.r * FT, size.h * FT, s1, (s2 > 0.5 ? 1 : -1) * (0.91 + 0.18 * s2));
+          // A patch is fuller in the middle than at its rim, and no two stand the same height.
+          const rim = p.at.length > 8 && at.has(`${Math.round(x + p.spacing)},${Math.round(z)}`) && at.has(`${Math.round(x - p.spacing)},${Math.round(z)}`) ? 1 : p.at.length > 8 ? 0.84 : 1;
+          iC.setXYZW(n, size.r * FT, size.h * FT, s1, (s2 > 0.5 ? 1 : -1) * rim * (1 - vary / 2 + vary * ((s2 * 7.3) % 1)) * (1 + (p.at.length > 8 ? 0.09 * Math.sin(x * 0.55 + z * 0.31) : 0)));
           iD.setXYZW(n, m.quiet, brown, 0, ghost);
           n++;
         });

@@ -178,10 +178,12 @@ export function soilSurface(map: THREE.Texture, straw: THREE.Texture): THREE.Sha
         paint = mix(paint, vec3(0.90, 0.94, 0.98), uSnow * smoothstep(0.2, 0.55, n.g + uSnow * 0.55));
         vec3 c = inLight(paint, uSun.y, getShadowMask());
         if (uOverlayOn > 0.001) {
-          vec4 o = texture2D(uOverlay, vL * uInv + 0.5);
+          // The brush wanders a little, so one color runs into the next instead of stopping at a ruled edge.
+          vec4 wob = texture2D(uNoise, p * 0.9), run = texture2D(uNoise, p * 0.33 + 0.5);
+          vec4 o = texture2D(uOverlay, (vL + (wob.rg - 0.5) * 0.34) * uInv + 0.5);
           // Painted over the soil like a wash: the texture still reads through it.
           float grain = 0.75 + 0.5 * texture2D(map, p * 0.52).g / 0.14;
-          c = mix(c, o.rgb * clamp(grain, 0.72, 1.18), o.a * uOverlayOn);
+          c = mix(c, o.rgb * clamp(grain, 0.72, 1.18), clamp(o.a * (0.66 + 0.68 * run.g), 0.0, 1.0) * uOverlayOn);
         }
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>

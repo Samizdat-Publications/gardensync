@@ -11,7 +11,7 @@ import { afterThese, followOn, whenFree } from './follow';
 import { beeGaps, wantsBees, APHID_PRONE } from './friends';
 import { flowerDays } from './growth';
 import { timed } from './timing';
-import { dayShort, plural } from './words';
+import { cap, dayShort, hoursWords, lower, plural, verbFor } from './words';
 
 /** How big a patch to start with: one big plant, or a hand's-width block of small ones. */
 export function startPatch(c: Crop, bed: Bed | null): { w: number; l: number } {
@@ -116,6 +116,37 @@ export function bestSpot(site: Site, c: Crop, base?: Partial<Planting>): { plant
     }
   }
   return best;
+}
+
+/** When nothing is left for a plant, the reason that rules out the most ground, in a sentence. */
+export function whyNowhere(site: Site, c: Crop): string {
+  const many = lower(plural(c.plant.name)), beds = [...site.beds.values()];
+  if (!beds.length) return 'There is no soil to plant in yet. Set down a bed or a pot first.';
+  const count = new Map<string, number>();
+  let late = '';
+  for (const bed of beds) {
+    const nx = Math.max(1, Math.min(6, Math.round(bed.w / 12))), ny = Math.max(1, Math.min(6, Math.round(bed.l / 12)));
+    for (let i = 0; i < nx * ny; i++) {
+      const [x, y] = [((i % nx) + 0.5) / nx - 0.5, (Math.floor(i / nx) + 0.5) / ny - 0.5];
+      for (const b of judge(site, trial(c, bed, x * bed.w, y * bed.l, site.garden)).blocks) {
+        // Ground counts by its size, so six small pots do not outvote the big bed.
+        count.set(b.code, (count.get(b.code) ?? 0) + (bed.w * bed.l) / (nx * ny));
+        if (b.code === 'late') late = b.text;
+      }
+    }
+  }
+  if (late) return late;
+  const top = [...count].filter(([k]) => k !== 'outside').sort((a, b) => b[1] - a[1])[0]?.[0];
+  const needs = verbFor(c.plant.name, 'needs', 'need');
+  switch (top) {
+    case 'depth': return `Nothing here is deep enough for ${many}. ${cap(many)} ${needs} ${Math.round(c.body.minSoilDepthIn)} inches of soil.`;
+    case 'volume': return `Nothing here has enough soil left for ${many}. Add a bigger pot, or a bed.`;
+    case 'crowd': return `Every good spot is taken while ${many} would be growing. Add a bed, or take something out.`;
+    case 'shaded': return `The soil that is left is too shady. ${cap(many)} ${needs} ${hoursWords(c.body.sunHours.min)} of sun.`;
+    case 'shades': return `Anywhere that is left, ${many} would put something else in the dark. Add a bed a little way off.`;
+    case 'roots': return `Tree roots reach all the soil that is left. Grow ${many} in a pot, or in a bed farther out.`;
+    default: return `There is no good spot left for ${many}. Add a bed, or make room.`;
+  }
 }
 
 /** What most people want to grow, so the first answers are not obscure. */

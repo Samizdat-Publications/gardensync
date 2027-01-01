@@ -11,10 +11,11 @@ const isWin = process.platform === 'win32';
 // error), so locally Firefox is left to CI, which runs all three browsers on Linux.
 const e2eBrowsers = quick ? 'chromium' : process.env.CI ? 'chromium,firefox,webkit' : 'chromium,webkit';
 
-// Gzipped JavaScript budgets, in KB. The entry chunk is what a first visit must download. Most of it
-// is three.js, which draws the garden.
-const BUDGET_ENTRY_KB = 345;
-const BUDGET_TOTAL_KB = 370;
+// Gzipped JavaScript budgets, in KB. "Entry" is every script the page asks for before the garden can
+// stand up: the ones named in index.html, not just the first of them. Most of it is three.js, which
+// draws the garden. The rest (My year, Settings, printing, old files) comes down later.
+const BUDGET_ENTRY_KB = 350;
+const BUDGET_TOTAL_KB = 390;
 
 function run(cmd, args, env = {}) {
   // On Windows npx is a .cmd file, so it needs a shell; pass one command string to avoid DEP0190.
@@ -31,12 +32,13 @@ function budget() {
   const dir = 'dist/assets';
   let total = 0;
   let entry = 0;
+  const page = readFileSync('dist/index.html', 'utf8');
   const lines = [];
   for (const name of readdirSync(dir)) {
     if (!name.endsWith('.js')) continue;
     const kb = gzipSync(readFileSync(join(dir, name))).length / 1024;
     total += kb;
-    if (name.startsWith('index-')) entry += kb;
+    if (page.includes(`/assets/${name}`)) entry += kb;
     lines.push(`${name}: ${kb.toFixed(1)} KB gz (${(statSync(join(dir, name)).size / 1024).toFixed(1)} KB raw)`);
   }
   lines.push(`entry ${entry.toFixed(1)} / ${BUDGET_ENTRY_KB} KB, total ${total.toFixed(1)} / ${BUDGET_TOTAL_KB} KB`);

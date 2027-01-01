@@ -7,9 +7,10 @@ import { GardenSchema, type Garden, type Town } from '../garden/model';
 import { searchPlaces, type PlaceHit } from '../platform/openmeteo';
 import { fetchTown } from '../platform/town';
 import { dayWords } from '../science/words';
-import { dayFromParts } from '../domain/dates';
+import { dayFromParts, daysInMonth } from '../domain/dates';
+import { adjustFrost, resetFrost } from '../domain/climate/adjust';
 import { Icon } from './parts';
-import { before, change, dialog, garden, isExample, keepYear, nextYear, open, planYear, say, step, today, undo, years } from './store';
+import { before, change, dialog, garden, isExample, keepYear, lookAt, nextYear, open, planYear, say, step, today, undo, years } from './store';
 
 const md = (s: string | null) => (s ? dayWords(dayFromParts(2001, +s.slice(0, 2), +s.slice(3))) : null);
 
@@ -21,6 +22,32 @@ function movedWords(a: Town, b: Town, name: string): string {
   const d = was === null ? 0 : is - was;
   const shift = Math.abs(d) < 2 ? 'Spring comes at about the same time there.' : `Spring jobs moved about ${Math.abs(d) < 12 ? `${Math.abs(d)} days` : `${Math.round(Math.abs(d) / 7)} weeks`} ${d > 0 ? 'later' : 'earlier'}.`;
   return `Every date is now worked out for ${name}. ${shift} The last frost is nearly always over by ${md(b.lastFrost.p90)}.`;
+}
+
+const DAY = /^\s*(?:([a-z]{3})[a-z]*\.?\s*(\d{1,2})|(\d{1,2})\s*[/.-]\s*(\d{1,2}))\s*$/i;
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** "May 20" or "5/20" as a day of a plain year. */
+function readDay(text: string): number | null {
+  const m = DAY.exec(text);
+  if (!m) return null;
+  const month = m[1] ? MON.indexOf(m[1].toLowerCase()) + 1 : +m[3]!, d = +(m[2] ?? m[4]!);
+  return month >= 1 && month <= 12 && d >= 1 && d <= 31 ? dayFromParts(2001, month, Math.min(d, daysInMonth(2001, month))) : null;
+}
+const plainDay = (s: string) => dayFromParts(2001, +s.slice(0, 2), +s.slice(3));
+/** A frost date that can be moved by the day, for a low spot or a sheltered yard. */
+function FrostBox({ label, which, at }: { label: string; which: 'lastFrost' | 'firstFrost'; at: string }) {
+  const [text, setText] = useState<string | null>(null);
+  const was = plainDay(at);
+  const by = (days: number) => { if (days) change('moving a frost date', { ...garden.value, climate: adjustFrost(garden.value.climate, which, days) as Town }, `frost:${which}`); };
+  const done = () => { const to = text === null ? null : readDay(text); if (to !== null) { if (Math.abs(to - was + (garden.value.climate.adjustedDays?.[which] ?? 0)) > 60) say('That is more than two months from the weather records. Check the date.', 'no'); else by(to - was); } setText(null); };
+  return (
+    <div class={`inches frost${text !== null && readDay(text) === null && text.trim() ? ' bad' : ''}`}>
+      <span class="inches-label" id={`f-${which}`}>{label}</span>
+      <button type="button" aria-label={`${label}: a day earlier`} onClick={() => by(-1)}><Icon n="minus" size={18} /></button>
+      <input aria-labelledby={`f-${which}`} value={text ?? dayWords(was)} autoComplete="off" enterKeyHint="done" onInput={(e) => setText(e.currentTarget.value)} onFocus={(e) => e.currentTarget.select()} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') done(); else if (e.key === 'Escape') setText(null); }} />
+      <button type="button" aria-label={`${label}: a day later`} onClick={() => by(1)}><Icon n="plus" size={18} /></button>
+    </div>
+  );
 }
 
 export function Settings() {
@@ -62,13 +89,20 @@ export function Settings() {
         <header><h1>Your garden's place</h1><button type="button" class="round" aria-label="Close" onClick={close}><Icon n="close" /></button></header>
         <section>
           <p>Dates come from 30 years of weather in <b>{c.place?.name ?? 'your town'}{c.place?.region ? `, ${c.place.region}` : ''}</b>.
-            {c.lastFrost.p50 && <> The last spring frost is over by {md(c.lastFrost.p90)} in nine years out of ten, and the first fall frost usually comes around {md(c.firstFrost.p50)}.</>}
+            {c.lastFrost.p50 && <> The last spring frost is over by {md(c.lastFrost.p90)} in nine years out of ten, and the first fall frost usually comes around {md(c.firstFrost.p50)}{c.firstFrost.p10 ? `, though one year in ten it is here by ${md(c.firstFrost.p10)}` : ''}.</>}
             {c.zone && <> On a plant tag, look for zone {c.zone.replace(/[ab]$/, '')} or lower.</>}</p>
           <label class="find"><Icon n="search" size={20} /><input type="search" placeholder="Move to another town" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
           {busy && <p class="lead">Reading 30 years of weather for {busy}…</p>}
           {err && <p class="why no">{err}</p>}
           {hits.length > 0 && !busy && <ul class="hits">{hits.map((h) => <li key={h.id ?? `${h.lat}${h.lon}`}><button type="button" onClick={() => void pick(h)}>{h.name}<span>{[h.region, h.country].filter(Boolean).join(', ')}</span></button></li>)}</ul>}
         </section>
+        {c.lastFrost.p90 && c.firstFrost.p50 && <section>
+          <h2>Frost in your own yard</h2>
+          <p>Low ground freezes later in spring and sooner in fall than the weather station does. If you know your yard, set your own dates and every job moves with them.</p>
+          <FrostBox label="Safe from frost after" which="lastFrost" at={c.lastFrost.p90} />
+          <FrostBox label="First fall frost, usually" which="firstFrost" at={c.firstFrost.p50} />
+          {c.adjustedDays && <p class="small">{[['Spring', c.adjustedDays.lastFrost], ['fall', c.adjustedDays.firstFrost]].filter(([, n]) => n !== 0).map(([s, n]) => `${s} is ${Math.abs(n as number)} ${Math.abs(n as number) === 1 ? 'day' : 'days'} ${(n as number) > 0 ? 'later' : 'earlier'}`).join(' and ').replace(/^f/, 'F')} than the records. <button type="button" class="plain-link" onClick={() => change('using the recorded frost dates', { ...garden.value, climate: resetFrost(garden.value.climate) as Town })}>Use the records</button></p>}
+        </section>}
         <section>
           <h2>Which way is north?</h2>
           <p>Tall plants throw their shade to the north, so this matters. Stand at the near side of your garden and check with the compass on your phone.</p>
@@ -112,10 +146,17 @@ export function Settings() {
             }} /></label>
           </div>
         </section>
+        {(g.plantings.length > 0 || years.value.length > 0) && !isExample.value && <section>
+          <h2>Year by year</h2>
+          <p>This is your garden for {g.year}. When you start {g.year + 1}, your beds and everything that lives from year to year stay put, and {g.year} is kept to look back at.</p>
+          <div class="row">
+            <button type="button" onClick={() => { nextYear(); close(); say(`Welcome to ${garden.value.year}. Beds and perennials stayed; the rest is yours to plan.`, 'good', { label: 'Undo', run: undo }); }}>Plan {g.year + 1} in these beds</button>
+            {years.value.slice(0, 6).map((y) => <button type="button" key={y.year} onClick={() => { lookAt(y); close(); }}>Look back at {y.year}</button>)}
+          </div>
+        </section>}
         <section>
           <h2>Start over</h2>
           <div class="row">
-            <button type="button" onClick={() => { nextYear(); close(); say(`Welcome to ${garden.value.year}. Beds and perennials stayed; the rest is yours to plan.`, 'good', { label: 'Undo', run: undo }); }}>Plan {g.year + 1} in these beds</button>
             <button type="button" onClick={() => { open(exampleGarden(planYear()), 'opening the example'); close(); say('This is the example garden.', 'plain', { label: 'Undo', run: undo }); }}>See the example</button>
             {!sure && <button type="button" onClick={() => { if (g.beds.length && !isExample.value) setSure(true); else clear(); }}>Start with bare grass</button>}
             {before.value && !sure && <button type="button" onClick={() => { const b = before.value!; open(b, 'bringing back a garden'); close(); say(`${b.name} is back, with ${b.beds.length} beds and ${b.plantings.length} plantings.`, 'good', { label: 'Undo', run: undo }); }}>Bring back {before.value.name === g.name ? 'my last garden' : before.value.name}</button>}

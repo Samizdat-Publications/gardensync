@@ -59,7 +59,9 @@ export class Ground {
           grass = mix(grass, grass * vec3(0.72, 0.9, 0.95), smoothstep(0.5, 0.9, mid.a * 0.5 + big.b * 0.55) * 0.5);
           float lum = dot(grass, vec3(0.3, 0.6, 0.1));
           grass = mix(grass, vec3(1.35, 1.12, 0.62) * (lum + 0.05), uDormant * (0.65 + 0.35 * mid.r));
-          vec3 leaf = texture2D(uLeafTex, p * 0.14).rgb;
+          // Two falls of leaves, turned against each other, so the same leaf never lies twice in a row.
+          vec2 w = mat2(0.342, -0.940, 0.940, 0.342) * p;
+          vec3 leaf = mix(texture2D(uLeafTex, p * 0.31 + big.rg * 0.2).rgb, texture2D(uLeafTex, w * 0.262 + big.gb * 0.24 + 0.41).rgb, step(0.5, mid.b * 0.55 + big.a * 0.45));
           float isLeaf = smoothstep(0.02, 0.12, leaf.r - leaf.g);
           grass = mix(grass, leaf, isLeaf * min(1.0, uLeaves * 8.0) * smoothstep(1.0 - uLeaves, 1.25 - uLeaves, mid.g + 0.2));
 

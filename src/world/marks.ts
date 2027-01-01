@@ -5,6 +5,11 @@ import { outline, soilDepth, type Pt } from '../garden/shapes';
 import type { Bed, Prop } from '../garden/model';
 import { FT, shared } from './paint';
 
+/** One label in the soil: where, how deep the soil is, and the color its top is dipped in. */
+export interface Label { x: number; y: number; h: number; color: THREE.Color; seed: number }
+export const DIP = { vegetable: new THREE.Color('#3f8a39'), herb: new THREE.Color('#7fae3a'), fruit: new THREE.Color('#c81e4a'), flower: new THREE.Color('#e08f0e') };
+/** A dibbled hole: darker, damper soil. */
+export const HOLE = new THREE.Color('#1d120b');
 export const CHALK = { white: new THREE.Color('#f4f7f2'), good: new THREE.Color('#b9ec6a'), no: new THREE.Color('#ff3d63'), sun: new THREE.Color('#ffd35a') };
 
 const ring = () => new THREE.ShaderMaterial({
@@ -29,6 +34,8 @@ const ring = () => new THREE.ShaderMaterial({
       line *= 0.62 + 0.5 * n.g;
       float fill = (1.0 - smoothstep(0.96, 1.0, d)) * (0.55 + 0.6 * n.b);
       float a = max(line * min(1.0, vC.a * 1.0), fill * max(0.0, vC.a - 1.0));
+      // A dibbled hole is a soft dip, not a drawn circle.
+      if (vR < 0.22) a = (1.0 - smoothstep(0.35, 1.0, d + (n.r - 0.5) * 0.3)) * 0.78;
       if (a < 0.01) discard;
       gl_FragColor = vec4(vC.rgb, a);
       #include <colorspace_fragment>
@@ -51,6 +58,34 @@ const stroke = () => new THREE.ShaderMaterial({
       a *= uAlpha;
       if (a < 0.01) discard;
       gl_FragColor = vec4(uColor, a);
+      #include <colorspace_fragment>
+    }`,
+});
+
+/** A flat wooden stick, 6 inches showing, rounded at the top. */
+function labelGeometry(): THREE.BufferGeometry {
+  const w = 0.055, h = 0.52, s = new THREE.Shape();
+  s.moveTo(-w * 0.8, -0.1); s.lineTo(w * 0.8, -0.1); s.lineTo(w, h - 0.03); s.quadraticCurveTo(w, h, 0, h); s.quadraticCurveTo(-w, h, -w, h - 0.03); s.closePath();
+  return new THREE.ExtrudeGeometry(s, { depth: 0.014, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -0.007);
+}
+const labelMaterial = () => new THREE.ShaderMaterial({
+  uniforms: { uNoise: shared.uNoise, uSun: shared.uSun, uLight: shared.uLight, uShade: shared.uShade },
+  vertexShader: /* glsl */ `
+    varying vec3 vN; varying vec3 vP; varying vec3 vDip; varying float vS;
+    void main() {
+      vP = position; vDip = instanceColor; vS = instanceMatrix[3].x + instanceMatrix[3].z * 3.1;
+      vN = normalize(mat3(instanceMatrix) * normal);
+      gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D uNoise; uniform vec3 uSun, uLight, uShade; varying vec3 vN; varying vec3 vP; varying vec3 vDip; varying float vS;
+    void main() {
+      float grain = texture2D(uNoise, vec2(vP.x * 5.0 + vS, vP.y * 0.35)).g;
+      vec3 wood = mix(vec3(0.62, 0.42, 0.22), vec3(0.78, 0.60, 0.37), grain);
+      float dip = smoothstep(0.355, 0.365, vP.y + (grain - 0.5) * 0.02);
+      vec3 c = mix(wood, vDip, dip) * mix(0.5, 1.0, smoothstep(0.0, 0.12, vP.y));
+      c *= mix(uShade * 1.1, uLight, 0.35 + 0.65 * max(dot(vN, uSun), 0.0));
+      gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
 });
@@ -99,6 +134,32 @@ export class Marks {
     this.group.add(this.rings, this.pick, this.guides);
     for (const m of this.group.children) { m.renderOrder = 2; m.frustumCulled = false; }
   }
+  private labels: THREE.InstancedMesh | null = null;
+  /** Wooden labels for what is planned but not in the ground yet. */
+  setLabels(list: Label[]): void {
+    if (!this.labels || this.labels.instanceMatrix.count < list.length) {
+      if (this.labels) { this.group.remove(this.labels); this.labels.dispose(); }
+      else if (!list.length) return;
+      const g = this.labelShape ??= labelGeometry();
+      this.labels = new THREE.InstancedMesh(g, this.labelPaint ??= labelMaterial(), Math.max(48, list.length * 2));
+      this.labels.frustumCulled = false;
+      this.labels.castShadow = true;
+      this.group.add(this.labels);
+    }
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+    list.forEach((l, i) => {
+      const r = (k: number) => { const v = Math.sin(l.seed * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v) - 0.5; };
+      e.set(-0.1 + r(1) * 0.16, r(2) * 0.5, r(3) * 0.2);
+      m.compose(at.set(l.x * FT, l.h * FT, l.y * FT), q.setFromEuler(e), one);
+      this.labels!.setMatrixAt(i, m);
+      this.labels!.setColorAt(i, l.color);
+    });
+    this.labels.count = list.length;
+    this.labels.instanceMatrix.needsUpdate = true;
+    if (this.labels.instanceColor) this.labels.instanceColor.needsUpdate = true;
+  }
+  private labelShape: THREE.BufferGeometry | null = null;
+  private labelPaint: THREE.ShaderMaterial | null = null;
   private makeRings(): THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial> {
     const g = new THREE.InstancedBufferGeometry();
     const b = new THREE.PlaneGeometry(1, 1);
@@ -129,6 +190,24 @@ export class Marks {
     });
     this.rings.geometry.instanceCount = list.length;
     A.needsUpdate = C.needsUpdate = true;
+  }
+  private sketch: THREE.Group | null = null;
+  /** An empty yard: an 8 by 4 foot bed chalked on the grass, and a watering can waiting beside it. */
+  invite(on: boolean, can: () => THREE.Texture): void {
+    if (!on) { if (this.sketch) this.sketch.visible = false; return; }
+    if (!this.sketch) {
+      this.sketch = new THREE.Group();
+      const line = new THREE.Mesh(ribbon([[-4, 0.03, -2], [4, 0.03, -2], [4, 0.03, 2], [-4, 0.03, 2]], 0.16, true), stroke());
+      line.material.uniforms.uDash!.value = 0.9;
+      line.renderOrder = 2;
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: can(), alphaTest: 0.4 }));
+      m.center.set(0.5, 0.04);
+      m.scale.set(1.5, 1.5, 1);
+      m.position.set(4.9, 0, 1.3);
+      this.sketch.add(line, m);
+      this.group.add(this.sketch);
+    }
+    this.sketch.visible = true;
   }
   /** A chalk line round the thing being worked on: along the rim of a bed, on the ground round anything else. */
   outline(t: Bed | Prop | null, color: THREE.Color = CHALK.white): void {

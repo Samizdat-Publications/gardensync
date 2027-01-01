@@ -43,9 +43,9 @@ export function ExampleBar() {
   if (!isExample.value) return null;
   return (
     <div class="example-bar">
-      <p>This garden is an example. Play with it all you like.</p>
+      <p>An example<span> garden. Play with it all you like.</span></p>
       <button type="button" class="do" onClick={() => { open({ ...emptyGarden(planYear(), garden.value.climate), north: garden.value.north }, 'starting your own'); step.value = 'beds'; }}>Start my own</button>
-      <button type="button" class="plain-link" onClick={() => change('keeping this garden', { ...garden.value, name: 'My garden' })}>Keep this one</button>
+      <button type="button" class="plain-link" onClick={() => change('keeping this garden', { ...garden.value, name: 'My garden' })}>Keep <span>this one</span><i>it</i></button>
     </div>
   );
 }

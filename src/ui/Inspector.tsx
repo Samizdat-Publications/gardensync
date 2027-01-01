@@ -9,8 +9,9 @@ import { newId, type Bed, type Material, type Planting } from '../garden/model';
 import { soilCubicFeet, soilDepth, soilGallons, toGarden } from '../garden/shapes';
 import { castersOn, patchGrid, planted, raysOn, type Planted } from '../garden/site';
 import { crop } from '../science/body';
-import { judge, nearestGood, standAt } from '../science/fit';
+import { judge, nearestGood, poor, standAt } from '../science/fit';
 import { linksOf } from '../science/friends';
+import { flowerDays } from '../science/growth';
 import { startAdvice } from '../science/plan';
 import { outWords, resized } from '../science/resize';
 import { timed, waitsForFall } from '../science/timing';
@@ -260,6 +261,8 @@ function PlantCard({ p }: { p: Planted }) {
   const name = c.plant.name;
   const put = (n: Partial<Planting>, what = 'changing') => change(`${what} the ${name.toLowerCase()}`, withPlanting(garden.value, { ...pl, ...n }));
   const ph = p.phases;
+  // A flower's best days are when it blooms, the same days the ruler shows.
+  const best = ph && (p.crop.plant.category === 'flower' ? flowerDays(p.crop.body, p.life, p.life.in + 60) ?? ph.harvest : ph.harvest);
   const advice = startAdvice(c, p.at.length, wantsLights.value);
   const t0 = today.value;
   const outside = v.blocks.some((b) => b.code === 'outside');
@@ -329,7 +332,12 @@ function PlantCard({ p }: { p: Planted }) {
             say(`One more beside it. That makes ${n} ${plural(name)} in your garden.`, 'good');
             return;
           }
-          say(`There is no room beside it for another ${name.toLowerCase()}.`, 'no');
+          const hit = nearestGood(s, timed(newPlanting(c.id, p.bed.id, pl.x, pl.y, pl.w, pl.l, garden.value.year, { method: pl.method, ...(pl.variety ? { variety: pl.variety } : {}) }), garden.value), 900);
+          if (!hit) { say(`There is no room left for another ${name.toLowerCase()}.`, 'no'); return; }
+          change(`adding another ${name.toLowerCase()}`, withPlanting(garden.value, hit.planting));
+          picked.value = { kind: 'plant', id: hit.planting.id };
+          const there = settled.value.beds.get(hit.planting.bedId), but = poor(hit.verdict);
+          say(`There was no room right beside it, so this one went ${hit.planting.bedId === p.bed.id ? 'further along the bed' : `in ${there?.name ?? 'another bed'}`}.${but ? ` ${but.text}` : ''}`, 'plain', { label: 'Undo', run: undo });
         }}><Icon n="plus" />Another</button>
         {c.plant.succession && pl.anchor.kind === 'auto' && <button type="button" onClick={() => {
           if (pl.anchor.kind !== 'auto') return;
@@ -372,7 +380,7 @@ function PlantCard({ p }: { p: Planted }) {
         <dl class="dates">
           {ph.indoor && <><dt>Start seed inside</dt><dd>{dayShort(ph.indoor.start)}</dd></>}
           <dt>{pl.method === 'direct' ? 'Sow in the bed' : 'Plant in the bed'}</dt><dd>{dayShort(ph.bedIn)}</dd>
-          {ph.harvest && <><dt>{c.plant.category === 'flower' ? 'In flower' : 'Pick'}</dt><dd>{dayShort(ph.harvest.start)} to {dayShort(ph.harvest.end)}{partsFromDay(ph.harvest.start).year > garden.value.year && `, ${partsFromDay(ph.harvest.start).year}`}</dd></>}
+          {best && <><dt>{c.plant.category === 'flower' ? 'In flower' : 'Pick'}</dt><dd>{dayShort(best.start)} to {dayShort(best.end)}{partsFromDay(best.start).year > garden.value.year && `, ${partsFromDay(best.start).year}`}</dd></>}
         </dl>
       )}
       {ph && (pl.actual?.bedIn || ph.bedIn < t0 + 45) && !(p.life.perennial && pl.anchor.kind === 'pinned') && (

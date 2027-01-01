@@ -1,12 +1,12 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { dayFromParts } from '../domain/dates';
+import { dayFromParts, partsFromDay } from '../domain/dates';
 import { exampleGarden } from '../garden/home';
 import { toBed } from '../garden/shapes';
 import { FT } from '../world/paint';
 import { crop } from '../science/body';
 import { sizeOn } from '../science/growth';
-import { cap, hoursWords, ftIn, dayWords, plural } from '../science/words';
+import { cap, hoursWords, ftIn, dayShort, dayWords, plural } from '../science/words';
 import { BedsPanel } from './Beds';
 import { Inspector, resizeBed } from './Inspector';
 import { Icon, ours } from './parts';
@@ -54,6 +54,18 @@ function HandNote({ stage }: { stage: Stage }) {
     text = `${ftIn(h.bed.w)} by ${ftIn(h.bed.l)}${near ? (near.inches < 1 ? `, touching ${near.name}` : `, ${ftIn(Math.round(near.inches))} from ${near.name}`) : ''}`;
   }
   return <div ref={el} class={`hand-note ${tone}`} hidden={!text} role="status">{text}</div>;
+}
+
+/** Written on the grass, inside the chalk. */
+function FirstHint({ stage }: { stage: Stage }) {
+  const el = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const f = () => { const p = stage.world.view.project(0, 0, 0.1); if (el.current) el.current.style.transform = `translate(-50%, -50%) translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`; };
+    stage.follow.add(f);
+    f();
+    return () => { stage.follow.delete(f); };
+  }, [stage]);
+  return <p ref={el} class="first-hint">Drag your first bed here</p>;
 }
 
 /** Grips on a selected bed: pull a side to the size you have. */
@@ -147,7 +159,7 @@ function SunPlay() {
   const words = (h: number) => { const r = Math.round(h * 2) / 2 + 1; const hh = Math.floor(r); return `${((hh + 11) % 12) + 1}:${r % 1 ? '30' : '00'} ${hh < 12 ? 'am' : 'pm'}`; };
   return (
     <div class="sun-bar" data-panel>
-      <b>Sun on {dayWords(day.value)}</b>
+      <b>Sun on {dayShort(day.value)}</b>
       <div class="sun-key"><i /><span>shade</span><span>6 hours</span><span>all day</span></div>
       <label><span>{words(hour.value)}</span><input type="range" min={6} max={18.6} step={0.1} value={hour.value} aria-label="Time of day" onInput={(e) => { setPlay(false); hour.value = +e.currentTarget.value; }} /></label>
       <button type="button" onClick={() => setPlay(!play)}>{play ? 'Stop' : 'Watch the day'}</button>
@@ -183,20 +195,22 @@ function Sill() {
 }
 
 /** What day the garden is showing, whenever that is not today, and a way back. */
+/** A day, with its year when that is not the year on the calendar at home. */
+const dated = (d: number) => `${dayWords(d)}${partsFromDay(d).year === partsFromDay(today.value).year ? '' : `, ${partsFromDay(d).year}`}`;
 function When() {
   const d = day.value, t = home.value;
   if (held.value || sunMap.value || intro.value || looking.value || !garden.value.beds.length) return null;
   const all = [...site.value.planted.values()];
   const up = all.some((p) => sizeOn(p.crop.body, p.life, d).h > 0);
   const away = Math.abs(d - t) > 2;
-  const text = !all.length || up ? (away ? `Showing ${dayWords(d)}` : null)
-    : all.some((p) => p.life.in > d) ? `${away || t !== today.value ? dayWords(d) : `Today is ${dayWords(d)}`}. Nothing is up yet.` : `${dayWords(d)}. Everything is finished.`;
+  const text = !all.length || up ? (away ? `Showing ${dated(d)}` : null)
+    : all.some((p) => p.life.in > d) ? `${away || t !== today.value ? dated(d) : `Today is ${dayWords(d)}`}. Nothing is up yet.` : `${dated(d)}. Everything is finished.`;
   if (!text) return null;
   return (
-    <div class="when" data-panel>
+    <div class={`when${!all.length || up ? ' brief' : ''}`} data-panel>
       <span>{text}</span>
       {all.length > 0 && !up && <button type="button" onClick={() => showDay(highSummer.value, 1600)}>See July</button>}
-      {away && <button type="button" onClick={() => showDay(t)}>{t === today.value ? 'Back to today' : `Back to ${dayWords(t)}`}</button>}
+      {away && <button type="button" onClick={() => showDay(t)}>{t === today.value ? 'Back to today' : `Back to ${dated(t)}`}</button>}
     </div>
   );
 }
@@ -327,7 +341,7 @@ export function App() {
         {broken && <div class="broken"><h1>This browser cannot draw the garden</h1><p>It needs WebGL 2. An up to date Chrome, Edge, Firefox or Safari will work. Your saved garden is safe.</p></div>}
         {stage && <><Grips stage={stage} /><HandNote stage={stage} /></>}
         {stage && start && <Opening stage={stage} />}
-        {stage && !start && fresh.value && st === 'beds' && !h && <p class="first-hint">Drag something onto the grass</p>}
+        {stage && !start && fresh.value && st === 'beds' && !h && !garden.value.beds.length && <FirstHint stage={stage} />}
         <div class="tools" data-panel>
           <button type="button" class="round" disabled={!canUndo.value} title={canUndo.value ? `Undo ${canUndo.value}` : 'Nothing to undo'} aria-label={canUndo.value ? `Undo ${canUndo.value}` : 'Undo'} onClick={undo}><Icon n="undo" /><span>Undo</span></button>
           <button type="button" class="round" disabled={!canRedo.value} title={canRedo.value ? `Redo ${canRedo.value}` : 'Nothing to redo'} aria-label={canRedo.value ? `Redo ${canRedo.value}` : 'Redo'} onClick={redo}><Icon n="redo" /><span>Redo</span></button>
@@ -344,7 +358,7 @@ export function App() {
         <Sill />
         {sunMap.value && <SunPlay />}
         {h && !h.moving && !dragging.value && (
-          <div class="carry" data-panel><span>{h.what === 'plant' ? `${cap(plural(crop(h.plantId)!.plant.name))}: tap the soil to plant, as many as you like.` : 'Tap the grass where it goes.'}</span><button type="button" onClick={() => stage?.drop()}>Put it back</button></div>
+          <div class="carry" data-panel><span>{h.what === 'plant' ? `${cap(plural(crop(h.plantId)!.plant.name))}: tap the soil to plant, as many as you like.${crop(h.plantId)!.body.spacingIn < 10 ? ' Or press and draw a row.' : ''}` : 'Tap the grass where it goes.'}</span><button type="button" onClick={() => stage?.drop()}>Put it back</button></div>
         )}
         {stage && !h && !looking.value && <Inspector stage={stage} />}
         {t && <div class={`toast ${t.tone}`} role="status" data-panel key={t.id}><p>{t.text}</p>{t.acts.length > 0 && <div>{t.acts.map((a) => <button type="button" key={a.label} onClick={() => { toast.value = null; a.run(); }}>{a.label}</button>)}</div>}</div>}

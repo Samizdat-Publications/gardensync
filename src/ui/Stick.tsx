@@ -77,7 +77,7 @@ export function Stick() {
     <div class="stick" ref={box} data-panel>
       {print > 0 && (
         <button type="button" class="stick-print" onClick={() => { dialog.value = 'settings'; }} title="Town, compass, backup" style={{ width: `${print}px` }}>
-          <b>GardenSync</b><span>{place}</span>
+          <b>GardenSync</b><span>{place}, {y}</span>
         </button>
       )}
       <div class="stick-slide" ref={ours} role="slider" tabIndex={0} aria-label="Day of the year" aria-valuemin={1} aria-valuemax={n} aria-valuenow={day.value - start + 1} aria-valuetext={dayWords(day.value)} onKeyDown={key}

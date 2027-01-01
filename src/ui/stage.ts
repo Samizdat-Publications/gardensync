@@ -7,14 +7,14 @@ import type { Bed, Garden, Planting, Prop } from '../garden/model';
 import { inside, soilDepth, soilOutline, toBed, toGarden } from '../garden/shapes';
 import { planted, siteOf, type Planted, type Site } from '../garden/site';
 import { crop } from '../science/body';
-import { judge, nearestGood, standAt, type Verdict } from '../science/fit';
+import { judge, nearestGood, poor, standAt, type Verdict } from '../science/fit';
 import { afterThese, followOn, inTheWay, type Follow } from '../science/follow';
 import { sizeOn } from '../science/growth';
 import { sunHoursAt } from '../science/shade';
 import { castersOn, raysOn } from '../garden/site';
 import { FitMap, startPatch } from '../science/suggest';
 import { FT } from '../world/paint';
-import { CHALK, Marks, washTexture, type Ring } from '../world/marks';
+import { CHALK, DIP, HOLE, Marks, washTexture, type Label, type Ring } from '../world/marks';
 import { Life } from '../world/life';
 import { World } from '../world/world';
 import { linksOf } from '../science/friends';
@@ -26,7 +26,9 @@ import {
 } from './store';
 
 interface Finger { id: number; x: number; y: number; x0: number; y0: number; touch: boolean }
-type Mode = null | 'maybe' | 'pan' | 'orbit' | 'pinch' | 'move' | 'carry';
+/** Thin gouache over the soil: you can still see what you are planting in. */
+const WASH: Record<'good' | 'later' | 'no', [number, number, number, number]> = { good: [0.74, 0.86, 0.3, 0.5], later: [0.871, 0.392, 0.021, 0.58], no: [0.392, 0.032, 0.069, 0.5] };
+type Mode = null | 'maybe' | 'pan' | 'orbit' | 'pinch' | 'move' | 'carry' | 'sow';
 
 const dist = (a: Finger, b: Finger) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Bare ground to stand a held plant on while it is not over a bed. */
@@ -140,7 +142,17 @@ export class Stage {
     const just = this.just && this.just.until > performance.now() ? s.planted.get(this.just.id) : undefined;
     if (just && !heldOne && sel?.kind !== 'plant') { space(just, CHALK.good, 1.2); quiet.quiet = this.inFront(s, just, d); }
     // Things that are planned but not in the ground yet on this day, so nobody thinks they are lost.
-    if (step.value === 'plants') for (const p of s.planted.values()) if (d < p.life.in && rings.length < 220) space(p, CHALK.white, 0.3);
+    const labels: Label[] = [];
+    const snow = skyOn(s.garden.climate, d).snow > 0.3;
+    if (!intro.value && !snow) for (const p of s.planted.values()) {
+      if (d >= p.life.in || !p.at.length) continue;
+      const [x, y] = p.at[0]!, h = soilDepth(p.bed);
+      // Holes a hand apart or wider can be seen; closer than that the label is enough.
+      if (rings.length < 260) for (const [hx, hy] of p.at) rings.push({ x: hx, y: hy, h, r: p.spacing < 6 ? 0.55 : p.spacing < 14 ? 1.1 : 2, color: HOLE, a: 1.62 });
+      labels.push({ x, y: y - Math.min(3, p.spacing / 2), h, color: DIP[p.crop.plant.category], seed: x * 1.7 + y * 3.1 });
+    }
+    this.marks.setLabels(labels);
+    this.marks.invite(!garden.value.beds.length && h?.what !== 'plant' && !intro.value && !looking.value, () => this.world.art.picture('things/watering-can.webp'));
     if (step.value === 'plants' && !h) for (const t of sore.value) { const p = s.planted.get(t.planting); if (p && p.planting.id !== (sel?.kind === 'plant' ? sel.id : '')) space(p, CHALK.no, 0.95, false); }
     this.marks.setRings(rings);
     const thing = h?.what === 'bed' ? h.bed : h?.what === 'prop' ? h.prop : sel?.kind === 'bed' || sel?.kind === 'spot' ? s.beds.get(sel.id) ?? null : sel?.kind === 'prop' ? s.garden.props.find((p) => p.id === sel.id) ?? null : null;
@@ -243,7 +255,7 @@ export class Stage {
       if (key && (key !== this.sunKey || draft.value)) this.sunWash();
       this.sunKey = key;
     }
-    for (const b of s.beds.values()) this.wash.set(b.id, h?.what === 'plant' ? (h.over === b.id ? 0.62 : 0.5) : sun ? 0.86 : 0);
+    for (const b of s.beds.values()) this.wash.set(b.id, h?.what === 'plant' ? (h.over === b.id ? 1 : 0.85) : sun ? 0.86 : 0);
   }
   /** The garden without the thing being moved. */
   private mapBase(): Garden {
@@ -286,7 +298,7 @@ export class Stage {
       const m = list.find((x) => !x.done);
       if (m) {
         m.run(5);
-        this.paint(m.bed.id, m.nx, m.ny, (i) => { const c = m.cells[i]!; return c < 0 ? [0.3, 0.3, 0.3, 0] : m.later[i] && !(h?.what === 'plant' && h.moving) ? [0.93, 0.6, 0.07, 0.62] : c === 0 ? [0.55, 0.1, 0.16, 0.72] : [0.3 + 0.28 * (1 - c), 0.62, 0.16, 0.16 + 0.62 * c]; });
+        this.paint(m.bed.id, m.nx, m.ny, (i) => { const c = m.cells[i]!; return c < 0 ? [0.3, 0.3, 0.3, 0] : m.later[i] && !(h?.what === 'plant' && h.moving) ? WASH.later : c === 0 ? WASH.no : [WASH.good[0], WASH.good[1], WASH.good[2], 0.18 + 0.3 * c]; });
         this.world.poke();
       }
     }
@@ -328,8 +340,8 @@ export class Stage {
     }
     return best;
   }
-  groundAt(x: number, y: number): { x: number; y: number } | null {
-    const p = this.world.view.hit(x, y, 0);
+  groundAt(x: number, y: number, up = 0): { x: number; y: number } | null {
+    const p = this.world.view.hit(x, y, up * FT);
     return p ? { x: p.x / FT, y: p.z / FT } : null;
   }
   pickAt(x: number, y: number): Pick | null {
@@ -461,6 +473,8 @@ export class Stage {
     hint.value = null;
     this.hovering = false;
     held.value = h;
+    // Dragging out the first bed, you are aiming at the chalk, so the view keeps still until it is down.
+    if (!garden.value.beds.length && !e) this.whole();
     if (h.what === 'plant') {
       // Show the garden on the day this plant is at its biggest, so its real size is what you place.
       const one = planted(h.planting, YARD, garden.value);
@@ -480,6 +494,7 @@ export class Stage {
   }
   drop(): void {
     held.value = null;
+    if (!garden.value.beds.length && !intro.value) this.whole();
     draft.value = null;
     this.marks.guide(null, []);
   }
@@ -554,6 +569,8 @@ export class Stage {
     let sx = Math.round(x), sy = Math.round(y);
     const pull = 3.2;
     let bx = pull, by = pull;
+    // The first one drops into the chalk.
+    if (!garden.value.beds.length && Math.abs(x) < 14 && Math.abs(y) < 14) return { x: 0, y: 0 };
     for (const o of [...garden.value.beds, ...garden.value.props]) {
       if (o.id === t.id) continue;
       const b = half(o);
@@ -570,6 +587,7 @@ export class Stage {
     if (!h) return false;
     this.marks.guide(null, []);
     if (h.what === 'bed') {
+      if (!garden.value.beds.length) setTimeout(() => this.whole());
       change(h.moving ? `moving ${h.bed.name}` : `adding ${h.bed.name}`, withBed(garden.value, h.bed));
       held.value = null;
       picked.value = { kind: 'bed', id: h.bed.id };
@@ -640,6 +658,9 @@ export class Stage {
     // Pointing at soil that is bare on the day you are looking at means then, not in spring.
     const gone = there.filter((o) => o.life.out! <= shown);
     if (!later && gone.length) later = afterThese(base, p, gone);
+    // Brushing the edge of a patch means beside it, not after it.
+    const clear = later && !gone.length && !there.some((o) => Math.abs(o.planting.x - p.x) < o.planting.w / 2 && Math.abs(o.planting.y - p.y) < o.planting.l / 2);
+    if (clear && nearestGood(base, p, 60, 14)) later = null;
     if (later) {
       // The soil is only busy for now: plant it to follow what is there.
       const q = later.planting, one = planted(q, base.beds.get(q.bedId) ?? YARD, garden.value)!;
@@ -678,7 +699,8 @@ export class Stage {
       this.point(near.planting.id);
       const same = near.planting.bedId === p.bedId;
       const where = same ? `I moved it ${Math.max(1, Math.round(near.moved))} inches to where it will do well.` : `I put it in ${base.beds.get(near.planting.bedId)?.name ?? 'another bed'} instead.`;
-      say(`${why} ${where}`, 'no', ways);
+      const but = poor(near.verdict);
+      say(`${why} ${where}${but ? ` ${but.text}` : ''}`, 'no', ways);
       if (moving) picked.value = { kind: 'plant', id: p.id };
       return true;
     }
@@ -779,12 +801,39 @@ export class Stage {
       this.moved = true;
       const t = this.target;
       const mine = t !== null && this.movable(t, f.touch);
-      if (held.value && !f.touch) this.mode = 'pan';
+      if (this.canSow(f)) this.mode = 'sow';
+      else if (held.value && !f.touch) this.mode = 'pan';
       else if (mine && t && !held.value) { this.lift(t, f); this.mode = 'move'; } else this.mode = 'pan';
     }
     if (this.mode === 'pan') { this.world.view.pan(was.x, was.y, p.x, p.y); this.world.poke(); this.canvas.style.cursor = 'grabbing'; }
     else if (this.mode === 'orbit') { this.world.view.orbit(p.x - was.x, p.y - was.y); this.world.poke(); }
     else if (this.mode === 'move') this.hover(p.x, p.y);
+    else if (this.mode === 'sow') this.sow(f, p.x, p.y);
+  }
+  /** Small crops go in by the row: with one in hand, press the soil and draw the row you want. */
+  private canSow(f: Finger): boolean {
+    const h = held.value;
+    return h?.what === 'plant' && !h.moving && crop(h.plantId)!.body.spacingIn < 10 && this.soilAt(f.x0, f.y0) !== null;
+  }
+  private sow(f: Finger, x: number, y: number): void {
+    const h = held.value, a = this.soilAt(f.x0, f.y0);
+    if (h?.what !== 'plant' || !a) return;
+    const bed = a.bed, g = this.groundAt(x, y, soilDepth(bed));
+    if (!g) return;
+    const [bx, by] = toBed(bed, g.x, g.y), sp = h.planting.spacing ?? crop(h.plantId)!.body.spacingIn;
+    const keep = (v: number, size: number) => Math.max(-size / 2, Math.min(size / 2, v));
+    // Whole plants, from the one you pressed on to the one you let go on.
+    const run = (from: number, to: number, size: number) => {
+      const n = Math.min(Math.floor((Math.abs(keep(to, size) - from) + sp * 0.5) / sp) + 1, Math.floor(size / sp + 0.01) || 1), way = to < from ? -1 : 1, long = Math.round(n * sp);
+      return { at: Math.round(Math.max(-size / 2 + long / 2, Math.min(size / 2 - long / 2, from + (way * (n - 1) * sp) / 2))), long };
+    };
+    const w = run(keep(a.x, bed.w), bx, bed.w), l = run(keep(a.y, bed.l), by, bed.l);
+    const q: Planting = { ...h.planting, bedId: bed.id, x: w.at, y: l.at, w: w.long, l: l.long };
+    this.say = { x, y };
+    this.hovering = true;
+    if (h.over === bed.id && h.verdict && h.planting.x === q.x && h.planting.y === q.y && h.planting.w === q.w && h.planting.l === q.l) return;
+    const base = siteOf(this.mapBase()), verdict = judge(base, q);
+    held.value = { ...h, over: bed.id, planting: q, verdict, later: verdict.ok ? null : followOn(base, q, verdict) };
   }
   /** Pick a thing up where it stands. */
   private lift(t: Pick, f: Finger): void {
@@ -838,6 +887,7 @@ export class Stage {
       if (held.value) this.drop();
       return;
     }
+    if (mode === 'sow') { this.place(); return; }
     if (mode === 'maybe' && !this.moved) {
       if (held.value) {
         this.grab = { dx: 0, dy: 0 };
@@ -854,6 +904,7 @@ export class Stage {
   }
   private cancel(e: PointerEvent): void {
     if (!this.fingers.delete(e.pointerId)) return;
+    if (this.mode === 'sow') { this.mode = null; const h = held.value; if (h?.what === 'plant') held.value = { ...h, over: null, verdict: null }; return; }
     if (this.mode === 'carry' && !this.moved) { this.mode = null; held.value = null; return; }
     if (this.mode === 'move' || this.mode === 'carry') this.drop();
     this.mode = null;
@@ -874,7 +925,8 @@ export class Stage {
     const v = this.world.view, g = garden.value, { w, h } = v.size;
     v.want.yaw = 0;
     v.want.pitch = pitch;
-    if (!g.beds.length) { v.frame(this.world.focus(g), snap); this.world.poke(); return; }
+    // Nothing here yet: stand low enough to see the hills, and climb as soon as there is something to set down.
+    if (!g.beds.length) { const up = held.value !== null; v.want.pitch = up ? 0.62 : 0.235; v.frame(w < 700 ? { x0: -4.3, x1: 5.3, z0: -1, z1: 2, top: 1 } : { x0: up ? -9 : -7, x1: up ? 9 : 7, z0: up ? -6 : -2, z1: up ? 6 : 4, top: 1 }, snap); v.want.z -= up ? ((w < 700 ? 0.2 : 0.1) * 0.462 * v.want.dist) / Math.sin(0.62) : 1.5; this.world.poke(); return; }
     const phone = w < 700, pts: [number, number, number][] = [];
     const b = this.world.bounds({ ...g, props: [] }, phone ? 90 : 140);
     for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) pts.push([x, 0, z]);

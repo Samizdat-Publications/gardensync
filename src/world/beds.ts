@@ -184,9 +184,11 @@ function sign(b: Bed, art: Art): THREE.Mesh | null {
   c.height = Math.ceil(H * px);
   g.scale(k, k);
   g.textBaseline = 'middle';
-  const dark = b.material === 'painted' || b.material === 'galvanized' || b.material === 'corrugated' || b.material === 'block';
-  g.fillStyle = dark ? 'rgba(38,48,46,.82)' : 'rgba(250,246,232,.9)';
+  const dark = b.material === 'painted' || b.material === 'block', metal = b.material === 'galvanized' || b.material === 'corrugated';
+  g.fillStyle = dark ? 'rgba(28,40,38,.9)' : 'rgba(252,249,238,.96)';
   g.font = big;
+  // Metal is too pale for white and too dark for black, so its letters get an edge.
+  if (metal) { g.lineWidth = H * px * 0.16; g.lineJoin = 'round'; g.strokeStyle = 'rgba(23,51,45,.72)'; g.strokeText(b.name, 4, c.height / 2 / k); }
   g.fillText(b.name, 4, c.height / 2 / k);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -195,7 +197,8 @@ function sign(b: Bed, art: Art): THREE.Mesh | null {
     new THREE.PlaneGeometry((c.width / px) * FT, (c.height / px) * FT),
     new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   );
-  m.position.set(0, (b.h * 0.5) * FT, (b.l / 2) * FT + 0.012);
+  // Tanks have a ridge round the middle; the name goes above it.
+  m.position.set(0, b.h * (metal ? 0.7 : 0.5) * FT, (b.l / 2) * FT + 0.012);
   m.name = 'sign';
   return m;
 }

@@ -122,6 +122,7 @@ export function undo(): void {
     draft.value = null;
     looking.value = null;
     garden.value = s.before;
+    toast.value = null;
     tidySelection();
   });
 }
