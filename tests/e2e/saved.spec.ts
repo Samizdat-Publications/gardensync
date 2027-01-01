@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { example, quietNet, saved, visit } from './helpers';
 
@@ -150,4 +150,44 @@ test('a page that never arrives says so and offers a way out', async ({ page }) 
   await page.getByRole('button', { name: 'Load the page again' }).click();
   await page.getByRole('button', { name: 'My year' }).click();
   await expect(page.getByRole('tab', { name: 'Jobs' })).toBeVisible();
+});
+
+test('when the app itself never arrives, the page says what to do', async ({ page }) => {
+  await page.route(/assets\/index-.*\.js/, (r) => r.fulfill({ status: 404, contentType: 'text/html', body: 'no' }));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('link', { name: 'load the page again' })).toBeVisible({ timeout: 12_000 });
+  await page.unroute(/assets\/index-.*\.js/);
+  // A page can stand in line for the graphics card. A person would tap the link again, and so does the test.
+  const again = page.getByRole('link', { name: 'load the page again' });
+  await expect(async () => {
+    if (await again.isVisible()) await again.click();
+    await expect(page.getByRole('button', { name: 'Build my garden' })).toBeVisible({ timeout: 8_000 });
+  }).toPass({ timeout: 40_000 });
+  await expect(page.locator('.wait')).toHaveCount(0);
+});
+
+test('tapping My year at the very moment it arrives by itself still shows it', async ({ page }) => {
+  // The app fetches the page quietly 2.5 s after opening. Hold that back, and let it land right after the tap.
+  await page.addInitScript(() => {
+    const real = window.setTimeout.bind(window);
+    (window as unknown as { setTimeout: unknown }).setTimeout = (f: () => void, ms?: number, ...a: unknown[]) => { if (ms === 2500) { (window as unknown as { fetchNow: () => void }).fetchNow = f; return 0; } return real(f, ms, ...a); };
+  });
+  await example(page);
+  const file = readdirSync('dist/assets').find((f) => /^Year-.*\.js$/.test(f))!;
+  await page.evaluate(async (f) => {
+    await import(`/assets/${f}`);
+    [...document.querySelectorAll<HTMLButtonElement>('.steps button')].find((b) => b.textContent === 'My year')!.click();
+    await Promise.resolve(); await Promise.resolve();
+    (window as unknown as { fetchNow: () => void }).fetchNow();
+  }, file);
+  await expect(page.locator('.panel > *').first()).toBeVisible({ timeout: 5_000 });
+  await expect(page.locator('.panel')).toContainText('Order your seeds');
+});
+
+test('a plant picture that did not arrive is asked for again', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/art/plants/tomato.webp', (r) => (++asked === 1 ? r.abort() : r.continue()));
+  await example(page);
+  await expect.poll(() => asked, { timeout: 15_000 }).toBeGreaterThan(1);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { stage: { world: { art: { sheet(id: string): { image: { width?: number } | null } } } } }).stage.world.art.sheet('tomato').image?.width ?? 0), { timeout: 15_000 }).toBeGreaterThan(100);
 });

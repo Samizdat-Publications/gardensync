@@ -33,7 +33,6 @@ const FLAT: Record<string, string> = {
 };
 
 export class Art {
-  private loader = new THREE.TextureLoader();
   private textures = new Map<string, THREE.Texture>();
   signFont = '"Besley Variable", Georgia, serif';
   constructor(private onLoad: () => void, private anisotropy: number) {}
@@ -66,12 +65,23 @@ export class Art {
     return t;
   }
 
+  /** A picture that did not arrive is asked for again, so that a plant is never left out of the garden by a bad signal. */
+  private fetch(path: string): THREE.Texture {
+    const t = new THREE.Texture();
+    const get = (tries: number): void => {
+      new THREE.ImageLoader().load(BASE + path, (img) => { t.image = img; t.needsUpdate = true; this.onLoad(); }, undefined,
+        () => { if (tries > 0) setTimeout(get, 1500 * (5 - tries), tries - 1); });
+    };
+    get(4);
+    return t;
+  }
+
   /** One plant's growth pictures. */
   sheet(id: string): THREE.Texture {
     const key = `plant:${id}`;
     let t = this.textures.get(key);
     if (!t) {
-      t = this.loader.load(`${BASE}plants/${id}.webp`, () => this.onLoad());
+      t = this.fetch(`plants/${id}.webp`);
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       t.flipY = true;
@@ -83,7 +93,7 @@ export class Art {
   picture(path: string): THREE.Texture {
     let t = this.textures.get(path);
     if (!t) {
-      t = this.loader.load(BASE + path, () => this.onLoad());
+      t = this.fetch(path);
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       this.textures.set(path, t);

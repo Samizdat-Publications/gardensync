@@ -14,8 +14,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // WebKit with axe times out under full parallel load on this PC; half the cores is dependable.
-  workers: process.env.CI ? undefined : 4,
+  // Every page asks the one graphics card for a surface, and WebKit waits in line for it: with six gardens
+  // at once (and a game running beside them) a page can stand still for 15 s. Three is dependable.
+  workers: process.env.CI ? undefined : 3,
   reporter: process.env.CI ? 'github' : 'line',
   use: {
     baseURL: 'http://127.0.0.1:4173',

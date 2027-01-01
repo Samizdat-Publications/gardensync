@@ -19,3 +19,5 @@ tell you to change it") unless marked (S). Anything here can be changed.
 | 12 | Size budget: 350 KB for what opens the page, 390 KB in all, gzipped scripts | Raised from 370 in all on 2027-01-01 when the year view grew. Opening weight is what people feel |
 | 13 | Harvests are written down by crop and bed, one line | Came out of the expert's play test |
 | 14 | Weather records are fetched once per town and kept with the garden | Works offline; the weather service allows about one town a minute |
+| 15 | The garden watches its own frame times and eases off in four steps (`src/world/pace.ts`); the last step holds still and draws one sharp picture at rest | Without a graphics card it ran at 7 frames a second and never stopped. |
+| 16 | End-to-end tests run three at a time on this PC | Every page waits its turn for the one graphics card. With more at once, and a game beside them, WebKit stood still for 15 seconds. |

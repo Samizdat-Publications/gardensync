@@ -12,7 +12,7 @@ const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 600)); });
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message, e.stack?.split('\n').slice(1, 4).join(' | ')));
 await page.goto(`${process.env.BASE ?? 'http://localhost:5199/index.html'}${query}`, { waitUntil: 'domcontentloaded' });
-await page.waitForFunction('window.stage', undefined, { timeout: 60_000 });
+await page.waitForFunction(() => 'stage' in window, undefined, { timeout: 60_000 });
 await page.waitForTimeout(1200);
 const wait = (ms) => page.waitForTimeout(ms);
 const shot = async (name) => { await page.screenshot({ path: `D:/AI/projects/gardensync/shots/${name}.png` }); console.log('shot', name); };

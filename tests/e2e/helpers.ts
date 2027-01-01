@@ -16,12 +16,12 @@ export function listen(page: Page): string[] {
 export async function quietNet(page: Page): Promise<void> {
   await page.route('https://api.open-meteo.com/**', (r) => r.abort());
 }
-/** Open a page. About one load in fifty stalls on this PC whatever serves the files, so a stalled one is opened again. */
+/** Open a page. A page can stand in line for the graphics card when many are open (see playwright.config.ts), so one that stalls is opened again. */
 export async function visit(page: Page, url: string): Promise<void> {
   for (let i = 0; ; i++) {
     try {
       await page.goto(url, { timeout: 15_000, waitUntil: 'domcontentloaded' });
-      await page.locator('#app > *').first().waitFor({ timeout: 15_000 });
+      await page.locator('#app > :not(.wait)').first().waitFor({ timeout: 15_000 });
       return;
     } catch (e) { if (i === 2) throw e; await page.waitForTimeout(500); }
   }

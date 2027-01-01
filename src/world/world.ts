@@ -1,4 +1,5 @@
 // The garden on screen. Owns the renderer, the light, and everything standing in the yard.
+import { EASE, Pace } from './pace';
 import * as THREE from 'three';
 import { dayOfYear, type DayNum } from '../domain/dates';
 import type { Garden } from '../garden/model';
@@ -42,6 +43,10 @@ export class World {
   private raf = 0;
   private last = 0;
   private wake = 2;
+  private pace = new Pace();
+  private drew = 0;
+  private frames = 0;
+  private sharp = false;
   /** Gentle movement: wind, bees. Off when the person asked for less motion. */
   calm = false;
   onFrame: ((dt: number) => void) | null = null;
@@ -69,11 +74,13 @@ export class World {
   }
 
   resize(w: number, h: number): void {
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.fine(this.sharp ? 1 : EASE[this.pace.level]!.ratio);
     this.renderer.setSize(w, h, false);
     this.view.resize(w, h);
     this.poke();
   }
+
+  private fine(most: number): void { this.renderer.setPixelRatio(Math.min(most, (window.devicePixelRatio || 1) * Math.min(1, most))); }
 
   /** Ask for a few more frames. */
   poke(n = 3): void { this.wake = Math.max(this.wake, n); }
@@ -176,14 +183,32 @@ export class World {
     const tick = (t: number) => {
       this.raf = requestAnimationFrame(tick);
       const gap = t - this.last;
+      if (this.drew && this.pace.note(t - this.drew)) this.ease();
+      this.drew = 0;
       // Wind and bees need no more than 30 frames a second; dragging and camera moves get all of them.
-      if (this.wake <= 0 && (this.calm || gap < 31)) return;
+      const { still, ratio } = EASE[this.pace.level]!;
+      if (this.wake <= 0 && (this.calm || still || gap < 31)) {
+        // At rest on a slow machine: one sharp picture, a moment after the last movement.
+        if (still && !this.sharp && gap > 260) { this.sharp = true; this.fine(1); this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, this.view.camera); }
+        return;
+      }
+      if (this.sharp) { this.sharp = false; this.fine(ratio); }
+      this.drew = t;
       const dt = Math.min(0.05, gap / 1000);
       this.last = t;
       this.wake--;
       this.frame(dt);
     };
     this.raf = requestAnimationFrame(tick);
+  }
+
+  /** Draw less, or more again, to suit the machine. */
+  private ease(): void {
+    const e = EASE[this.pace.level]!, s = this.sun.shadow;
+    if (s.mapSize.x !== e.shadow) { s.mapSize.set(e.shadow, e.shadow); s.map?.dispose(); s.map = null; }
+    this.renderer.shadowMap.autoUpdate = e.shadowEvery === 1;
+    const { w, h } = this.view.size;
+    this.resize(w, h);
   }
 
   frame(dt: number): void {
@@ -223,6 +248,8 @@ export class World {
     this.puff.px.value = this.renderer.domElement.height / (2 * Math.tan((13 * Math.PI) / 180));
     busy = this.puff.step() || busy;
     if (busy) this.poke();
+    // The last frame before standing still always gets its shadows right.
+    if (this.frames++ % EASE[this.pace.level]!.shadowEvery === 0 || this.wake <= 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.view.camera);
   }
 

@@ -15,11 +15,16 @@ Its sibling edition, *A Quiet Almanac*, now lives in its own repository:
 - **A painted garden you can walk into.** Your beds stand on a lawn in your own sunlight. Slide the
   wooden ruler and it grows, flowers, fruits and goes under snow.
 - **The beds you really own,** 20 kinds, to the inch, with the fences, sheds and trees that shade them.
+- **All 79 plants have their own painting,** from seedling to harvest.
 - **Plants at their grown size.** A spot that is too close, too dark or too shallow is refused, with the
   reason, and the plant goes to the nearest good one.
 - **Friends, trouble and flowers** are shown in the garden, each marked tested or garden lore.
 - **One job at a time,** with the steps, and whether to buy young plants or start seed.
 - **Water, shopping, harvest, next year,** a page for the fridge and a file for your calendar.
+- **Your garden is kept safe.** A damaged save is set aside and offered as a file, two open windows stay
+  one garden, and when something does not load the app says so and offers a way on.
+- **Older computers can keep up.** The garden draws less while it moves on a slow machine, then sharpens
+  when it comes to rest.
 - Gardens from 7.x and 8.x open as they are. The assistant and share links are gone.
 
 ---

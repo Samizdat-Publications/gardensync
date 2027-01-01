@@ -274,7 +274,9 @@ function later(load: () => Promise<ComponentType>, sorry: () => void): { Page: C
       const t = [setTimeout(setSlow, 700, 1), setTimeout(setSlow, 9000, 2)];
       return () => t.forEach(clearTimeout);
     }, []);
-    useEffect(() => { if (!Got) get().then(() => redraw(1), () => { say('That page did not load. Check your connection and try again.', 'no'); sorry(); }); }, []);
+    // Judge by what was drawn, not by what has come since: it can arrive between the drawing and this.
+    const drawn = !!Got;
+    useEffect(() => { if (!drawn) get().then(() => redraw(1), () => { say('That page did not load. Check your connection, then load the app again. Your garden is saved.', 'no', { label: 'Load it again', run: () => { saveNow(); location.reload(); } }); sorry(); }); }, []);
     if (Got) return <Got />;
     return slow ? <div class="slow" role="status"><p>{slow === 1 ? 'One moment…' : 'This is taking too long. Your garden is saved, so it is safe to load the page again.'}</p>{slow === 2 && <button type="button" class="do" onClick={() => { saveNow(); location.reload(); }}>Load the page again</button>}</div> : null;
   };
