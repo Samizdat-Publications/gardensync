@@ -153,11 +153,11 @@ The old app is at tag `v7-final`.
 
 ---
 
-## v7.0 — 2026-07-26
+## v7.0 - 2026-07-26
 
 **The two editions became two repositories.**
 
-They never shared a line of code — only a repo, a deploy script and a plant
+They never shared a line of code - only a repo, a deploy script and a plant
 dataset. Keeping them together meant one README trying to introduce two
 different programs with two different aesthetics, one landing page split down
 the middle, and every visitor landing on a choice before they had seen either
@@ -167,7 +167,7 @@ thing. Each edition now gets its own front door.
   own seven commits into the new repo rather than starting from a squashed
   import. Its history is intact and attributable.
 - This repo keeps the name, the tags (v1.0 through v6.1) and the whole record
-  of the planner's development — which is what most of that history always was.
+  of the planner's development - which is what most of that history always was.
 - The almanac's ten screenshots moved with it; the planner keeps its own
   thirty-six.
 - `deploy.sh` no longer stages `fable/`, and now copies `planner-hero.png` in
@@ -184,21 +184,21 @@ change only.
 
 ---
 
-## v6.1 — 2026-07-26
+## v6.1 - 2026-07-26
 
 Polish pass on A Quiet Almanac ahead of republishing.
 
 ### Ask the almanac now answers for everyone
 
 The chat only worked where a proxy was running, which was nowhere on the public
-build — every visitor who asked a question got *"The almanac is resting"*. It now
+build - every visitor who asked a question got *"The almanac is resting"*. It now
 falls back to its own reading of the plant library and the garden in front of it:
 
 - Answers sowing calendars, companions and quarrels, container suitability, sun
   and water, spacing, what is ready to pick on the date being viewed, the
   season's projected yield, and what wants doing this week.
 - The proxy is tried once. If nothing answers it stops asking, and every later
-  question is instant and local — measured at 3ms, no network.
+  question is instant and local - measured at 3ms, no network.
 - Where a key *is* configured, the fuller model still answers as before.
 
 Two matching bugs, both caught by testing rather than reading:
@@ -211,7 +211,7 @@ Two matching bugs, both caught by testing rather than reading:
 ### Garlic grows the right way round
 
 Garlic was scheduled as a spring crop. All three of its sowing fields are `null`,
-which the spring maths reads as *plant at last frost* — landing the harvest on
+which the spring maths reads as *plant at last frost* - landing the harvest on
 **Dec 14**, for a crop whose own notes say plant October, harvest July.
 
 Fall-sown crops now have their own window that wraps the turn of the year: in the
@@ -240,10 +240,10 @@ attribute.*
 
 ---
 
-## v6.0 — 2026-07-26
+## v6.0 - 2026-07-26
 
 First public release. Both editions are live at
-<https://gardensync-e4e.pages.dev> — the planner at `/`, A Quiet Almanac at
+<https://gardensync-e4e.pages.dev> - the planner at `/`, A Quiet Almanac at
 `/fable/`.
 
 ### Layout bugs found in a live audit
@@ -255,7 +255,7 @@ First public release. Both editions are live at
   shared styling to the base rule; only alignment stays in the override.
 - **Every plant name in the library rendered at 0px wide.** `.plant-name` had
   `flex: 1` (basis 0) while the season badge was `flex-shrink: 0`, so in a 187px
-  palette the name lost the squeeze and collapsed entirely — the library showed
+  palette the name lost the squeeze and collapsed entirely - the library showed
   emoji and badges only. The row now wraps, the name has a `min-width` floor, and
   badges drop to a second line.
 - **TEMPLATE, ADD and FILL ROW were clipped mid-word** in the bed sidebar
@@ -272,7 +272,7 @@ First public release. Both editions are live at
 - First visit loads the **Easy Start** plan instead of four empty beds.
   `FILE ▸ NEW GARDEN` still clears to a blank slate.
 - Demo gardens ship as a single tall column of beds, which zoom-to-fit shrank to
-  ~48% with dead space either side. They are now re-flowed into a grid on load —
+  ~48% with dead space either side. They are now re-flowed into a grid on load  - 
   all eleven demos, not just the first-run one.
 - The two editions link to each other: an `ALMANAC ↗` chip in the planner header
   (in the nav drawer on phones) and a `Planner ↗` button in the almanac masthead.
@@ -284,10 +284,10 @@ First public release. Both editions are live at
 - Garden Buddy moved from Claude Sonnet 4 (deprecated, retires 2026-06-15) to
   **Claude Sonnet 5**. Sonnet 5 runs adaptive thinking by default and `max_tokens`
   covers thinking plus reply, so the budget went 1024 → 4096 at `effort: medium`.
-  Thinking stays on deliberately — with it disabled Sonnet 5 reaches for tools
+  Thinking stays on deliberately - with it disabled Sonnet 5 reaches for tools
   noticeably less, and this assistant is tool-driven.
 - Ask the almanac moved from Claude Sonnet 4.6 to **Claude Sonnet 5** with
-  thinking disabled and `effort: low` — the answers are three warm sentences and
+  thinking disabled and `effort: low` - the answers are three warm sentences and
   there are no tools to trigger. Response parsing now walks all text blocks
   rather than assuming `content[0]`.
 
@@ -306,14 +306,14 @@ First public release. Both editions are live at
 
 - Almanac chat is inert on the hosted site until a Pages Function exists at
   `functions/api/claude/[[path]].js`. Everything else works without it.
-  *(Resolved in v6.1 — the chat now answers locally, so no Function is needed.)*
+  *(Resolved in v6.1 - the chat now answers locally, so no Function is needed.)*
 
 ---
 
-## A Quiet Almanac — the rebuild — 2026-06-10
+## A Quiet Almanac - the rebuild - 2026-06-10
 
 A second edition of the same garden, written from scratch rather than restyled.
-Four self-contained files in `fable/`, sharing no code with the original planner —
+Four self-contained files in `fable/`, sharing no code with the original planner  - 
 only the agronomy: 77 plants, companions, Zone 6a windows, carried over from
 `js/constants.js`.
 
@@ -327,45 +327,45 @@ year you scrub through rather than a calendar you read.
   ghosts before sowing, small sprouts, full plants, gold harvest rings, sepia
   spent crops. Frost dates marked; today pinned in clay red.
 - **Companion halos, not error lines.** Pick up a seed packet and every planted
-  friend glows moss green, every foe blushes terracotta — guidance *before* you
+  friend glows moss green, every foe blushes terracotta - guidance *before* you
   commit, instead of alarms after.
 - **Bed moods.** Each bed reports how its plants get along: *thriving*,
-  *content*, or *uneasy — 2 quarrels*.
+  *content*, or *uneasy - 2 quarrels*.
 - **The almanac panel.** Context-sensitive: the garden's week at a glance, or a
   full plant page with a year-strip timeline, the companions actually present in
   your garden, and care notes.
-- **Square-foot honest.** Footprints derive from real spacing — 16 carrots per
+- **Square-foot honest.** Footprints derive from real spacing - 16 carrots per
   square, one tomato per 2×2 ft.
 
-### Expansion 1 — the potting shed
+### Expansion 1 - the potting shed
 
 Containers beyond raised beds: terracotta pots, deep tree pots, whisky half
 barrels, fabric grow bags, window boxes and steel troughs, each drawn with its own
-chrome. Container rules apply — everything fits one square, and sprawlers like
+chrome. Container rules apply - everything fits one square, and sprawlers like
 squash get a gentle warning that they'll sulk. Plus the harvest outlook with the
 500 lb goal, the printable year calendar, field notes and caretakers per plot,
 frost watch, redo, and the help overlay.
 
-### Expansion 2 — sharing
+### Expansion 2 - sharing
 
 Share links that fold the whole garden into a compact URL hash, a PNG garden
 poster, succession sowing reminders, and a first-visit hint pointing at the pin.
 
-### Expansion 3 — refinement
+### Expansion 3 - refinement
 
 A ready-to-pick line for the viewed date, seed-drawer inventory dots, rAF-throttled
 ribbon scrubbing, reduced-motion support, and ARIA dialog roles.
 
-### Expansion 4 — harvest logging
+### Expansion 4 - harvest logging
 
 Log picks per plant, a picked-versus-projected goal bar, season tallies, all
 persisted and included in export/import.
 
 ---
 
-## v5.4 — 2026-03-08
+## v5.4 - 2026-03-08
 
-### QA Sweep (full pass — zero errors)
+### QA Sweep (full pass - zero errors)
 - All 6 tabs tested: Bed Planner, Grow Schedule, Harvest, Volunteers, Climate Data, Visualize
 - Mobile responsive across all tabs (375px)
 - Light/dark theme rendering verified

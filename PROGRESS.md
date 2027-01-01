@@ -8,6 +8,9 @@ Concept: [docs/v9/CONCEPT.md](docs/v9/CONCEPT.md). Decisions: [docs/v9/DECISIONS
 worked through. All 79 plants are painted. Waiting for Stewart's look at the preview,
 https://v9.gardensync-e4e.pages.dev.
 
+- 2027-01-01, last thing: preview refreshed. My year could open blank if tapped while it was being
+  fetched (fixed, with a test that forces it). The garden eases off on slow machines. Files that do not
+  arrive say so or are asked for again.
 - 2027-01-01: Started over at Stewart's word. New 3D painted garden, 20 kinds of bed and 14 other
   things for the yard, shade and crowding worked out from real sun and grown sizes, friends and
   trouble drawn in the garden, flower helper, jobs, water, shopping, harvest, fridge page, calendar
