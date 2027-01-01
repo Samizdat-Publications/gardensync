@@ -139,7 +139,7 @@ function Grips({ stage }: { stage: Stage }) {
         resizeBed({ ...b!, ...(round ? { w: size, l: size } : { [side]: size }) });
       }}
       onPointerDown={(e) => { from.current = null; e.currentTarget.setPointerCapture(e.pointerId); pull(e); }} onPointerMove={pull}
-      onPointerUp={() => { setLive(null); const n = draft.value?.beds.find((x) => x.id === b!.id); draft.value = null; if (n) resizeBed(n); }} onPointerCancel={() => { setLive(null); draft.value = null; }}>
+      onPointerUp={() => { setLive(null); const n = draft.value?.beds.find((x) => x.id === b!.id); draft.value = null; if (n) { resizeBed(n); stage.bring(); } }} onPointerCancel={() => { setLive(null); draft.value = null; }}>
       {live && i === 2 && <span>{live}</span>}</button>;
   };
   return <div class="grips" ref={root}>{[0, 1, 2, 3].map(grip)}</div>;

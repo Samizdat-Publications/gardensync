@@ -29,8 +29,14 @@ export async function visit(page: Page, url: string): Promise<void> {
 export async function start(page: Page, today = SUMMER): Promise<void> {
   await quietNet(page);
   await visit(page, `/?today=${today}`);
+  await canDraw(page);
   await page.getByRole('button', { name: 'Build my garden' }).click();
   await expect(page.getByRole('heading', { name: 'Build your garden the way it really is' })).toBeVisible();
+}
+/** Say so at once when this machine's browser has no WebGL, instead of waiting for buttons that can never come. */
+async function canDraw(page: Page): Promise<void> {
+  await page.locator('.broken, .app canvas').first().waitFor();
+  if (await page.locator('.broken').count()) throw new Error('This browser has no WebGL here, so the app showed its "cannot draw the garden" page.');
 }
 export async function example(page: Page, today = SUMMER): Promise<void> {
   await quietNet(page);

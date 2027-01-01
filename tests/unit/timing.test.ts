@@ -9,7 +9,7 @@ import { allCrops, crop } from '../../src/science/body';
 import { judge } from '../../src/science/fit';
 import { planJobs, nextJob } from '../../src/science/plan';
 import { bestSpot, trial } from '../../src/science/suggest';
-import { setToday, timed, tooLate } from '../../src/science/timing';
+import { lateStart, setToday, timed, tooLate } from '../../src/science/timing';
 
 const Y = 2027;
 const on = (m: number, d: number) => { setToday(dayFromParts(Y, m, d)); setYearNow(Y); return dayFromParts(Y, m, d); };
@@ -82,6 +82,20 @@ describe('planting from today on', () => {
     expect(ph.bedIn - best.bedIn).toBeLessThanOrEqual(14);
     setToday(best.indoor!.end + 30);
     expect(timed(p, g).method).toBe('bought');
+  });
+  it('late June is still in time for a tomato, and late July is not', () => {
+    const { g, beds } = withBeds(['wood-bed', 0]);
+    const t = on(6, 25);
+    for (const id of ['tomato', 'okra', 'tomatillo']) {
+      const p = newPlanting(id, beds[0]!.id, 0, 0, 24, 24, Y);
+      expect(tooLate(p, g), id).toBeNull();
+      const q = timed(p, g), ph = lifeOf(q, crop(id)!, g).phases!;
+      expect(ph.bedIn, id).toBe(t);
+      expect(ph.harvest!.end - ph.harvest!.start, id).toBeGreaterThanOrEqual(20);
+      expect(lateStart(q, g), id).toContain('still time');
+    }
+    on(7, 28);
+    expect(tooLate(newPlanting('tomato', beds[0]!.id, 0, 0, 24, 24, Y), g)).not.toBeNull();
   });
   it('something already growing keeps its own day', () => {
     on(5, 8);

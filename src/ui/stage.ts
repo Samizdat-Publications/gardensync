@@ -213,7 +213,8 @@ export class Stage {
     if (this.world.view.size.w < 700) { setTimeout(() => this.bring(), 140); return; }
     this.bring();
   }
-  private bring(): void {
+  /** Slide the picked thing out from under its card, and step back when it has grown too big to fit. */
+  bring(): void {
     const v = this.world.view, { w, h } = v.size;
     const sel = picked.value, s = site.value;
     if (!sel || held.value) return;
@@ -234,7 +235,10 @@ export class Stage {
       const gx = (one.x + x * Math.cos(a) - y * Math.sin(a)) * FT, gz = (one.y + x * Math.sin(a) + y * Math.cos(a)) * FT;
       return [[gx, 0, gz], [gx, Math.min(one.h, 48) * FT, gz]] as [number, number, number][];
     });
-    if (v.show(pts, box)) this.world.poke();
+    const seen = v.from({ ...v.want }, () => pts.map((p) => v.project(...p)));
+    const wide = Math.max(...seen.map((q) => q.x)) - Math.min(...seen.map((q) => q.x)), high = Math.max(...seen.map((q) => q.y)) - Math.min(...seen.map((q) => q.y));
+    if (sel.kind === 'bed' && (wide > box.x1 - box.x0 || high > box.y1 - box.y0)) { v.fit(pts, { x0: box.x0 + 24, x1: box.x1 - 24, y0: box.y0 + 24, y1: box.y1 - 24 }); this.world.poke(); }
+    else if (v.show(pts, box)) this.world.poke();
   }
 
   /** Where the plant in hand would do well, or how many hours of sun the soil gets. */

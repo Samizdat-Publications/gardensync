@@ -39,7 +39,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx vite build
-      - run: npx playwright test --shard=${{ matrix.part }}/4
+      - run: xvfb-run -a npx playwright test --shard=${{ matrix.part }}/4
         env:
           E2E_BROWSERS: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4

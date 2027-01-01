@@ -6,6 +6,8 @@ const browsers = (process.env.E2E_BROWSERS ?? 'chromium,firefox,webkit').split('
 
 // Headless Chromium draws WebGL in software unless told otherwise; this PC has a graphics card.
 const gpu = process.env.CI ? {} : { launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] } };
+// Firefox without a window gets no WebGL on a machine without a card. CI gives it a pretend screen (xvfb) and says yes to software drawing.
+const fox = process.env.CI ? { launchOptions: { headless: false, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } } : {};
 
 export default defineConfig({
   timeout: process.env.CI ? 120_000 : 60_000,
@@ -35,7 +37,7 @@ export default defineConfig({
   projects: [
     ...browsers.map((name) => ({
       name,
-      use: { ...(name === 'chromium' ? gpu : {}), ...devices[name === 'chromium' ? 'Desktop Chrome' : name === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'] },
+      use: { ...(name === 'chromium' ? gpu : name === 'firefox' ? fox : {}), ...devices[name === 'chromium' ? 'Desktop Chrome' : name === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'] },
     })),
     ...(browsers.includes('chromium') ? [{ name: 'phone', use: { ...devices['Pixel 7'], ...gpu } }] : []),
   ],

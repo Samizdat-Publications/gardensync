@@ -1,11 +1,11 @@
 // Planting from today on. The calendar knows the best day for everything, but somebody who starts in
 // May cannot plant mint in April. A new planting moves to today while its window is open, to fall
 // when spring is over, and otherwise says plainly that it is too late.
-import { dayFromParts, partsFromDay, toIso, type DayNum } from '../domain/dates';
+import { dayFromParts, partsFromDay, toDay, toIso, type DayNum } from '../domain/dates';
 import { lifeOf } from '../garden/site';
 import type { Garden, Planting } from '../garden/model';
 import { crop, type Crop } from './body';
-import { plural } from './words';
+import { dayWords, plural } from './words';
 
 let now: DayNum | null = null;
 /** Tests and imported gardens leave it unset, and then nothing moves. */
@@ -63,7 +63,42 @@ function later(p: Planting, c: Crop, g: Garden, keep: boolean): Planting | null 
     if (t <= close && p.method !== 'indoor') return { ...p, anchor: { kind: 'pinned', bedIn: toIso(t) } };
   }
   if (p.anchor.window === 'overwinter') return { ...p, anchor: { ...p.anchor, season: p.anchor.season + 1, offsetDays: 0 } };
+  return lastChance(p, c, g, keep);
+}
+/** Weeks of picking that make a late start worth the trouble. */
+const WORTH = 21;
+/** Days of picking before the next frost, for something put in on a day between the frosts. */
+function picking(p: Planting, c: Crop, g: Garden, from: DayNum): { start: DayNum; days: number } | null {
+  const next = (md: string | null | undefined) => {
+    if (!md) return null;
+    const year = partsFromDay(from).year, [m, d] = [+md.slice(0, 2), +md.slice(3)], one = dayFromParts(year, m, d);
+    return one > from ? one : dayFromParts(year + 1, m, d);
+  };
+  const frost = next(g.climate.firstFrost.p50), thaw = next(g.climate.lastFrost.p50);
+  const h = lifeOf(p, c, g).phases?.harvest;
+  if (!h || frost === null || (thaw !== null && thaw < frost)) return null;
+  return { start: h.start, days: Math.min(h.end, frost) - h.start + 1 };
+}
+/** Past the best weeks is not the end: a summer plant that can still be picked for three weeks before frost goes in today. */
+function lastChance(p: Planting, c: Crop, g: Garden, keep: boolean): Planting | null {
+  if (c.plant.frost !== 'tender') return null;
+  for (const method of ['bought', 'direct'] as const) {
+    if (keep && method !== p.method) continue;
+    if (!(method === 'bought' ? c.plant.methods.transplant : c.plant.methods.direct)) continue;
+    const q: Planting = { ...p, method, anchor: { kind: 'pinned', bedIn: toIso(now!) } };
+    if ((picking(q, c, g, now!)?.days ?? 0) >= WORTH) return q;
+  }
   return null;
+}
+/** For something put in after its best weeks: what there is still time for. */
+export function lateStart(p: Planting, g: Garden): string | null {
+  const c = crop(p.plantId);
+  if (!c || p.anchor.kind !== 'pinned' || p.actual?.bedIn || c.plant.frost !== 'tender') return null;
+  const auto: Planting = { ...p, anchor: { kind: 'auto', window: 'spring', season: partsFromDay(toDay(p.anchor.bedIn)).year, offsetDays: 0 } };
+  const best = lifeOf(auto, c, g).phases?.window, set = toDay(p.anchor.bedIn), own = picking(p, c, g, set);
+  if (!best || !own || own.days < WORTH || set <= best.bedIn.end) return null;
+  const what = c.plant.category === 'flower' ? 'It would bloom' : 'You would pick';
+  return `Later than is best, but there is still time. ${what} from about ${dayWords(own.start)}, for some ${Math.round(own.days / 7)} weeks.`;
 }
 
 /** When this year's chance has gone: the next day worth waiting for. Null while there is still time. */

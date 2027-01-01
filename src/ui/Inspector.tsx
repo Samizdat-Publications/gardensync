@@ -14,7 +14,7 @@ import { linksOf } from '../science/friends';
 import { flowerDays } from '../science/growth';
 import { startAdvice } from '../science/plan';
 import { outWords, resized } from '../science/resize';
-import { timed, waitsForFall } from '../science/timing';
+import { lateStart, timed, waitsForFall } from '../science/timing';
 import { sunHoursAt } from '../science/shade';
 import { fillBed, plantsFor, RECIPES, type Idea } from '../science/suggest';
 import { isWalnut } from '../science/trees';
@@ -266,7 +266,7 @@ function PlantCard({ p }: { p: Planted }) {
   const advice = startAdvice(c, p.at.length, wantsLights.value);
   const t0 = today.value;
   const outside = v.blocks.some((b) => b.code === 'outside');
-  const waits = waitsForFall(pl, garden.value);
+  const waits = waitsForFall(pl, garden.value) ?? lateStart(pl, garden.value);
   // The same crop elsewhere, started another way: most people do them all alike.
   const twins = [...settled.value.planted.values()].filter((o) => o.crop.id === c.id && o.planting.id !== pl.id && !o.planting.actual?.bedIn && !o.planting.actual?.startedIndoors);
   const start = (method: Planting['method']) => {
