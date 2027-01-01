@@ -111,6 +111,14 @@ small { font-size: 15px; }
 .bed-plain { font-size: 15px; line-height: 1.25; color: var(--dim); margin-top: 2px; }
 .bed-item.on .bed-plain { color: #d5e2de; }
 
+.sore { margin: 4px 0 20px; padding-bottom: 18px; border-bottom: 1.5px solid var(--line); }
+.sore h2 { margin: 0 0 6px; }
+.sore ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.sore li button { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; width: 100%; padding: 9px 0; border: 0; border-bottom: 1.5px solid var(--soft); background: none; text-align: left; font-weight: 400; }
+.sore li button:hover b { text-decoration: underline; text-decoration-color: var(--zinnia); text-underline-offset: 3px; }
+.sore-fig { height: 46px; display: flex; align-items: flex-end; justify-content: center; }
+.sore small { display: block; margin-top: 2px; font-size: 15px; color: var(--dim); }
+.sore .row { align-items: center; }
 .helpers { display: grid; gap: 4px; }
 .helpers article { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1.5px solid var(--soft); }
 .helper-fig { height: 118px; display: flex; align-items: flex-end; justify-content: center; }

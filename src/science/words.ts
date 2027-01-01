@@ -26,8 +26,10 @@ export function ftIn(inches: number): string {
   const i = r - f * 12;
   return f === 0 ? `${i} in` : i === 0 ? `${f} ft` : `${f} ft ${i} in`;
 }
+/** Hours of sun are told to the half hour, and compared that way too. */
+export const half = (h: number): number => Math.round(h * 2) / 2;
 export function hoursWords(h: number): string {
-  const r = Math.round(h * 2) / 2;
+  const r = half(h);
   return r === 1 ? '1 hour' : `${r} hours`;
 }
 const IRREGULAR: Record<string, string> = {

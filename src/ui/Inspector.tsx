@@ -2,7 +2,7 @@
 // a bare spot of soil and what would like to grow in it.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { dayFromParts, isIsoDate, toDay, toIso } from '../domain/dates';
+import { dayFromParts, isIsoDate, partsFromDay, toDay, toIso } from '../domain/dates';
 import { presetById } from '../garden/catalog';
 import { newPlanting } from '../garden/home';
 import { newId, type Bed, type Material, type Planting } from '../garden/model';
@@ -317,7 +317,7 @@ function PlantCard({ p }: { p: Planted }) {
         <dl class="dates">
           {ph.indoor && <><dt>Start seed inside</dt><dd>{dayShort(ph.indoor.start)}</dd></>}
           <dt>{pl.method === 'direct' ? 'Sow in the bed' : 'Plant in the bed'}</dt><dd>{dayShort(ph.bedIn)}</dd>
-          {ph.harvest && <><dt>{c.plant.category === 'flower' ? 'In flower' : 'Pick'}</dt><dd>{dayShort(ph.harvest.start)} to {dayShort(ph.harvest.end)}</dd></>}
+          {ph.harvest && <><dt>{c.plant.category === 'flower' ? 'In flower' : 'Pick'}</dt><dd>{dayShort(ph.harvest.start)} to {dayShort(ph.harvest.end)}{partsFromDay(ph.harvest.start).year > garden.value.year && `, ${partsFromDay(ph.harvest.start).year}`}</dd></>}
         </dl>
       )}
       {ph && (pl.actual?.bedIn || ph.bedIn < t0 + 45) && !(p.life.perennial && pl.anchor.kind === 'pinned') && (

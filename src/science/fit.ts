@@ -12,12 +12,14 @@ import { shadeBlame, sunHoursAt, type Caster } from './shade';
 import { repeats } from './rotation';
 import { offSeason } from './season';
 import { tooLate } from './timing';
-import { cap, dayWords, heightWords, hoursWords, monthWords, plural, lower, verbFor } from './words';
+import { cap, dayWords, half, heightWords, hoursWords, monthWords, plural, lower, verbFor } from './words';
 
 export type FitCode = 'outside' | 'depth' | 'volume' | 'crowd' | 'shaded' | 'shades' | 'season' | 'foe' | 'friend' | 'cool-shade' | 'sun-ok' | 'less-sun' | 'later-shade' | 'later-shades' | 'late' | 'small-pot' | 'spreads' | 'rotation' | 'off-season';
 export interface FitReason {
   code: FitCode;
   text: string;
+  /** The same in a few words, for a list. */
+  short?: string;
   /** Planting ids this is about. */
   who: string[];
 }
@@ -211,9 +213,11 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
   if (tight) {
     const other = tight.o.crop;
     const bigger = other.body.spreadIn >= body.spreadIn ? other : one.crop;
+    const next = `${other.id === one.crop.id ? 'next ' : ''}${lower(other.plant.name)}`;
     blocks.push({
       code: 'crowd', who: [tight.o.planting.id],
-      text: `Too close. Keep the stems of these two ${Math.ceil(tight.need)} inches apart. This is ${Math.floor(tight.d)}. ${Math.min(one.spacing, tight.o.spacing) >= 18 && DAMP.has(one.crop.plant.family) && DAMP.has(other.plant.family)
+      short: `Only ${Math.floor(tight.d)} inches from the ${next}. They need ${Math.ceil(tight.need)}.`,
+      text: `Too close to the ${next}. Keep their stems ${Math.ceil(tight.need)} inches apart. This is ${Math.floor(tight.d)}. ${Math.min(one.spacing, tight.o.spacing) >= 18 && DAMP.has(one.crop.plant.family) && DAMP.has(other.plant.family)
         ? 'Any closer and no air moves through the leaves. They stay wet, and that is how blight and mildew start.'
         : `A full-grown ${lower(bigger.plant.name)} is ${heightWords(bigger.body.spreadIn)} across.`}`,
     });
@@ -233,7 +237,7 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
     const why = culprit
       ? `By ${monthWords(light.worstDay)} the ${culprit.crop.plant.name.toLowerCase()} is ${heightWords(sizeOn(culprit.crop.body, culprit.life, light.worstDay).h)} tall and leaves this spot ${hoursWords(light.worst)} of sun.`
       : prop ? `The ${prop.name.toLowerCase()} leaves this spot ${hoursWords(light.worst)} of sun.` : `This spot gets ${hoursWords(sun)} of sun.`;
-    blocks.push({ code: 'shaded', who: first ? [first.id] : [], text: `${why} ${cap(name)} needs ${hoursWords(body.sunHours.min)} or more.` });
+    blocks.push({ code: 'shaded', who: first ? [first.id] : [], short: `Gets ${hoursWords(light.worst)} of sun${culprit ? ` behind the ${lower(culprit.crop.plant.name)}` : prop ? ` beside the ${prop.name.toLowerCase()}` : ''}. Needs ${hoursWords(body.sunHours.min)}.`, text: `${why} ${cap(name)} needs ${hoursWords(body.sunHours.min)} or more.` });
   } else if (light.worst < body.sunHours.min * LATE && culpritAt(site, ctx, garden, one, light.worstDay, p.id)) {
     const c = culpritAt(site, ctx, garden, one, light.worstDay, p.id)!;
     cautions.push({ code: 'later-shade', who: [c.planting.id], text: `Fine at first. By ${monthWords(light.worstDay)} the ${lower(c.crop.plant.name)} will stand over it at midday and leave ${hoursWords(light.worst)} of sun. The south side of the ${lower(c.crop.plant.name)} is brighter.` });
@@ -255,8 +259,9 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
       const after = lifeSun(o, garden, (d) => [...castersFor(ctx, d, p.id), ...plantingCasters(one, sizeOn(body, one.life, d))], spots);
       const need = o.crop.body.sunHours.min;
       const on = plural(o.crop.plant.name);
-      if (after.avg < need && before.avg >= need) {
-        blocks.push({ code: 'shades', who: [o.planting.id], text: `Here it would put the ${on} in the dark: ${hoursWords(after.avg)} of sun instead of ${hoursWords(before.avg)}, and they need ${hoursWords(need)}.` });
+      // Only a loss someone could notice: hours are told to the half, so 6 that becomes 6 is no reason.
+      if (half(after.avg) < need && half(before.avg) >= need && before.avg - after.avg >= 0.75) {
+        blocks.push({ code: 'shades', who: [o.planting.id], short: `Shades the ${on} down to ${hoursWords(after.avg)} of sun. They need ${hoursWords(need)}.`, text: `Here it would put the ${on} in the dark: ${hoursWords(after.avg)} of sun instead of ${hoursWords(before.avg)}, and they need ${hoursWords(need)}.` });
       } else if (after.worst < need * LATE && before.worst >= need * LATE) {
         cautions.push({ code: 'later-shades', who: [o.planting.id], text: `By ${monthWords(after.worstDay)} it will stand over the ${on} at midday and leave ${hoursWords(after.worst)} of sun. The north side of the ${on} is kinder to both.` });
       } else if (o.crop.body.shadeGain && before.avg - after.avg > 0.8) {
@@ -290,15 +295,15 @@ export function judge(site: Site, p: Planting, opts: TrialOptions = {}): Verdict
   return { ok: blocks.length === 0, sun, blocks, cautions, goods, near, score };
 }
 
-/** Everything wrong in the garden right now. */
-export function troubles(site: Site): { planting: string; verdict: Verdict }[] {
-  const out: { planting: string; verdict: Verdict }[] = [];
-  for (const p of site.garden.plantings) {
-    const verdict = judge(site, p);
-    if (verdict.blocks.length || verdict.cautions.some((c) => c.code === 'foe')) out.push({ planting: p.id, verdict });
-  }
-  return out;
+export interface Trouble { planting: string; verdict: Verdict }
+/** Is this planting somewhere it will not do well? Spots the gardener insisted on are theirs to judge. */
+export function troubleWith(site: Site, p: Planting): Trouble | null {
+  if (p.forced || p.actual?.ended || p.actual?.failed) return null;
+  const verdict = judge(site, p);
+  return verdict.blocks.length ? { planting: p.id, verdict } : null;
 }
+/** Everything in a spot where it will not do well. */
+export const troubles = (site: Site): Trouble[] => site.garden.plantings.flatMap((p) => troubleWith(site, p) ?? []);
 
 /**
  * Where something let go at a point in a bed really stands: whole inches, all of a patch inside the

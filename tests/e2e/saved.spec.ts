@@ -12,6 +12,26 @@ test('a garden from version 8 in the same browser opens by itself, and the old s
   expect(await page.evaluate(() => localStorage.getItem('gardensync.v8.doc'))).toBe(old);
 });
 
+test('a garden from version 7 opens by itself too, and its crowded plants are found better spots', async ({ page }) => {
+  await quietNet(page);
+  const old = { version: 2, containers: [
+    { id: 'a', type: 'raised-bed', name: 'Main bed', canvasX: 0, canvasY: 0, w: 4, h: 8, diameter: null, vertical: true, plants: [{ id: 'p1', plantId: 'tomato-roma', x: 20, y: 40 }, { id: 'p2', plantId: 'tomato-roma', x: 60, y: 40 }, { id: 'p3', plantId: 'carrot', x: 0, y: 280 }] },
+    { id: 'b', type: 'grow-bag', name: 'Bag', canvasX: 240, canvasY: 0, w: null, h: null, diameter: 1.5, plants: [] },
+  ] };
+  await page.addInitScript((s) => { if (!localStorage.getItem('gardensync.9')) localStorage.setItem('gardensync_state', s); }, JSON.stringify(old));
+  await visit(page, '/?today=2027-02-20');
+  await expect(page.getByText('Your garden from the old GardenSync is here')).toBeVisible();
+  await page.getByRole('tab', { name: 'Plants' }).or(page.getByRole('button', { name: 'Plants', exact: true })).first().click();
+  await expect(page.getByRole('heading', { name: 'One plant needs a better spot' })).toBeVisible();
+  await page.getByRole('button', { name: 'Find it a better spot' }).click();
+  await expect(page.getByText('One planting moved to a better spot.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /better spot/ })).toHaveCount(0);
+  await expect.poll(async () => (await saved(page))?.beds.map((b) => [b.name, b.w, b.l])).toEqual([['Main bed', 48, 96], ['Bag', 18, 18]]);
+  const g = (await saved(page))!;
+  expect(g.plantings).toHaveLength(3);
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('gardensync_state')))!)).toEqual(old);
+});
+
 test('a broken save does not stop the app from opening', async ({ page }) => {
   await quietNet(page);
   await page.addInitScript(() => { localStorage.setItem('gardensync.9', '{"schema":9,"beds":"no"'); localStorage.setItem('gardensync.v8.doc', 'not json'); });

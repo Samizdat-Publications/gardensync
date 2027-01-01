@@ -6,8 +6,7 @@ import { dayFromParts, daysInMonth, isIsoDate, isoFromLocal, partsFromDay, toDay
 import { emptyGarden, exampleGarden, setYearNow } from '../garden/home';
 import { GardenSchema, type Bed, type Garden, type Planting, type Prop } from '../garden/model';
 import { siteOf } from '../garden/site';
-import { readV8 } from '../platform/v8';
-import { judge, type Verdict } from '../science/fit';
+import { judge, troubleWith, type Trouble, type Verdict } from '../science/fit';
 import { setLastYear } from '../science/rotation';
 import type { Follow } from '../science/follow';
 import { setToday } from '../science/timing';
@@ -39,11 +38,21 @@ function load(key: string): Garden | null {
   }
 }
 const mine = typeof localStorage === 'undefined' ? null : load(KEY);
-/** A garden made with version 8 in this same browser opens by itself. The old save is left where it was. */
-export const brought = mine || typeof localStorage === 'undefined' ? null : readV8(localStorage);
-const saved = mine ?? brought?.garden ?? null;
-export const fresh = signal(saved === null);
-export const garden = signal<Garden>(saved ?? emptyGarden(planYear()));
+export const fresh = signal(mine === null);
+export const garden = signal<Garden>(mine ?? emptyGarden(planYear()));
+/** What could not come along from an older version, in plain sentences; null when nothing was brought. */
+export let brought: string[] | null = null;
+/** A garden made with version 7 or 8 in this same browser opens by itself. The old save is left where it was. */
+export async function bringOld(): Promise<void> {
+  try {
+    if (mine || !['gardensync.v8.doc', 'gardensync_state'].some((k) => localStorage.getItem(k))) return;
+    const old = (await import('../platform/old')).readOld(localStorage, planYear());
+    if (!old) return;
+    brought = old.left;
+    garden.value = old.garden;
+    fresh.value = intro.value = false;
+  } catch { /* no old garden, or no storage */ }
+}
 /** Every year that has been closed, newest first. Each is kept whole, to look back at and to plan around. */
 const YEARS = 'gardensync.9.year.';
 function loadYears(): Garden[] {
@@ -67,8 +76,8 @@ export const looking = signal<Garden | null>(null);
 /** The garden as it looks mid-drag. Never saved. */
 export const draft = signal<Garden | null>(null);
 /** The first thing a newcomer sees: somebody's garden in full summer, before any of the tools. */
-export const intro = signal(saved === null);
-const shownOff = saved === null ? ((g: Garden): Garden => ({ ...g, props: g.props.filter((p) => p.what !== 'tree') }))(exampleGarden(planYear())) : null;
+export const intro = signal(mine === null);
+const shownOff = mine === null ? ((g: Garden): Garden => ({ ...g, props: g.props.filter((p) => p.what !== 'tree') }))(exampleGarden(planYear())) : null;
 export const doc = computed(() => looking.value ?? draft.value ?? (intro.value && shownOff ? shownOff : garden.value));
 export const site = computed(() => { setLastYear(looking.value ? null : lastYear.value); return siteOf(doc.value); });
 /** The settled garden, for anything slow enough to skip while dragging. */
@@ -305,6 +314,19 @@ export const selectedProp = computed(() => {
 export const selectedVerdict = computed(() => {
   const p = selectedPlanted.value;
   return p ? judge(site.value, p.planting) : null;
+});
+
+/** Plants standing where they will not do well. Worked out in slices once the garden has been still a moment. */
+export const sore = signal<Trouble[]>([]);
+effect(() => {
+  const s = settled.value, todo = [...s.garden.plantings], out: Trouble[] = [];
+  const work = () => {
+    const t0 = performance.now();
+    while (todo.length && performance.now() - t0 < 8) { const t = troubleWith(s, todo.shift()!); if (t) out.push(t); }
+    if (todo.length) timer = setTimeout(work, 12); else if (out.length || sore.peek().length) sore.value = out;
+  };
+  let timer = setTimeout(work, 260);
+  return () => clearTimeout(timer);
 });
 
 // ---- Changing ----

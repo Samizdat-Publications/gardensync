@@ -129,12 +129,12 @@ const HarvestIn = v.object({
 
 // ---- Small helpers ------------------------------------------------------------------------------
 
-const quarter = (n: number) => Math.round(n * 4) / 4;
+export const quarter = (n: number) => Math.round(n * 4) / 4;
 const inches = (cm: number) => cm / CM_PER_IN;
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 /** Cut to a length without splitting a character in two. */
-function cut(text: string, max: number): string {
+export function cut(text: string, max: number): string {
   let out = '';
   for (const ch of text) {
     if (out.length + ch.length > max) break;
@@ -143,10 +143,10 @@ function cut(text: string, max: number): string {
   return out;
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Keeps an old id when v9 accepts it and it is not taken, otherwise makes a new one. */
-function idMaker(prefix: string): (old: string) => string {
+export function idMaker(prefix: string): (old: string) => string {
   const taken = new Set<string>();
   let n = 0;
   return (old) => {
@@ -160,7 +160,7 @@ function idMaker(prefix: string): (old: string) => string {
 // ---- Beds ---------------------------------------------------------------------------------------
 
 /** The preset size nearest to these sides, either way round. Only its height is borrowed. */
-function nearestSize(p: BedPreset, w: number, l: number): number {
+export function nearestSize(p: BedPreset, w: number, l: number): number {
   const off = (s: { w: number; l: number }) =>
     Math.abs(Math.max(s.w, s.l) - Math.max(w, l)) + Math.abs(Math.min(s.w, s.l) - Math.min(w, l));
   let best = 0;

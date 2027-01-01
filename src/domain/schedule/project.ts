@@ -197,12 +197,15 @@ function computePhases(planting: Planting, plant: Plant, climate: ClimateProfile
     bedIn = actualBedIn ?? pinnedIn;
     pinnedOut = anchor.bedOut !== undefined ? toDay(anchor.bedOut) : null;
     if (climate) {
-      const h = harvestFrom(plant, climate, method, bedIn, seasonOf(climate, pinnedIn));
+      const own = seasonOf(climate, pinnedIn);
+      const h = harvestFrom(plant, climate, method, bedIn, own);
       season = h.season;
       harvest = h.harvest;
       harvestUntil = h.until ?? null;
       if (isPerennial(plant) && plant.perennial) {
-        const w = findWindow(plantSchedule(plant, climate, season), 'perennial', method);
+        // Its years count from the season it went in, even when it was too late to bear anything that year.
+        season = own;
+        const w = findWindow(plantSchedule(plant, climate, own), 'perennial', method);
         if (w) {
           harvest = w.harvest;
           harvestUntil = null;

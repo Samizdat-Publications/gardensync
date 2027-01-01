@@ -242,7 +242,7 @@ export function App() {
     const fit = () => { const r = box.current!.getBoundingClientRect(); if (r.width && r.height) { s.world.resize(r.width, r.height); s.room(); } };
     fit();
     if (intro.peek()) s.opening(); else s.world.view.frame(s.world.focus(garden.value), true);
-    if (brought) say(brought.left.length ? `Your garden from the old GardenSync is here. ${brought.left.slice(0, 2).join(' ')}` : 'Your garden from the old GardenSync is here, all of it.', 'good', undefined, 12000);
+    if (brought) say(brought.length ? `Your garden from the old GardenSync is here. ${brought.slice(0, 2).join(' ')}` : 'Your garden from the old GardenSync is here, all of it.', 'good', undefined, 12000);
     const ro = new ResizeObserver(fit);
     ro.observe(box.current!);
     setStage(s);
@@ -286,7 +286,7 @@ export function App() {
   const h = held.value;
   const start = intro.value;
   return (
-    <div class={`app${start ? ' intro' : ''} step-${st}${sheet.value === 'mid' ? '' : ` ${sheet.value}`}${h ? ' holding' : ''}${picked.value && !h ? ' picking' : ''}`}>
+    <div class={`app${start ? ' intro' : ''} step-${st}${sheet.value === 'mid' ? '' : ` ${sheet.value}`}${h && !h.moving ? ' holding' : ''}${picked.value && (!h || h.moving) ? ' picking' : ''}`}>
       <nav class="steps" data-panel aria-label="Steps">
         {STEPS.map((s) => <button type="button" key={s.id} aria-current={st === s.id ? 'page' : undefined} onClick={() => go(s.id)}>{s.label}</button>)}
       </nav>

@@ -64,7 +64,7 @@ describe('room', () => {
   it('refuses a second tomato a foot from the first and says how far apart they go', () => {
     const v = judge(siteOf(garden([big], [at('tomato', 0, 0)])), at('tomato', 12, 0));
     const crowd = v.blocks.find((b) => b.code === 'crowd');
-    expect(crowd?.text).toMatch(/stems of these two \d+ inches apart/);
+    expect(crowd?.text).toMatch(/Keep their stems \d+ inches apart/);
   });
   it('accepts tomatoes at their own spacing', () => {
     expect(blocks(garden([big], [at('tomato', -12, 0)]), at('tomato', 12, 0))).not.toContain('crowd');

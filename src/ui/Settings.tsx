@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import * as v from 'valibot';
 import { toIso } from '../domain/dates';
 import { eastCanton, emptyGarden, exampleGarden } from '../garden/home';
-import { GardenSchema, type Town } from '../garden/model';
+import { GardenSchema, type Garden, type Town } from '../garden/model';
 import { searchPlaces, type PlaceHit } from '../platform/openmeteo';
 import { fetchTown } from '../platform/town';
 import { dayWords } from '../science/words';
 import { dayFromParts } from '../domain/dates';
 import { Icon } from './parts';
-import { fromV8 } from '../platform/v8';
 import { before, change, dialog, garden, isExample, keepYear, nextYear, open, planYear, say, step, today, undo, years } from './store';
 
 const md = (s: string | null) => (s ? dayWords(dayFromParts(2001, +s.slice(0, 2), +s.slice(3))) : null);
@@ -101,12 +100,14 @@ export function Settings() {
               try {
                 if (f.size > 8e6) throw new Error('too big');
                 const data: unknown = JSON.parse(await f.text());
-                const old = fromV8(data);
-                open(old ? old.garden : v.parse(GardenSchema, data), 'opening a copy');
+                const now = v.safeParse(GardenSchema, data);
+                const old = now.success ? null : (await import('../platform/old')).fromOld(data, planYear());
+                if (!now.success && !old) throw new Error('not a garden');
+                open(old ? old.garden : now.output as Garden, 'opening a copy');
                 const back = v.safeParse(v.object({ earlier: v.pipe(v.array(GardenSchema), v.maxLength(40)) }), data);
                 if (back.success) back.output.earlier.forEach(keepYear);
                 close();
-                say('Your garden is open.', 'good', { label: 'Undo', run: undo });
+                say(`Your garden is open.${old ? ` ${old.left.slice(0, 2).join(' ')}` : ''}`.trim(), 'good', { label: 'Undo', run: undo });
               } catch { setErr('That file is not a garden saved from here.'); }
             }} /></label>
           </div>

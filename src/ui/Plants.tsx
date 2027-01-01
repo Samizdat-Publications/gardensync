@@ -6,10 +6,10 @@ import { newPlanting } from '../garden/home';
 import { allCrops, crop, type Crop } from '../science/body';
 import { bestSpot, helperIdeas, startPatch, type HelperIdea } from '../science/suggest';
 import { timed } from '../science/timing';
-import { dayWords, heightWords, plural } from '../science/words';
+import { dayWords, heightWords, lower, plural } from '../science/words';
 import { ExampleBar } from './Beds';
 import { Fig, Icon } from './parts';
-import { day, garden, held, hint, picked, say, settled, showDay, highSummer, today, type Held } from './store';
+import { change, day, garden, held, hint, isExample, picked, say, settled, showDay, highSummer, sore, today, undo, type Held } from './store';
 import type { Stage } from './stage';
 
 type Kind = 'vegetable' | 'herb' | 'fruit' | 'flower';
@@ -74,6 +74,48 @@ export function Helpers({ stage }: { stage: Stage }) {
   );
 }
 
+/** What is standing where it will not do well, why, and a way out. */
+function Sore({ stage }: { stage: Stage }) {
+  const all = sore.value, s = settled.value;
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  // Two plants too close together are one thing to sort out, not two.
+  const list: typeof all = [];
+  for (const t of all) {
+    const who = new Set(t.verdict.blocks.flatMap((b) => b.who));
+    if (!list.some((o) => who.has(o.planting) && o.verdict.blocks.some((b) => b.who.includes(t.planting)))) list.push(t);
+  }
+  if (!list.length || isExample.value) return null;
+  const sort = async () => {
+    setBusy(true);
+    const g = garden.value;
+    try {
+      const { tidy } = await import('../science/tidy');
+      const r = await tidy(g, () => new Promise((ok) => setTimeout(ok)));
+      if (garden.value !== g) return;
+      const left = r.stuck.length ? ` ${r.stuck.length === 1 ? 'One has' : `${r.stuck.length} have`} no room anywhere. Add a bed, or take ${r.stuck.length === 1 ? 'it' : 'them'} out.` : '';
+      if (!r.moved.length) { say(`There is no better spot to be had.${left}`, 'no'); return; }
+      change('finding better spots', r.garden);
+      picked.value = null;
+      showDay(highSummer.value);
+      stage.whole();
+      say(`${r.moved.length === 1 ? 'One planting moved to a better spot' : `${r.moved.length} plantings moved to better spots`}.${left}`, 'good', { label: 'Undo', run: undo });
+    } finally { setBusy(false); }
+  };
+  return (
+    <section class="sore" aria-label="Plants in the wrong spot">
+      <h2>{list.length === 1 ? 'One plant needs a better spot' : `${list.length} plants need a better spot`}</h2>
+      <ul>
+        {(open ? list : list.slice(0, 3)).map((t) => {
+          const p = s.planted.get(t.planting);
+          return p && <li key={t.planting}><button type="button" onClick={() => { picked.value = { kind: 'plant', id: t.planting }; }}><span class="sore-fig"><Fig id={p.crop.id} /></span><span><b>{p.planting.variety ? `${p.planting.variety} ${lower(p.crop.plant.name)}` : p.crop.plant.name}</b><small>{p.bed.name}. {t.verdict.blocks[0]!.short ?? t.verdict.blocks[0]!.text}</small></span></button></li>;
+        })}
+      </ul>
+      <div class="row"><button type="button" class="do loud" disabled={busy} onClick={() => void sort()}>{busy ? 'Finding room…' : list.length === 1 ? 'Find it a better spot' : 'Find them better spots'}</button>{list.length > 3 && <button type="button" onClick={() => setOpen(!open)}>{open ? 'Show fewer' : `Show all ${list.length}`}</button>}</div>
+    </section>
+  );
+}
+
 export function PlantsPanel({ stage }: { stage: Stage }) {
   const [q, setQ] = useState('');
   const kind = shelfKind.value;
@@ -95,6 +137,7 @@ export function PlantsPanel({ stage }: { stage: Stage }) {
       <div class="scroll">
         <ExampleBar />
         {garden.value.beds.length === 0 && <p class="lead">You need somewhere to plant first. Put down a bed or a pot under Beds.</p>}
+        {!find && !h && <Sore stage={stage} />}
         {!find && kind === 'flower' && <Helpers stage={stage} />}
         {!find && kind === 'flower' && settled.value.planted.size > 0 && <h2 class="shelf-head">All the flowers</h2>}
         <div class="shelf">

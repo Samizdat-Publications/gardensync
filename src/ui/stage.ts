@@ -21,7 +21,7 @@ import { skyOn } from '../world/sky';
 import { dayWords, plural } from '../science/words';
 import { ours } from './parts';
 import {
-  calm, change, day, doc, highSummer, stopGlide, draft, dragging, garden, held, hint, hour, intro, looking, picked, say, showDay, site, step, sunMap, undo, withBed, withPlanting, withProp, type Held, type Pick,
+  calm, change, day, doc, highSummer, sore, stopGlide, draft, dragging, garden, held, hint, hour, intro, looking, picked, say, showDay, site, step, sunMap, undo, withBed, withPlanting, withProp, type Held, type Pick,
 } from './store';
 
 interface Finger { id: number; x: number; y: number; x0: number; y0: number; touch: boolean }
@@ -137,6 +137,7 @@ export class Stage {
     }
     // Things that are planned but not in the ground yet on this day, so nobody thinks they are lost.
     if (step.value === 'plants') for (const p of s.planted.values()) if (d < p.life.in && rings.length < 220) space(p, CHALK.white, 0.3);
+    if (step.value === 'plants' && !h) for (const t of sore.value) { const p = s.planted.get(t.planting); if (p && p.planting.id !== (sel?.kind === 'plant' ? sel.id : '')) space(p, CHALK.no, 0.95, false); }
     this.marks.setRings(rings);
     const thing = h?.what === 'bed' ? h.bed : h?.what === 'prop' ? h.prop : sel?.kind === 'bed' || sel?.kind === 'spot' ? s.beds.get(sel.id) ?? null : sel?.kind === 'prop' ? s.garden.props.find((p) => p.id === sel.id) ?? null : null;
     this.marks.outline(thing);
@@ -149,10 +150,13 @@ export class Stage {
     const open = sel && !h ? `${sel.kind}${sel.id}` : '';
     if (open !== this.shown) { this.shown = open; if (open) this.reveal(); }
     if (this.first) { this.first = false; this.world.view.frame(this.world.focus(s.garden), true); }
+    // Another garden was opened: show all of it.
+    if (s.garden.id !== this.seen) { if (this.seen && !intro.value) setTimeout(() => this.whole()); this.seen = s.garden.id; }
     this.world.poke();
   }
 
   private shown = '';
+  private seen = '';
   /** What was just picked should not hide behind its own card. Moves as little as it can, and never back again. */
   private reveal(): void {
     // The phone's card changes the size of the garden first.
@@ -384,7 +388,7 @@ export class Stage {
       const h = this.press.make;
       this.letGo();
       // A second tap on what is already in hand puts it back.
-      if (m.type === 'pointerup') { if (inHand) this.drop(); else this.take(h()); }
+      if (m.type === 'pointerup') { if (touch) oneTap(); if (inHand) this.drop(); else this.take(h()); }
     };
     addEventListener('pointermove', moved, true);
     addEventListener('pointerup', up, true);
@@ -740,6 +744,7 @@ export class Stage {
     const f = this.fingers.get(e.pointerId);
     if (!f) return;
     this.fingers.delete(e.pointerId);
+    if (f.touch) oneTap();
     const mode = this.mode;
     if (this.fingers.size === 0) this.mode = null;
     this.canvas.style.cursor = '';
@@ -856,4 +861,15 @@ export function sunColor(h: number): [number, number, number, number] {
   return [1, 0.8, 0.3, 0.92];
 }
 let n = 0;
+/**
+ * A tap is told twice: first as a finger lifted, then as a click on whatever is under it by then. When the
+ * first moves a panel up under the finger, the second would press a button nobody meant to press.
+ */
+function oneTap(): void {
+  const eat = (c: MouseEvent) => { if (c.detail !== 0) { c.preventDefault(); c.stopPropagation(); } done(); };
+  const done = () => { removeEventListener('click', eat, true); clearTimeout(t); };
+  const t = setTimeout(done, 450);
+  addEventListener('click', eat, true);
+  addEventListener('pointerdown', done, { capture: true, once: true });
+}
 function nextId(): string { return `p-${Date.now().toString(36)}${(n++ % 1296).toString(36)}${Math.floor(Math.random() * 46656).toString(36)}`; }
