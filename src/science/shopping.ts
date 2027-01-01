@@ -101,7 +101,7 @@ export function shoppingList(site: Site, newBeds: ReadonlySet<string> = new Set(
         }
       }
       const packets = from.seedsPerPacket > 0 ? Math.ceil(seeds / from.seedsPerPacket) : 1;
-      line(packets, s(packets, 'packet'), from.seedPacketUsd || null, from.seedsPerPacket > seeds * 3 ? `You need about ${seeds} seeds. A packet has around ${from.seedsPerPacket}, so save the rest for next year.` : `About ${seeds} seeds for ${count} ${s(count, 'plant')}.`);
+      line(packets, s(packets, 'packet'), from.seedPacketUsd || null, from.seedsPerPacket > seeds * 3 ? `Uses about ${seeds} of its ${from.seedsPerPacket} seeds.` : `About ${seeds} seeds for ${count} ${s(count, 'plant')}.`);
     } else if (group === 'sets' && PACKS[c.id]) {
       const pack = PACKS[c.id]!;
       const many = Math.ceil(count / pack.per);

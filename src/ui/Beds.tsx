@@ -1,6 +1,6 @@
 // The yard shelf: every kind of bed, pot and tank people really own, in the sizes stores sell.
 import { useRef } from 'preact/hooks';
-import { bedFromPreset, BED_PRESETS, PROP_PRESETS, propFromPreset, type BedPreset, type PropPreset } from '../garden/catalog';
+import { bedFromPreset, BED_PRESETS, presetById, PROP_PRESETS, propFromPreset, type BedPreset, type PropPreset } from '../garden/catalog';
 import { emptyGarden, exampleGarden } from '../garden/home';
 import { newId, type Garden } from '../garden/model';
 import { soilCubicFeet } from '../garden/shapes';
@@ -32,6 +32,7 @@ function Item({ stage, img, label, plain, on, make }: { stage: Stage; img: strin
       onPointerDown={(e) => stage.pick(make, e, on)}
       onClick={(e) => { if (e.detail !== 0) return; if (on) stage.drop(); else stage.take(make()); }}>
       <img src={`${BASE}art/beds/${img}.webp`} alt="" draggable={false} loading="lazy" decoding="async" />
+      <i class="board" />
       <span class="bed-label">{label}</span>
       <span class="bed-plain">{plain}</span>
     </button>
@@ -58,9 +59,9 @@ function Mine() {
     <ul class="mine">
       {[...s.beds.values()].map((b) => {
         const kinds = [...new Set((s.byBed.get(b.id) ?? []).map((p) => plural(p.crop.plant.name)))];
-        return <li key={b.id}><button type="button" aria-pressed={sel === b.id} onClick={() => { picked.value = { kind: 'bed', id: b.id }; }}><b>{b.name}</b><span>{b.shape === 'round' ? `${ftIn(b.w)} across` : `${ftIn(b.w)} by ${ftIn(b.l)}`}{kinds.length ? `. ${cap(listWords(kinds.length > 4 ? [...kinds.slice(0, 3), `${kinds.length - 3} more`] : kinds))}` : '. Empty'}</span></button></li>;
+        return <li key={b.id}><button type="button" aria-pressed={sel === b.id} onClick={() => { picked.value = { kind: 'bed', id: b.id }; }}><img src={`${BASE}art/beds/${presetById(b.preset).id}.webp`} alt="" draggable={false} loading="lazy" decoding="async" /><b>{b.name}</b><span>{b.shape === 'round' ? `${ftIn(b.w)} across` : `${ftIn(b.w)} by ${ftIn(b.l)}`}{kinds.length ? `. ${cap(listWords(kinds.length > 4 ? [...kinds.slice(0, 3), `${kinds.length - 3} more`] : kinds))}` : '. Empty'}</span></button></li>;
       })}
-      {s.garden.props.map((o) => <li key={o.id}><button type="button" aria-pressed={sel === o.id} onClick={() => { picked.value = { kind: 'prop', id: o.id }; }}><b>{o.name}</b><span>{ftIn(o.w)}{o.l > 6 ? ` by ${ftIn(o.l)}` : ''}</span></button></li>)}
+      {s.garden.props.map((o) => <li key={o.id}><button type="button" aria-pressed={sel === o.id} onClick={() => { picked.value = { kind: 'prop', id: o.id }; }}><img src={`${BASE}art/beds/prop-${o.what === 'spigot' ? 'barrel' : o.what}.webp`} alt="" draggable={false} loading="lazy" decoding="async" /><b>{o.name}</b><span>{ftIn(o.w)}{o.l > 6 ? ` by ${ftIn(o.l)}` : ''}</span></button></li>)}
     </ul>
   );
 }

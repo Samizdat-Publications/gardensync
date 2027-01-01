@@ -27,7 +27,7 @@ import {
 
 interface Finger { id: number; x: number; y: number; x0: number; y0: number; touch: boolean }
 /** Thin gouache over the soil: you can still see what you are planting in. */
-const WASH: Record<'good' | 'later' | 'no', [number, number, number, number]> = { good: [0.74, 0.86, 0.3, 0.5], later: [0.871, 0.392, 0.021, 0.58], no: [0.392, 0.032, 0.069, 0.5] };
+const WASH: Record<'good' | 'later' | 'no', [number, number, number, number]> = { good: [0.82, 0.96, 0.4, 0.36], later: [0.871, 0.392, 0.021, 0.58], no: [0.392, 0.032, 0.069, 0.5] };
 type Mode = null | 'maybe' | 'pan' | 'orbit' | 'pinch' | 'move' | 'carry' | 'sow';
 
 const dist = (a: Finger, b: Finger) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -79,6 +79,7 @@ export class Stage {
     this.stopAll.push(effect(() => { this.world.hour = hour.value; this.world.poke(); }));
     // The opening leaves room for its words; the tools need the whole stage.
     this.stopAll.push(effect(() => { if (!intro.value) this.room(); }));
+    this.stopAll.push(step.subscribe(() => setTimeout(() => { if (!picked.peek()) this.unframe(); })));
   }
   destroy(): void { this.stopAll.forEach((f) => f()); this.world.destroy(); }
 
@@ -178,6 +179,8 @@ export class Stage {
   private just: { id: string; until: number } | null = null;
   private point(id: string): void {
     this.just = { id, until: performance.now() + 2400 };
+    const p = site.value.planted.get(id);
+    if (p && !calm.value) { this.world.puff.at(p.at.map(([x, y]) => [x * FT, soilDepth(p.bed) * FT, y * FT] as const), Math.min(0.3, Math.max(0.06, p.spacing * FT * 0.14))); this.world.poke(); }
     setTimeout(() => this.sync(), 2450);
   }
   /** The plants that stand between you and this one. */
@@ -928,7 +931,9 @@ export class Stage {
     // Nothing here yet: stand low enough to see the hills, and climb as soon as there is something to set down.
     if (!g.beds.length) { const up = held.value !== null; v.want.pitch = up ? 0.62 : 0.235; v.frame(w < 700 ? { x0: -4.3, x1: 5.3, z0: -1, z1: 2, top: 1 } : { x0: up ? -9 : -7, x1: up ? 9 : 7, z0: up ? -6 : -2, z1: up ? 6 : 4, top: 1 }, snap); v.want.z -= up ? ((w < 700 ? 0.2 : 0.1) * 0.462 * v.want.dist) / Math.sin(0.62) : 1.5; this.world.poke(); return; }
     const phone = w < 700, pts: [number, number, number][] = [];
-    const b = this.world.bounds({ ...g, props: [] }, phone ? 90 : 140);
+    // Room to set down the next one. A single bed does not need a field round it.
+    const tight = this.world.bounds({ ...g, props: [] }, 0), long = Math.max(tight.x1 - tight.x0, tight.z1 - tight.z0) / FT;
+    const b = this.world.bounds({ ...g, props: [] }, Math.min(phone ? 90 : 140, 66 + long * 0.25));
     for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) pts.push([x, 0, z]);
     for (const o of [...g.beds, ...g.props]) {
       if (o.kind === 'prop' && o.id !== picked.value?.id && (o.what === 'tree' || o.x * FT < b.x0 - 16 || o.x * FT > b.x1 + 16 || o.y * FT < b.z0 - 16 || o.y * FT > b.z1 + 16)) continue;
@@ -936,8 +941,16 @@ export class Stage {
       for (const i of [-0.5, 0.5]) for (const j of [-0.5, 0.5]) for (const up of [0, Math.min(o.h, 60)]) pts.push([(o.x + i * o.w * c - j * o.l * n) * FT, up * FT, (o.y + i * o.w * n + j * o.l * c) * FT]);
     }
     const card = picked.value && !phone ? Math.min(372, w * 0.45) : 0;
-    v.fit(pts, phone ? { x0: 10, x1: w - 10, y0: 62, y1: Math.max(150, h - 52) } : { x0: v.inset.left + 18, x1: w - 24 - card, y0: 70, y1: h - 58 }, snap);
+    v.fit(pts, phone ? { x0: 10, x1: w - 10, y0: 62, y1: Math.max(150, h - 52) } : { x0: v.inset.left + 18, x1: w - (card ? 48 : 24) - card, y0: 70, y1: h - 58 }, snap);
+    this.framed = card ? { pitch, pose: JSON.stringify(v.want) } : null;
     this.world.poke();
+  }
+  /** The view made room for a card. On to the next step the card is gone, so take the room back, unless the view was moved by hand. */
+  private framed: { pitch: number; pose: string } | null = null;
+  private unframe(): void {
+    const f = this.framed;
+    this.framed = null;
+    if (f && f.pose === JSON.stringify(this.world.view.want)) this.see(f.pitch);
   }
   /** Down on the grass at the front of the garden, at eye height. */
   stand(): void {

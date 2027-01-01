@@ -14,6 +14,14 @@ test('the year says what is next, a tick moves it on, and the other pages have t
 
   await page.getByRole('tab', { name: 'Shopping' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /About \$\d+/ })).toBeVisible();
+  // Each line reads across: picture, words, box. The words get the room.
+  const rows = await page.locator('.year .month .job').all();
+  expect(rows.length).toBeGreaterThan(8);
+  for (const row of rows) {
+    const words = (await row.locator('.job-main b').boundingBox())!, box = (await row.getByRole('checkbox').boundingBox())!;
+    expect(words.width).toBeGreaterThan(140);
+    expect(box.x).toBeGreaterThan(words.x + words.width - 2);
+  }
   await page.getByRole('tab', { name: 'Harvest' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /pounds of food/ })).toBeVisible();
   await page.getByRole('tab', { name: 'Water' }).click();

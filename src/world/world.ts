@@ -10,6 +10,7 @@ import { Flora } from './flora';
 import { Ground } from './ground';
 import { Horizon } from './horizon';
 import { FT, noiseTexture, shared } from './paint';
+import { Puff } from './puff';
 import { buildProp, propKey, seasonOf, type PropMesh } from './props';
 import { View } from './view';
 
@@ -21,6 +22,8 @@ export class World {
   readonly scene = new THREE.Scene();
   readonly view = new View();
   readonly art: Art;
+  /** Soil in the air for half a second after something is planted. */
+  readonly puff = new Puff();
   readonly flora: Flora;
   readonly ground: Ground;
   readonly horizon: Horizon;
@@ -61,7 +64,7 @@ export class World {
     this.sun.shadow.bias = -0.0012;
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 3.2;
-    this.scene.add(this.sun, this.sun.target, this.horizon.mesh, this.ground.mesh, this.flora.group);
+    this.scene.add(this.sun, this.sun.target, this.horizon.mesh, this.ground.mesh, this.flora.group, this.puff.points);
     this.start();
   }
 
@@ -217,6 +220,8 @@ export class World {
     this.horizon.mesh.position.x = this.view.now.x;
     this.horizon.mesh.position.z = this.view.now.z;
     this.onFrame?.(dt);
+    this.puff.px.value = this.renderer.domElement.height / (2 * Math.tan((13 * Math.PI) / 180));
+    busy = this.puff.step() || busy;
     if (busy) this.poke();
     this.renderer.render(this.scene, this.view.camera);
   }

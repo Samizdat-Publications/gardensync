@@ -92,7 +92,7 @@ function Next({ j }: { j: Job }) {
 const TOOL: Partial<Record<Job['kind'], string>> = { order: 'seed-packet', fill: 'trowel', mulch: 'trug', cover: 'row-cover', rest: 'gloves', feed: 'watering-can' };
 function Pic({ j }: { j: Job }) {
   const tool = j.plantId ? null : TOOL[j.kind];
-  return <span class="job-fig">{j.plantId ? <Fig id={j.plantId} /> : tool ? <img class="fig" src={`${import.meta.env.BASE_URL}art/things/${tool}.webp`} alt="" draggable={false} loading="lazy" decoding="async" /> : <Icon n="list" size={26} />}</span>;
+  return <span class="job-fig">{j.plantId ? <Fig id={j.plantId} /> : tool ? <Thing name={tool} /> : <Icon n="list" size={26} />}</span>;
 }
 function Row({ j }: { j: Job }) {
   const [open, setOpen] = useState(false);
@@ -231,6 +231,9 @@ function Water() {
     </>
   );
 }
+/** A picture for what is not a plant. */
+const goods = (id: string) => (id === 'trays' ? 'cell-tray' : id === 'seedmix' ? 'seed-tray' : id.startsWith('soil') ? 'trowel' : id === 'compost' || id === 'straw' ? 'trug' : id === 'potfood' ? 'watering-can' : id === 'fertilizer' ? 'paper-bag' : id.includes('cover') ? 'row-cover' : id.includes('cage') ? 'tomato-cage' : /stake|trellis|twine|net/.test(id) ? 'twine' : 'gloves');
+const Thing = ({ name }: { name: string }) => <img class="fig" src={`${import.meta.env.BASE_URL}art/things/${name}.webp`} alt="" draggable={false} loading="lazy" decoding="async" />;
 function Shopping() {
   const s = settled.value;
   const list = shoppingList(s);
@@ -251,11 +254,12 @@ function Shopping() {
       {boxes.length > 0 && !soilOpen() && <label class="tick"><input type="checkbox" checked={boxes.every((b) => b.full)} onChange={(e) => { const full = e.currentTarget.checked; change(full ? 'marking every bed as full' : 'marking every bed as empty', { ...garden.value, beds: garden.value.beds.map((b) => { const { full: _, ...rest } = b; return full ? { ...rest, full } : rest; }) }); }} />My {boxes.every((b) => !b.open) ? 'pots' : boxes.some((b) => !b.open) ? 'beds and pots' : 'beds'} are already full of soil</label>}
       {boxes.length > 0 && <p class="small">The {boxes.every((b) => !b.open) ? 'pots' : 'beds and pots'} themselves are not in this total.</p>}
       {groups.map((g) => (
-        <section class="month" key={g}><h2>{SHOP_GROUP_NAMES[g]}</h2>
+        <section class="month" key={g}><h2>{SHOP_GROUP_NAMES[g]}</h2>{g === 'seeds' && <p class="small">Save leftover seed for next year, somewhere cool and dry.</p>}
           <ul>{list.lines.filter((l) => l.group === g).map((l) => {
             const on = done[`buy:${l.id}`] !== undefined;
-            return <li class={`job${on ? ' done' : ''}`} key={l.id}><button type="button" class="box" role="checkbox" aria-checked={on} aria-label={`${l.what}: have it`} onClick={() => tickIt(l.id)}>{on && <Icon n="check" size={20} />}</button>
-              <div class="job-main"><b>{cap(l.what)}<em>{l.cost !== null ? money(l.cost) : ''}</em></b><span>{l.many} {l.unit}.{l.group === 'seeds' || l.group === 'plants' || l.group === 'sets' ? where(l.beds) : ''}{l.note && <> <Plain text={l.note} /></>}</span></div></li>;
+            return <li class={`job${on ? ' done' : ''}`} key={l.id}>
+              <div class="job-main"><span class="job-fig">{g === 'seeds' || g === 'plants' || g === 'sets' ? <Fig id={l.id.split(':')[1]!} /> : <Thing name={goods(l.id)} />}</span><b>{cap(l.what)}<em>{l.cost !== null ? money(l.cost) : ''}</em></b><span>{l.many} {l.unit}.{l.group === 'seeds' || l.group === 'plants' || l.group === 'sets' ? where(l.beds) : ''}{l.note && <> <Plain text={l.note} /></>}</span></div>
+              <button type="button" class="box" role="checkbox" aria-checked={on} aria-label={`${l.what}: have it`} onClick={() => tickIt(l.id)}>{on && <Icon n="check" size={20} />}</button></li>;
           })}</ul>
         </section>
       ))}

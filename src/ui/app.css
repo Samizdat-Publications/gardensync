@@ -84,7 +84,7 @@ small { font-size: 16px; }
 .in-hand-do { display: flex; gap: 10px; }
 .in-hand-do .do { flex: 1; }
 .fit-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; font-size: 16px; color: #d5e2de; }
-.fit-key i { width: 16px; height: 16px; border-radius: 3px; background: #c9dd7c; }
+.fit-key i { width: 16px; height: 16px; border-radius: 3px; background: #b3bf80; }
 .fit-key i:not(:first-child) { margin-left: 9px; }
 .fit-key .later { background: #eaa031; } .fit-key .bad { background: #a8384f; }
 .in-hand .back { display: none; color: #fff; font-weight: 640; text-decoration: underline; text-underline-offset: 3px; padding: 10px; }
@@ -105,12 +105,15 @@ small { font-size: 16px; }
 .welcome { display: grid; gap: 10px; margin-bottom: 26px; }
 .beds section { margin-top: 26px; }
 .beds section > h2 { margin-bottom: 8px; }
-.bed-shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; margin: 6px -8px 0; }
-.bed-item { display: grid; padding: 0 8px 8px; border-radius: 4px; align-content: start; cursor: grab; touch-action: pan-y; }
-.bed-item img { width: 100%; aspect-ratio: 4 / 2.7; object-fit: contain; object-position: 50% 100%; pointer-events: none; transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); transform-origin: 50% 90%; }
+.bed-shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 0; margin: 6px -20px 0; }
+.bed-item .board { width: calc(100% + 24px + 1px); margin: 0 -12px; }
+.bed-item:nth-child(even) .board { width: calc(100% + 24px); }
+.bed-item:last-child:nth-child(odd) .board { width: calc(200% + 48px); }
+.bed-item { display: grid; padding: 0 12px 8px; border-radius: 0; align-content: start; cursor: grab; touch-action: pan-y; }
+.bed-item img { width: 100%; aspect-ratio: 4 / 2.7; object-fit: contain; object-position: 50% 100%; margin-bottom: -5px; position: relative; z-index: 1; pointer-events: none; transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); transform-origin: 50% 90%; }
 @media (hover: hover) { .bed-item:hover img { transform: scale(1.05); } }
 .bed-item.on { background: #17332d; color: #fff; }
-.bed-label { font-weight: 640; line-height: 1.2; margin-top: 4px; }
+.bed-label { font-weight: 640; line-height: 1.2; margin-top: 8px; }
 .bed-plain { font-size: 16px; line-height: 1.25; color: var(--dim); margin-top: 2px; }
 .bed-item.on .bed-plain { color: #d5e2de; }
 
@@ -381,7 +384,7 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
   /* The ruler already says which day it is. */
   .when.brief span { display: none; } .when.brief { padding: 0 12px; }
   .when span { font-size: 16px; padding: 4px 0; } .when button { padding: 8px 2px; }
-  .stage:has(.sun-bar) .when { display: none; }
+  .stage:has(.sun-bar) .when, .app.tall .when { display: none; }
   .next-strip { left: 8px; right: auto; top: auto; bottom: 10px; transform: none; max-width: calc(100% - 16px); padding: 7px 28px 8px 12px; }
   .next-strip b { font-size: 17px; }
   .sun-bar { left: 6px; right: 6px; top: 58px; width: auto; transform: none; max-width: none; display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 2px 14px; white-space: normal; padding: 4px 4px 6px 14px; }
@@ -418,7 +421,9 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
 
 /* ---- What is already in the garden ---- */
 .mine { display: grid; margin: 4px -8px 10px; }
-.mine button { display: grid; width: 100%; text-align: left; padding: 7px 8px; border-radius: 4px; }
+.mine button { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; align-content: center; width: 100%; min-height: 62px; text-align: left; padding: 6px 8px; border-radius: 4px; }
+.mine img { grid-row: 1 / 3; width: 56px; height: 46px; object-fit: contain; align-self: center; }
+.mine b { align-self: end; }
 @media (hover: hover) { .mine button:hover { background: #fff; } }
 .mine button[aria-pressed='true'] { background: var(--kale); color: #fff; }
 .mine b { font: 620 17px/1.25 var(--sign); }

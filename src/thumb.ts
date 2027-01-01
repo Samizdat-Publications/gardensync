@@ -28,7 +28,7 @@ const show = (id: string) => {
   v.pitch = 0.5;
   v.x = 0; v.z = 0;
   const r = Math.hypot(b.w, b.l, b.h * 1.15) * FT * 0.5;
-  v.dist = r * 5;
+  v.dist = r * (bed ? 5 : 6.4);
   w.scene.traverse((o) => {
     if (o.name === 'sign') o.visible = false;
     const m = (o as THREE.Mesh).material as THREE.Material | undefined;
