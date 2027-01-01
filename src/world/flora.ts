@@ -117,8 +117,17 @@ const STAND_IN: Record<Body['habit'], string[]> = {
   climber: ['pole-bean', 'cucumber', 'tomato'], upright: ['pepper', 'borage'], bush: ['basil', 'borage'], rosette: ['lettuce'], clump: ['parsley', 'lettuce'],
   sprawler: ['zucchini', 'borage'], mat: ['sweet-alyssum', 'lettuce'], 'tree-form': ['tomato'], 'root-top': ['carrot', 'lettuce'],
 };
+/** The nearest relative or look-alike, for plants whose own picture is not painted yet. */
+const LIKE: Record<string, string> = {
+  arugula: 'spinach', 'bok-choy': 'swiss-chard', collards: 'kale', cauliflower: 'broccoli', 'brussels-sprouts': 'kale', kohlrabi: 'kale', turnip: 'radish', parsnip: 'carrot', leek: 'onion', scallion: 'chives',
+  'sweet-potato': 'bush-bean', celery: 'parsley', 'chili-pepper': 'pepper', eggplant: 'potato', tomatillo: 'potato', okra: 'sunflower', melon: 'pumpkin', watermelon: 'pumpkin', 'fava-bean': 'bush-bean', asparagus: 'dill', rhubarb: 'swiss-chard', raspberry: 'pole-bean', blueberry: 'basil',
+  mint: 'basil', oregano: 'basil', rosemary: 'dill', sage: 'basil', thyme: 'parsley', 'lemon-balm': 'basil', catnip: 'basil', fennel: 'dill', hyssop: 'borage',
+  calendula: 'marigold', cosmos: 'zinnia', 'bee-balm': 'zinnia', echinacea: 'zinnia', 'black-eyed-susan': 'sunflower', yarrow: 'dill', lavender: 'borage', phacelia: 'borage', buckwheat: 'sweet-alyssum', 'crimson-clover': 'zinnia', snapdragon: 'zinnia', 'sweet-pea': 'pea', chamomile: 'sweet-alyssum',
+};
 export function sheetFor(id: string, body: Body): { id: string; sheet: Sheet } {
   if (SPRITES[id]) return { id, sheet: SPRITES[id] };
+  const like = LIKE[id];
+  if (like && SPRITES[like]) return { id: like, sheet: SPRITES[like] };
   for (const s of STAND_IN[body.habit]) if (SPRITES[s]) return { id: s, sheet: SPRITES[s] };
   return { id: 'borage', sheet: SPRITES.borage! };
 }

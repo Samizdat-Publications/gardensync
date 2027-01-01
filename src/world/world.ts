@@ -122,11 +122,12 @@ export class World {
   focus(g: Garden): { x0: number; x1: number; z0: number; z1: number; top: number } {
     const all = this.bounds(g);
     if (!g.beds.length) return all;
-    const b = this.bounds({ ...g, props: [] }), m = 5;
+    const small = this.view.size.w < 700;
+    const b = this.bounds({ ...g, props: [] }, small ? 100 : 150), m = small ? 1.5 : 5;
     return { x0: Math.max(all.x0, b.x0 - m), x1: Math.min(all.x1, b.x1 + m), z0: Math.max(all.z0, b.z0 - m), z1: Math.min(all.z1, b.z1 + m * 0.5), top: 4 };
   }
 
-  bounds(g: Garden): { x0: number; x1: number; z0: number; z1: number; top: number } {
+  bounds(g: Garden, least = 150): { x0: number; x1: number; z0: number; z1: number; top: number } {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const b of [...g.beds, ...g.props]) {
       const a = (b.rot * Math.PI) / 180;
@@ -137,7 +138,7 @@ export class World {
     }
     if (!Number.isFinite(x0)) return { x0: -11, x1: 11, z0: -6, z1: 6, top: 3 };
     const room = (a: number, b: number, least: number): [number, number] => (b - a >= least ? [a, b] : [(a + b - least) / 2, (a + b + least) / 2]);
-    [x0, x1] = room(x0, x1, 150);
+    [x0, x1] = room(x0, x1, least);
     [z0, z1] = room(z0, z1, 80);
     return { x0: x0 * FT, x1: x1 * FT, z0: z0 * FT, z1: z1 * FT, top: 4 };
   }

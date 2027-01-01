@@ -99,7 +99,7 @@ function BedCard({ b, stage }: { b: Bed; stage: Stage }) {
         <button type="button" onClick={() => removeThing({ kind: 'bed', id: b.id })}><Icon n="trash" />Remove</button>
       </div>
       {!round && <label class="degrees">Turned <input type="number" min={0} max={359} step={5} value={Math.round(((b.rot % 360) + 360) % 360)} onChange={(e) => { const d = Math.round(+e.currentTarget.value); if (Number.isFinite(d)) put({ rot: ((d % 360) + 360) % 360 }, 'turning'); }} /> degrees</label>}
-      <p class="small">Drag it across the grass to move it. Arrow keys move it an inch, and R turns it.</p>
+      <p class="small">Drag it across the grass to move it.<span class="keys"> Arrow keys move it an inch{round ? '' : ', and R turns it'}.</span></p>
       {path && <p class="why no"><Icon n="no" size={20} />{path}</p>}
       <p class="fact">Holds {ft < 2 ? `${Math.round(soilGallons(b) * 10) / 10} gallons` : `${Math.round(ft)} cubic feet, or ${Math.ceil(ft / 1.5)} of the 1.5 cubic foot bags,`} of soil. Gets {hoursWords(sun)} of sun in June.</p>
       {!(b.open && b.material === 'mound') && <label class="tick"><input type="checkbox" checked={b.full ?? false} onChange={(e) => put({ full: e.currentTarget.checked || undefined } as Partial<Bed>, e.currentTarget.checked ? 'marking as full' : 'marking as empty')} />It already has its soil</label>}

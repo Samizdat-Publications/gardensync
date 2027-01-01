@@ -207,6 +207,7 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
 .variety:focus { outline: none; border-bottom: 2px solid var(--kale); }
 .tick { display: flex; gap: 10px; align-items: center; font-size: 16px; min-height: 40px; }
 .tick input { width: 22px; height: 22px; accent-color: var(--kale); flex: none; }
+@media (hover: none) { .keys { display: none; } }
 .degrees { display: flex; align-items: center; gap: 8px; font-size: 16px; }
 .degrees input { width: 78px; height: 44px; border: 1.5px solid var(--line); border-radius: 4px; padding: 0 10px; background: #fff; }
 .went-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
@@ -256,6 +257,7 @@ input[type='range'] { accent-color: var(--kale); height: 30px; }
 .job-more { grid-column: 2; font-size: 16px; display: grid; gap: 8px; padding: 2px 0 10px; }
 .job-more p { color: var(--dim); }
 .out { margin: 10px 0 18px; }
+.year .scroll > .small:has(+ section) { margin-bottom: 18px; }
 .year .scroll > .lead + .lead { margin: -8px 0 16px; }
 .year .scroll > h1 + .lead { margin: 6px 0 18px; }
 .year .scroll > .why { margin-bottom: 16px; }

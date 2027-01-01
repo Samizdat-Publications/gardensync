@@ -17,6 +17,13 @@ export class View {
   still = false;
 
   resize(w: number, h: number): void {
+    // When only the height changes (a phone's shelf going up or down) things keep their size on screen,
+    // so the garden does not swell past the sides.
+    if (this.size.h > 1 && Math.abs(w - this.size.w) < 2 && h > 1) {
+      const k = h / this.size.h;
+      this.now.dist *= k;
+      this.want.dist = clamp(this.want.dist * k, this.minDist, this.maxDist);
+    }
     this.size = { w, h };
     this.apply();
   }

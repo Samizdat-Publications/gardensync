@@ -276,6 +276,7 @@ export function App() {
     if (sheet.value === 'low') sheet.value = 'mid';
     stage?.drop();
     picked.value = null;
+    if (step.value !== id && innerWidth < 760 && !intro.value) setTimeout(() => stage?.whole(), 80);
     step.value = id;
     if (id === 'plants' && garden.value.plantings.length && (day.value < dayFromParts(garden.value.year, 5, 20) || day.value > dayFromParts(garden.value.year, 9, 25))) showDay(highSummer.value, 1400);
     if (id === 'year') showDay(home.value, 1000);
