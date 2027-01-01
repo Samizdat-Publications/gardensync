@@ -33,6 +33,7 @@ dist/
 
 # Landing page (site/): its media JPGs are committed; the built copy is not
 !site/media/*.jpg
+!showcase/*.jpg
 # README pictures
 !docs/media/*.jpg
 # making-of stills, one per release (docs/making-of/README.md)

@@ -1,13 +1,15 @@
 # GardenSync progress
 
-## 9.0, the living garden (branch `v9`)
+## 9.0, the living garden (released 2027-01-01, tag v9.0.0)
 
 Concept: [docs/v9/CONCEPT.md](docs/v9/CONCEPT.md). Decisions: [docs/v9/DECISIONS.md](docs/v9/DECISIONS.md).
 
 **Now:** built, play tested by four simulated gardeners and an outside design critic, and their findings
-worked through. All 79 plants are painted. Waiting for Stewart's look at the preview,
-https://v9.gardensync-e4e.pages.dev.
+worked through. All 79 plants are painted. Live at https://gardensync-e4e.pages.dev.
 
+- 2027-01-01, release: checks green on this PC and on GitHub in Chromium, Firefox and WebKit. A new version
+  reaches people with an old tab open. Motion keeps time on slow machines. Late summer planting is allowed
+  when it is worth it. New landing page, films and hub showcase. Lemon balm's shelf picture was an empty file.
 - 2027-01-01, last thing: preview refreshed. My year could open blank if tapped while it was being
   fetched (fixed, with a test that forces it). The garden eases off on slow machines. Files that do not
   arrive say so or are asked for again.

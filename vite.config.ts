@@ -1,10 +1,22 @@
-import { defineConfig } from 'vite';
+import { readdirSync } from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/** The list of paintings, so the app can put them by for use without a connection (`src/platform/offline.ts`). */
+const artList = (): Plugin => ({
+  name: 'art-list',
+  apply: 'build',
+  generateBundle() {
+    const files = readdirSync('public/art', { recursive: true }).map((f) => `art/${String(f).replaceAll('\\', '/')}`);
+    this.emitFile({ type: 'asset', fileName: 'art.json', source: JSON.stringify(files.filter((f) => /\.\w+$/.test(f)).sort()) });
+  },
+});
 
 export default defineConfig({
   plugins: [
     preact(),
+    artList(),
     // Installable and offline after the first visit. Only the app's own files are cached; weather
     // requests always go to the network (and the app says so when it is offline).
     VitePWA({
@@ -30,9 +42,19 @@ export default defineConfig({
         // A new version takes over as soon as it has arrived and shows at the next load. Without this it
         // waits for every tab of the old one to close, and a visitor can be left on the old app for days.
         skipWaiting: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
+        // On a first visit it looks after the page straight away, so the paintings can be put by.
+        clientsClaim: true,
+        // Only the app itself is fetched before the new version takes over. The paintings are over 300 files:
+        // waiting for them kept people on the old version, so they are kept as they are used, and the rest
+        // are put by once the garden is up.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}', 'art.json'],
         maximumFileSizeToCacheInBytes: 4_000_000,
-        globIgnores: ['404.html'],
+        globIgnores: ['404.html', 'art/**'],
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/art/'),
+          handler: 'StaleWhileRevalidate',
+          options: { cacheName: 'art', cacheableResponse: { statuses: [200] } },
+        }],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

@@ -9,8 +9,8 @@ the inch, drag in plants at their grown size, see what shades, crowds or helps w
 job at a time with dates from 30 years of weather for the gardener's own town (East Canton, Ohio is
 built in). Local-first: no accounts, no backend, no assistant, no keys.
 
-Version 9 is a ground-up rebuild on branch `v9` (begun 2027-01-01). `master` and the live site are still
-8.4. The 7.x app is at tag `v7-final`.
+Version 9 is a ground-up rebuild, released 2027-01-01 (tag `v9.0.0`), on `master` and live. 8.4 is at tag
+`v8.4.0`, the 7.x app at `v7-final`.
 
 **Read first, every session:** `HANDOFF.md`, `PROGRESS.md`, `docs/v9/CONCEPT.md` (who it is for and the
 rules), `docs/v9/DECISIONS.md`, `docs/STEWART_FEEDBACK.md` (outranks any critic).
@@ -76,7 +76,7 @@ start on Stewart's Windows build). Playing needs the GPU flags in `tools/play.mj
 
 Cloudflare Pages project `gardensync` (production alias `gardensync-e4e.pages.dev`, production branch
 `master`). `scripts/deploy.mjs` deploys from inside `dist/` so the landing page's Pages Function in
-`functions/` is never uploaded with the app. Production deploys, merges to `master`, pushes of `v9` to
-the public repo, tags and GitHub releases need Stewart's yes.
+`functions/` is never uploaded with the app. Production deploys, merges to `master`, tags and
+GitHub releases need Stewart's yes.
 
-The landing page lives in `site/` (deployed separately as `gardensync-landing`) and still shows 8.4.
+The landing page lives in `site/` and is deployed separately as `gardensync-landing`; steps in `HANDOFF.md`.

@@ -8,7 +8,7 @@ Its sibling edition, *A Quiet Almanac*, now lives in its own repository:
 
 ---
 
-## v9.0 preview
+## v9.0 - 2027-01-01
 
 **Started over. Your garden is a place now, not a grid.**
 
@@ -25,6 +25,9 @@ Its sibling edition, *A Quiet Almanac*, now lives in its own repository:
   one garden, and when something does not load the app says so and offers a way on.
 - **Older computers can keep up.** The garden draws less while it moves on a slow machine, then sharpens
   when it comes to rest.
+- **Late is not too late.** A summer plant can still go in when there are three weeks of picking left
+  before frost, and its card says from when.
+- **A new version shows at your next visit,** even with an old tab left open.
 - Gardens from 7.x and 8.x open as they are. The assistant and share links are gone.
 
 ---

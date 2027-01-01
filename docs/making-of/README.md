@@ -1,10 +1,10 @@
-# The making of GardenSync 8
+# The making of GardenSync
 
-GardenSync 8 is a ground-up rebuild. This record starts at that rebuild: the planner it replaced,
+GardenSync has been rebuilt from the ground up twice. This record starts at version 8: the planner it replaced,
 built for one community garden, lives at tag `v7-final`, and its history is kept in a private
 archive. Everything below is the app as it stands today.
 
-Built with **Claude Opus 5.5**.
+Version 8 was built with **Claude Opus 5.5**, version 9 with **Claude Opus 5.6**.
 
 ## What is kept, and where
 
@@ -13,7 +13,7 @@ Built with **Claude Opus 5.5**.
 | Stills, one per milestone | `docs/making-of/stills/NNN_<release>-<label>.jpg` |
 | Clips, at the big visual moments | `docs/making-of/clips/NNN_<release>-<label>.mp4` |
 | What changed in each release | `CHANGELOG.md` |
-| Release tags | `v8.0.0` to `v8.4.0`, one per release |
+| Release tags | `v8.0.0` to `v9.0.0`, one per release |
 | The plan the rebuild followed | `docs/v8/PLAN.md`, decisions in `docs/v8/DECISIONS.md` |
 
 The stills and clips are the landing page captures as they were at each release tag, recovered
@@ -28,6 +28,14 @@ from git rather than captured again, so each one shows the app exactly as it shi
 | 2026-10-30 | 8.2: polish | - | `v8.2.0` | Four rounds of fixes from blind design reviews and new-gardener usability tests: resizable patches, a key for the plan, no initials as labels, shared gardens that open in a fresh browser, leap-year calendars. |
 | 2026-10-30 | 8.3: dates for every climate | - | `v8.3.0` | A second review of the plant library against extension guidance. Picking runs until frost for crops that keep cropping, summer crops can go in later, and frost-free places get real seasons. |
 | 2026-10-31 | 8.4: herbs that come back | `stills/003`, `clips/002` | `v8.4.0` | Perennial herbs keep their squares year to year, the planner fits a laptop with the day always in view, and a fresh landing page with new clips. |
+| 2027-01-01 | 9.0: a place, not a grid | `stills/004`, `clips/003`, `clips/004` | `v9.0.0` | Everything a gardener sees is new. Beds to the inch stand on a painted 3D lawn that grows, fruits and goes under snow as a wooden yardstick is pulled through the year. Plants stand at their grown size and are refused where they would be crowded or shaded, with the reason. One job at a time, water, shopping and harvest. The checked plant data and weather maths from version 8 carry on underneath, with 79 plants now. |
+
+## How the version 9 paintings were made
+
+Each plant was painted as a sheet of four stages with Nano Banana 3 in Google Antigravity, from one shared
+description of light, angle and brushwork. `tools/art/slice.py` cuts the sheets apart, clears the paper, finds
+where each stem meets the soil and records the size of every figure, so the garden can stand it at its true
+height. Sheets where the leaves were too fine to cut cleanly, such as dill, have their own settings at the top.
 
 ## Before and after
 

@@ -1,19 +1,19 @@
 {
   "name": "GardenSync",
   "repo": "gardensync",
-  "pitch": "Garden bed planner for home gardeners anywhere: draw beds, place plants square by square, and get a sowing and harvest schedule from 30 years of weather for your own town.",
+  "pitch": "Build your real garden in the browser, drop in plants at their grown size, and be told what to do and when.",
   "status": "v1",
-  "version": "8.4.0",
+  "version": "9.0.0",
   "kind": "tool",
   "started": "2026-02-16",
-  "updated": "2026-11-06",
+  "updated": "2027-01-01",
   "tech": [
     "TypeScript",
+    "three.js",
     "Preact",
     "Vite",
     "Cloudflare Pages",
-    "Open-Meteo API",
-    "Anthropic API (optional)"
+    "Open-Meteo API"
   ],
   "links": {
     "landing": "https://gardensync-landing.pages.dev",
@@ -21,9 +21,8 @@
     "devlog": ""
   },
   "hero": {
-    "gif": "docs/media/hero.gif",
-    "poster": "site/media/hub.jpg",
-    "clip": "site/media/hub.mp4"
+    "poster": "site/media/year.jpg",
+    "clip": "site/media/year.mp4"
   },
   "credits": [
     {
@@ -32,9 +31,19 @@
       "licence": "CC BY 4.0"
     },
     {
-      "what": "Fonts: Bricolage Grotesque, Atkinson Hyperlegible Next",
+      "what": "Fonts: Besley, Libre Franklin",
       "who": "Fontsource (self-hosted)",
       "licence": "SIL OFL"
+    },
+    {
+      "what": "3D drawing",
+      "who": "three.js",
+      "licence": "MIT"
+    },
+    {
+      "what": "Plant and garden paintings",
+      "who": "Made with Nano Banana 3 in Google Antigravity",
+      "licence": "Made for this project"
     },
     {
       "what": "Plant data",
@@ -43,6 +52,11 @@
     }
   ],
   "models": [
-    "Opus 5.5"
-  ]
+    "Opus 5.5",
+    "Opus 5.6"
+  ],
+  "media": {
+    "film": "showcase/film.mp4",
+    "poster": "showcase/poster.jpg"
+  }
 }

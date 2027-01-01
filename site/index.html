@@ -3,211 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GardenSync: a garden planner that knows your frost dates</title>
-<meta name="description" content="Draw your beds, drop plants into the squares, and get a sowing, planting and harvest schedule worked out from 30 years of weather for your own town. Free, no account, works offline.">
-<meta name="theme-color" content="#2e7d46">
-<meta property="og:title" content="GardenSync">
-<meta property="og:description" content="Draw your beds, drop plants into the squares, and get a schedule worked out from 30 years of weather for your own town.">
-<meta property="og:image" content="media/og.jpg">
+<title>GardenSync: see your garden before you plant it</title>
+<meta name="description" content="Build the beds you really own in your browser, drop in plants at their grown size, and get one clear job at a time with dates from your own town's weather. Free, no account.">
+<meta name="theme-color" content="#17332d">
+<link rel="canonical" href="https://gardensync-landing.pages.dev/">
+<meta property="og:title" content="GardenSync: see your garden before you plant it">
+<meta property="og:description" content="Build the beds you really own, drop in plants at their grown size, and be told what to do and when.">
+<meta property="og:image" content="https://gardensync-landing.pages.dev/media/og.jpg">
+<meta property="og:url" content="https://gardensync-landing.pages.dev/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='1' y='1' width='28' height='28' rx='4' fill='%232e7d46'/%3E%3Cpath d='M15 24V14M15 15q-5-1-6-6 5 .5 6 5M15 13q4.5-2 6-6-4.5.5-6 5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="art/icon.png">
+<link rel="preload" href="fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/year.jpg" as="image">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<a class="skip" href="#features">Skip to the features</a>
+<a class="skip" href="#beds">Skip to what it does</a>
 
-<header class="bar">
-  <a class="mark" href="#top">
-    <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="4" fill="var(--accent)"/><path d="M10 1v28M20 1v28M1 10h28M1 20h28" stroke="var(--accent-ink)" stroke-width="1" opacity="0.35"/><path d="M15 24V14M15 15q-5-1-6-6 5 .5 6 5M15 13q4.5-2 6-6-4.5.5-6 5" stroke="var(--accent-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>GardenSync</span>
-  </a>
-  <nav class="bar-links" aria-label="Sections">
-    <a href="#features">What it does</a>
-    <a href="#more">And more</a>
-    <a href="#made">How it was made</a>
-  </nav>
-  <a class="btn btn-small" href="https://gardensync-e4e.pages.dev">Open GardenSync</a>
+<header class="hero" id="top">
+  <video id="year" muted loop playsinline preload="auto" poster="media/year.jpg" aria-label="A painted garden through one year: full of tomatoes, beans and squash in July, bare under red leaves in October, white with snow in January, then green again.">
+    <source src="media/year-small.mp4" type="video/mp4" media="(max-width: 760px)">
+    <source src="media/year.mp4" type="video/mp4">
+  </video>
+  <div class="sky">
+    <p class="status">Version 9, free and open source</p>
+    <h1>See your garden before you plant it</h1>
+    <p class="lede">Build the beds you really own, to the inch. Drop in plants at the size they will grow to. Then be told what to do, and when, by your own town's weather.</p>
+    <p class="go">
+      <a class="btn" href="https://gardensync-e4e.pages.dev">Open GardenSync</a>
+      <a class="btn light" href="https://github.com/Samizdat-Publications/gardensync">Source on GitHub</a>
+    </p>
+  </div>
+  <div class="stick">
+    <div class="print"><b>GardenSync</b><span>Slide the year</span></div>
+    <div class="months" id="slide" role="slider" tabindex="0" aria-label="Day of the year" aria-valuemin="1" aria-valuemax="365" aria-valuenow="205" aria-valuetext="July 24">
+      <!-- months -->
+      <div class="now" id="now"><span id="date">July 24</span></div>
+    </div>
+  </div>
 </header>
 
 <main>
 
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero-text">
-    <p class="pill"><span class="pill-dot"></span>Version 8.4: free and open source</p>
-    <h1 id="hero-title">Plan the bed.<br>Know the dates.</h1>
-    <p class="lede">Draw your beds, drop plants into the squares, and GardenSync tells you when to start, sow, plant out and pick, using frost dates worked out from 30 years of weather for your own town.</p>
-    <div class="cta">
-      <a class="btn" href="https://gardensync-e4e.pages.dev">Open GardenSync</a>
-      <a class="btn btn-ghost" href="https://github.com/Samizdat-Publications/gardensync">Source on GitHub</a>
+<section class="beds" id="beds" aria-labelledby="t-beds">
+  <div class="words">
+    <h2 id="t-beds">Start with the beds you have</h2>
+    <p>Drag a raised bed, a stock tank, a barrel or a five gallon bucket onto the grass. Pull a side until it reads nine feet nine, because that is what yours is. Then add the fence, the shed and the tree that throw the shade.</p>
+  </div>
+  <figure class="clip"><video data-inview muted loop playsinline preload="none" poster="media/build.jpg" aria-label="A wooden raised bed is dragged onto a lawn, stretched from 8 feet to 9 feet 9 inches, and an oval stock tank is set down beside it."><source src="media/build.mp4" type="video/mp4"></video></figure>
+  <ul class="shelf" aria-label="Some of the beds and pots">
+    <!-- beds -->
+  </ul>
+</section>
+
+<section class="no" aria-labelledby="t-no">
+  <div class="inner">
+    <div class="words">
+      <h2 id="t-no">It says no, and it says why</h2>
+      <blockquote>Fine at first. By September the tomato will stand over it at midday and leave 3.5 hours of sun. The south side of the tomato is brighter.</blockquote>
+      <p>That is the answer to a pepper dropped behind three tomatoes. Every plant is judged at its grown size, against its neighbors, the sun and the depth of the soil. If there is a good spot nearby, the plant moves there. If you know better, plant it anyway.</p>
     </div>
-    <p class="note">No account and no server. Your garden stays in your browser and works offline.</p>
+    <figure class="clip"><video data-inview muted loop playsinline preload="none" poster="media/refuse.jpg" aria-label="A sweet pepper is dragged behind three staked tomatoes. The soil turns red where it would be too dark, and a note says why."><source src="media/refuse.mp4" type="video/mp4"></video></figure>
   </div>
-  <figure class="frame hero-frame">
-    <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>gardensync-e4e.pages.dev</span></div>
-    <video id="hero-video" muted loop playsinline autoplay preload="auto" poster="media/hero.jpg" aria-label="A planted 4 by 8 bed in June. The season slider runs it into fall: lettuce and radishes finish, beans and carrots grow on, and the squares free up as each crop is picked.">
-      <source src="media/hero.mp4" type="video/mp4">
-    </video>
-  </figure>
 </section>
 
-<section class="facts" aria-label="At a glance">
+<section class="sun" aria-labelledby="t-sun">
+  <figure class="clip"><video data-inview muted loop playsinline preload="none" poster="media/sun.jpg" aria-label="The sun map is turned on: gold where a bed gets sun all day, blue in the shade of the tomatoes. Then the day plays and the shadows swing round."><source src="media/sun.mp4" type="video/mp4"></video></figure>
+  <div class="words">
+    <h2 id="t-sun">Watch the shade move</h2>
+    <p>The sun crosses the sky for your latitude and the day you choose, over the heights your plants will have by then. Gold soil gets sun all day. Blue soil is where the lettuce would be happier.</p>
+  </div>
+</section>
+
+<section class="jobs" aria-labelledby="t-jobs">
+  <div class="words">
+    <h2 id="t-jobs">One job at a time</h2>
+    <p>What to do today, step by step, how long you have to do it, and whether to start seed or buy a young plant. Tick it off and the next one comes up.</p>
+    <p>The dates come from 30 years of daily weather for your town, so a garden in East Canton, Ohio and one in Phoenix get different years. Print the list for the fridge or send it to your calendar.</p>
+  </div>
+  <figure class="clip"><video data-inview muted loop playsinline preload="none" poster="media/jobs.jpg" aria-label="In April, planting onion sets is ticked off and sowing lettuce comes up next. The yardstick is then pulled from April to late August and the garden fills in."><source src="media/jobs.mp4" type="video/mp4"></video></figure>
+</section>
+
+<section class="friends" aria-labelledby="t-friends">
+  <figure class="clip"><video data-inview muted loop playsinline preload="none" poster="media/friends.jpg" aria-label="A zucchini is picked and the plants that help it are listed with links to studies. Then the flower shelf suggests what would help this garden most, and one is planted."><source src="media/friends.mp4" type="video/mp4"></video></figure>
+  <div class="words">
+    <h2 id="t-friends">Good neighbors, honestly</h2>
+    <p>Pick any plant to see who helps it and who does not. Each claim says whether it has been tested, with a link to the study, or is garden lore that nobody has proven.</p>
+    <p>The flower shelf looks at what you already grow, names the flowers that would do the most for it, and points to the spot.</p>
+  </div>
+</section>
+
+<section class="lineup" aria-labelledby="t-line">
+  <div class="words">
+    <h2 id="t-line">79 plants, at their real heights</h2>
+    <p>Each has its own painting for every stage from seedling to harvest, and every number on its card has a source. Here they stand side by side, from sweet alyssum at 6 inches to sweet corn at six and a half feet.</p>
+  </div>
+  <div class="strip" tabindex="0" role="region" aria-label="All 79 plants in order of height. Scroll sideways.">
+    <ol>
+      <!-- plants -->
+    </ol>
+  </div>
+</section>
+
+<section class="shed" aria-labelledby="t-shed">
+  <h2 id="t-shed">Also in the shed</h2>
   <ul>
-    <li><b>30</b><span>years of daily weather behind every date</span></li>
-    <li><b>63</b><span>plants, every number checked and sourced</span></li>
-    <li><b>2</b><span>hemispheres, frost-free places included</span></li>
-    <li><b>0</b><span>accounts, servers or trackers</span></li>
+    <li><img src="art/things/watering-can.webp" alt="" loading="lazy"><div><h3>Water</h3><p>How much each bed needs this week, after the rain that fell and the rain on its way.</p></div></li>
+    <li><img src="art/things/trug.webp" alt="" loading="lazy"><div><h3>Shopping</h3><p>Seed packets, young plants, stakes and bags of soil, counted from your plan.</p></div></li>
+    <li><img src="art/things/harvest-basket.webp" alt="" loading="lazy"><div><h3>Harvest</h3><p>What to expect and when, and a place to write down what you picked.</p></div></li>
+    <li><img src="art/things/seed-packet.webp" alt="" loading="lazy"><div><h3>Next year</h3><p>Turn the year and the plan remembers where each family grew, so the tomatoes can move on.</p></div></li>
+    <li><img src="art/things/scarecrow.webp" alt="" loading="lazy"><div><h3>Yours alone</h3><p>No account and no server. Your garden stays in your browser, works offline, and can be saved as a file.</p></div></li>
+    <li><img src="art/things/gloves.webp" alt="" loading="lazy"><div><h3>Any hands</h3><p>Mouse, finger or keyboard. Gardens made in versions 7 and 8 open as they are.</p></div></li>
   </ul>
 </section>
 
-<div id="features">
-
-<section class="feature" aria-labelledby="f1">
-  <div class="feature-text">
-    <p class="label">01 · Where you garden</p>
-    <h2 id="f1">Your town sets every date</h2>
-    <p>Type your town, use your location, or type the frost dates you already know. GardenSync downloads 30 years of daily temperatures for that spot from Open-Meteo and works out your typical last and first frost, the date frost has passed in 9 years out of 10, your hardiness zone and your monthly temperatures.</p>
-    <p>It works in both hemispheres. Where frost is rare or never comes, the schedule follows temperature instead, and says so.</p>
+<section class="made" aria-labelledby="t-made">
+  <h2 id="t-made">How it was made</h2>
+  <div class="cols">
+    <p>GardenSync began in February 2026 as a planner made of squares. Version 8 taught it the weather: frost dates, sowing windows and harvests worked out from daily records, checked for places from Ohio to Melbourne. Version 9 kept that and started everything else over, because a garden is a place, and a grid is not.</p>
+    <p>The world is drawn in the browser with three.js. Each plant is a set of paintings, one for each stage, standing in real sunlight, so shade on the screen is the same shade the planner reckons with. The paintings were made with Nano Banana 3 in Google Antigravity, then cut out, measured and set to the height each plant really reaches.</p>
+    <p>Rules for space, light, soil depth and timing live apart from the drawing and are tested on their own, in two time zones. Every plant's numbers carry their sources, from university extension services and the RHS, and a test turns away any that do not.</p>
+    <p>Every change is played through by script in three browsers and on a phone-sized screen. The films on this page were shot the same way, one frame at a time. The code was written with Claude.</p>
   </div>
-  <figure class="frame">
-    <img src="media/shot-first-run.jpg" alt="The first screen asks where you garden, with a town search, a use-my-location button and a way to type frost dates." loading="lazy" width="1280" height="720">
-  </figure>
-</section>
-
-<section class="feature flip" aria-labelledby="f2">
-  <div class="feature-text">
-    <p class="label">02 · The planner</p>
-    <h2 id="f2">Drop plants into the squares</h2>
-    <p>Beds, planters, window boxes, pots and grow bags are drawn to scale in feet or meters. Drag a plant from the list onto a square, or press and drag across squares for a bigger patch: it takes its real square-foot footprint, sixteen carrots to a square or one squash to four, and goes in at the next window that suits it.</p>
-    <p>Pick up any planting to move it, or drag a corner to resize it. Friends and foes show in the bed, a taken square says when it frees up and offers a way out, and every change can be undone. Mouse, touch, pen and keyboard all work.</p>
-  </div>
-  <figure class="frame">
-    <video data-inview muted loop playsinline preload="none" poster="media/plan.jpg" aria-label="A new bed is added. Lettuce is dragged from the plant list onto a square, a row of carrots is painted across four squares, bush beans are dropped in and then moved, and each gets its planting dates.">
-      <source src="media/plan.mp4" type="video/mp4">
-    </video>
-  </figure>
-</section>
-
-<section class="feature" aria-labelledby="f3">
-  <div class="feature-text">
-    <p class="label">03 · The season</p>
-    <h2 id="f3">Dates it can explain</h2>
-    <p>Every planting knows when to start indoors, plant out, start picking and pull out, and says why: "6 to 8 weeks before your last frost, Apr 16". Tender crops wait for the frost risk to pass and the soil to warm. In hot places, summer crops skip the weeks too hot to set fruit. Fall crops are counted back from your first frost.</p>
-    <p>Drag the season slider to see the bed on any day, so lettuce in spring, beans in the same squares in summer and garlic over winter all fit. Herbs, asparagus and fruit keep their squares from year to year, with a picking time every season.</p>
-  </div>
-  <figure class="frame">
-    <video data-inview muted loop playsinline preload="none" poster="media/schedule.jpg" aria-label="A tomato planting is selected and its dates and reasons appear; the season slider moves the bed through the year.">
-      <source src="media/schedule.mp4" type="video/mp4">
-    </video>
-  </figure>
-</section>
-
-<section class="feature flip" aria-labelledby="f4">
-  <div class="feature-text">
-    <p class="label">04 · This week and the year</p>
-    <h2 id="f4">What to do now, and what comes next</h2>
-    <p>This week lists the jobs due now, from hardening off seedlings to the first pick, each with its reason, and a 7-night forecast warns when frost threatens what is in the ground. The calendar shows the whole year for every planting, and prints on one page.</p>
-  </div>
-  <figure class="frame">
-    <video data-inview muted loop playsinline preload="none" poster="media/week.jpg" aria-label="This week's job list with reasons, then the year calendar with indoor, growing and picking bars for every planting.">
-      <source src="media/week.mp4" type="video/mp4">
-    </video>
-  </figure>
-</section>
-
-<section class="feature" aria-labelledby="f5">
-  <div class="feature-text">
-    <p class="label">05 · The plant library</p>
-    <h2 id="f5">A library worth reading</h2>
-    <p>Sixty-three vegetables, herbs, fruit and companion flowers, each one checked against university extension and RHS guidance, with the sources on every card and the dates worked out for your town. Companion pairings say whether trials back them or they are garden tradition.</p>
-    <p>Add your own varieties from a seed packet: anything you leave blank comes from the parent crop.</p>
-  </div>
-  <figure class="frame">
-    <video data-inview muted loop playsinline preload="none" poster="media/plants.jpg" aria-label="The plant library is searched for tomato and the tomato card opens with its dates, growing notes and sources.">
-      <source src="media/plants.mp4" type="video/mp4">
-    </video>
-  </figure>
-</section>
-
-</div>
-
-<section class="more" id="more" aria-labelledby="more-title">
-  <h2 id="more-title">And the rest of the shed</h2>
-  <ul class="more-list">
-    <li><h3>Harvest log</h3><p>Log each pick against its planting and see it beside what the plan expects.</p></li>
-    <li><h3>Several gardens</h3><p>The back garden, the allotment and the patio, each with its own plan.</p></li>
-    <li><h3>Print and share</h3><p>Print the plan as a poster, save it as a picture, or share a link that opens a copy.</p></li>
-    <li><h3>Works offline</h3><p>Install it like an app. Autosave and a daily backup kept for a week; download a copy any time.</p></li>
-    <li><h3>An optional assistant</h3><p>With your own Anthropic key it can answer questions, plan a bed for you to review, and read a seed packet photo. Nothing changes until you press Apply.</p></li>
-    <li><h3>Coming from version 7</h3><p>Open 8.0 in the same browser and your old garden comes across. The old save is left untouched.</p></li>
-  </ul>
-</section>
-
-<section class="gallery" aria-labelledby="gallery-title">
-  <h2 id="gallery-title">From the app</h2>
-  <div class="shots">
-    <figure class="wide"><img src="media/shot-garden.jpg" alt="The planner: the plant list on the left, a 4 by 8 bed planted with tomatoes, peppers, basil, beans, greens and flowers, and the season ribbon below." loading="lazy" width="1280" height="720"></figure>
-    <figure><img src="media/shot-selected.jpg" alt="A tomato planting selected, with its plant-out and picking dates and the reason for each." loading="lazy" width="1280" height="720"></figure>
-    <figure><img src="media/shot-week.jpg" alt="This week: the jobs due today and later this week, each with its reason, beside the coming weeks." loading="lazy" width="1280" height="720"></figure>
-    <figure><img src="media/shot-calendar.jpg" alt="The year at a glance: a bar for each planting showing seedlings indoors, growing and picking, over the blue frost bands." loading="lazy" width="1280" height="720"></figure>
-    <figure><img src="media/shot-plant.jpg" alt="The tomato card: its dates for this garden, spacing and growing notes, friends and foes, and its sources." loading="lazy" width="1280" height="720"></figure>
-  </div>
-</section>
-
-<section class="made" id="made" aria-labelledby="made-title">
-  <div class="made-head">
-    <p class="label">Build notes</p>
-    <h2 id="made-title">How it was made</h2>
-    <p class="lede">GardenSync started in early 2026. Version 8.0 is a ground-up rebuild for home gardeners anywhere, built with Claude.</p>
-  </div>
-  <div class="pillars">
-    <article>
-      <h3>Design first</h3>
-      <p>Three visual directions were drawn as live artboards, each over the same planner screen. The chosen one, "Plot", was then drawn out for every screen, with a glyph for each plant form, before any code was written.</p>
-    </article>
-    <article>
-      <h3>The maths, tested</h3>
-      <p>The climate and schedule code is pure TypeScript with over 850 unit tests, run in two time zones to catch date bugs. Planting windows for six places, from Ohio to Melbourne, Phoenix and Singapore, were checked against extension guidance and then frozen as readable goldens.</p>
-    </article>
-    <article>
-      <h3>Every number sourced</h3>
-      <p>Each plant's spacing, timing, temperatures and yield were checked against university extension services and the RHS. A lint test refuses a plant without sources, and companion claims must say whether they are tested or traditional.</p>
-    </article>
-    <article>
-      <h3>A second opinion on the data</h3>
-      <p>The whole plant library and the dates it produces for six places were read by a second model, Gemini, looking for numbers that disagree. Each finding was checked against extension sources before anything changed: tomatoes now crop until frost, Brisbane's broccoli waits out the summer, and Phoenix gets its sweet potatoes.</p>
-    </article>
-    <article>
-      <h3>Checked the way people use it</h3>
-      <p>About a hundred end-to-end tests drive the app in three browsers with accessibility checks on every screen. Blind design critics reviewed screenshots of every screen at four sizes, and testing the live build with a southern-hemisphere town caught date bugs the tests had missed.</p>
-    </article>
-    <article>
-      <h3>Yours, and stays yours</h3>
-      <p>One immutable garden document, changed only through undoable edits and validated the same way whether it comes from storage, a file, a link or the assistant. No accounts, no analytics, no server.</p>
-    </article>
-    <article>
-      <h3>Filmed by script</h3>
-      <p>The clips and pictures on this page were recorded by a Playwright script against the app, with a fixed date and a starter garden, not by hand.</p>
-    </article>
-  </div>
-</section>
-
-<section class="credits" aria-labelledby="credits-title">
-  <h2 id="credits-title">Credits</h2>
-  <ul>
-    <li><b>Weather history, forecast and place search:</b> <a href="https://open-meteo.com">Open-Meteo</a>, licence CC BY 4.0.</li>
-    <li><b>Plant data:</b> university extension services and the RHS, cited plant by plant in the app.</li>
-    <li><b>Type:</b> Bricolage Grotesque and Atkinson Hyperlegible Next, licence SIL OFL.</li>
-    <li><b>Assistant:</b> runs on Anthropic's Claude through the gardener's own API key.</li>
-  </ul>
 </section>
 
 </main>
 
-<footer class="foot">
-  <p><b>GardenSync</b> by Samizdat Publications. Free and open source under the MIT license.</p>
-  <p><a href="https://gardensync-e4e.pages.dev">Open GardenSync</a> · <a href="https://github.com/Samizdat-Publications/gardensync">Source on GitHub</a> · <a href="https://samizdatpublications.com/">More projects</a></p>
+<footer>
+  <div class="end">
+    <h2>The next good day is closer than you think</h2>
+    <p class="go"><a class="btn" href="https://gardensync-e4e.pages.dev">Open GardenSync</a></p>
+  </div>
+  <div class="credits">
+    <p>Weather history, forecast and place search by <a href="https://open-meteo.com">Open-Meteo</a>, CC BY 4.0. Plant data from university extension services and the RHS, cited plant by plant in the app. Set in Besley and Libre Franklin, SIL Open Font License. Drawn with <a href="https://threejs.org">three.js</a>, MIT.</p>
+    <p>GardenSync is free and open source under the MIT license. <a href="https://github.com/Samizdat-Publications/gardensync">Source on GitHub</a>. More projects at <a href="https://samizdatpublications.com/">Samizdat Publications</a>.</p>
+  </div>
 </footer>
 
 <script src="site.js"></script>

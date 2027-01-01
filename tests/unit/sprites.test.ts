@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allCrops } from '../../src/science/body';
 import rows from '../../src/world/sprites.json';
@@ -11,6 +11,12 @@ describe('the plant paintings', () => {
       expect(ids.filter((id) => !there.has(`${id}.webp`)), dir).toEqual([]);
     }
     expect(ids.filter((id) => !(id in rows))).toEqual([]);
+  });
+  it('every picture in the app is a picture, not an empty file', () => {
+    const files = readdirSync('public/art', { recursive: true }).map(String).filter((f) => f.endsWith('.webp'));
+    expect(files.length).toBeGreaterThan(300);
+    const bad = files.filter((f) => { const b = readFileSync(`public/art/${f}`); return b.length < 500 || b.toString('latin1', 0, 4) !== 'RIFF' || b.readUInt32LE(4) + 8 !== b.length; });
+    expect(bad).toEqual([]);
   });
   it('four figures each, with sensible measurements', () => {
     for (const [id, row] of Object.entries(rows as Record<string, number[]>)) {

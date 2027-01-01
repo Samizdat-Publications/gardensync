@@ -4,11 +4,20 @@ Newest first. Read this, then [PROGRESS.md](PROGRESS.md), then
 [docs/v9/CONCEPT.md](docs/v9/CONCEPT.md) and [docs/v9/DECISIONS.md](docs/v9/DECISIONS.md), then
 [docs/STEWART_FEEDBACK.md](docs/STEWART_FEEDBACK.md) (Stewart's notes outrank any critic).
 
-## 9.0 preview (2027-01-01): start here
+## 9.0 released (2027-01-01): start here
 
-**State:** branch `v9`, local only. It has not been pushed: `origin` is public, and Stewart has not said
-yes to that. `master` and https://gardensync-e4e.pages.dev are still 8.4. Every planned screen works.
-Checks: see the top of PROGRESS.md.
+**State:** 9.0 is on `master`, tagged v9.0.0, released on GitHub and live at
+https://gardensync-e4e.pages.dev. Branch `v9` is merged; `npm run deploy:preview` still goes to
+https://v9.gardensync-e4e.pages.dev. Somebody with 8.4 open gets 9 at their next load after it has
+downloaded in the background (`tests/e2e/update.spec.ts`), and their garden comes across.
+
+**Landing page** (https://gardensync-landing.pages.dev), step by step. Deploying from inside `site-dist`
+drops the media function, and then Safari does not play the films and the ruler cannot pull them:
+1. Only when the look has changed: `npx vite --port 5199`, then `node tools/showcase/film.mjs [names]`.
+   Names: year, film (the hub's), build, refuse, sun, jobs, friends. About a minute each.
+2. `node tools/showcase/site.mjs` puts `site-dist` together (page, art from `public/art`, headers).
+3. `npx wrangler pages deploy site-dist --project-name=gardensync-landing --branch=main` from the root.
+4. A ranged request (`curl -H "Range: bytes=0-99"`) for `/media/year.mp4` must return 206.
 
 **Art:** all 79 plants have their own painting, painted in Antigravity. The list with every figure's place
 is `src/world/sprites.json`. Studio: `D:\AI\projects\gardensync\studio`. A plant added later without a
@@ -20,30 +29,15 @@ When new sheets land in `studio\out\plants\deliverables`:
 3. Bed thumbnails only if the beds changed: `node tools/thumbs.mjs`, then `python tools/art/beds.py`.
 Antigravity runs only with `--mode auto`; the image allowance resets weekly.
 
-**Waiting for Stewart:** try the preview; yes or no to pushing `v9`; yes to release. At release: merge,
-version 9.0.0, production deploy, tag, GitHub release, new landing page (`site/` still shows 8.4).
-
 **Known gaps:** inches only; the year ruler is January to December, which cuts a southern summer in two;
 frost dates for towns on a big lake or up a hill can be off by two weeks or more (Settings lets you set
 your own, and says so); Safari on a real iPhone or iPad, pinch zoom with real fingers, a screen reader
 and the printed fridge page on a real printer are UNVERIFIED.
 
-**Watch out:** the 8.x importer on `master` (`src/domain/doc/migrate-v7.ts`) lays beds that stood upright
-in 7.x on their side. 9.0 reads 7.x files correctly; the live 8.4 does not. Not fixed there.
-
 ## 8.4 released (2026-10-31)
 
 **State:** 8.4 is on `master`, tagged v8.4.0, released, live at https://gardensync-e4e.pages.dev, and
 the landing page at https://gardensync-landing.pages.dev shows it (new clips, stills and social card).
-
-**Landing page, step by step** (deploying from inside `site-dist` drops the media function and
-Safari stops playing the videos):
-1. `npm run build`, serve `dist` (`npx vite preview --port 4190`), then
-   `node tools/showcase/film.mjs http://localhost:4190` (needs ffmpeg) to refilm `site/media` and `docs/media`.
-2. Copy `site` to `site-dist`, then
-   `node "C:\Users\stewa\Documents\Claude\Github Hub\kit\tools\finish-site.mjs" site-dist --root .`.
-3. From the repo root: `npx wrangler pages deploy site-dist --project-name=gardensync-landing --branch=main`.
-   Check that a ranged request (`curl -H "Range: bytes=0-99"`) for `/media/hero.mp4` returns 206.
 
 **Next:** no open ledger items.
 

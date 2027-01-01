@@ -1,6 +1,8 @@
 # GardenSync
 
-![Status: 9.0 preview](https://img.shields.io/badge/status-9.0%20preview-e08f0e)
+![Status: v1.0](https://img.shields.io/badge/status-v1.0-2ea043)
+
+[**Open GardenSync**](https://gardensync-e4e.pages.dev) or [see what it does](https://gardensync-landing.pages.dev).
 
 **Build your real garden in your browser, plant it, and be told what to do and when.**
 

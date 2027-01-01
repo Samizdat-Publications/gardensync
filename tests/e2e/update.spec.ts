@@ -35,14 +35,33 @@ test('a new version reaches someone who still has the old one open in another ta
     const page = await context.newPage();
     await page.goto(url);
     await expect(page.getByText('the old version')).toBeVisible();
-    // The new one arrives behind it, and the next load shows it, with the first tab still open.
-    await expect(async () => {
-      await page.reload();
-      await expect(page.getByText('the old version')).toHaveCount(0, { timeout: 1000 });
-    }).toPass({ timeout: 45_000, intervals: [1000, 2000, 3000] });
+    // The new one arrives behind it while they look, and the next load shows it, with the first tab still
+    // open. Reloading over and over would only put off the browser's own look for a new version.
+    await expect.poll(() => page.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      return !r?.installing && !r?.waiting && (await caches.keys()).some((k) => k.includes('precache'));
+    }), { timeout: 45_000, intervals: [500] }).toBe(true);
+    await page.reload();
+    await expect(page.getByText('the old version')).toHaveCount(0);
     await expect(page.locator('#app > :not(.wait)').first()).toBeVisible();
   } finally {
     server.closeAllConnections();
     server.close();
   }
+});
+
+test('the whole garden, paintings too, is there without a connection', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator('#app > :not(.wait)').first()).toBeVisible();
+  const files = JSON.parse(readFileSync('dist/art.json', 'utf8')) as string[];
+  expect(files.length).toBeGreaterThan(300);
+  await expect.poll(() => page.evaluate(async () => (await (await caches.open('art')).keys()).length), { timeout: 60_000 }).toBe(files.length);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('#app > :not(.wait)').first()).toBeVisible();
+  const missing = await page.evaluate(async (all) => {
+    const ok = await Promise.all(all.map((f) => fetch(f).then(async (r) => r.ok && (await r.blob()).size > 500, () => false)));
+    return all.filter((_, i) => !ok[i]);
+  }, files);
+  expect(missing).toEqual([]);
 });

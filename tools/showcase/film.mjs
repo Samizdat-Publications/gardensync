@@ -21,7 +21,7 @@ const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gp
 const ease = (t) => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
 const ffmpeg = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
-const cut = (dir, out, { size, crf = 20, filter = '' }) => ffmpeg('-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-vf', `${filter}scale=${size}:flags=lanczos`, out);
+const cut = (dir, out, { size, crf = 20, every = 250 }) => ffmpeg('-framerate', String(FPS), '-i', `${dir}/%04d.jpg`, '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-g', String(every), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-vf', `scale=${size}:flags=lanczos`, out);
 
 // ---------------------------------------------------------------------------------------------- scenes
 /** The example garden with nothing over it, and its clock in our hands. */
@@ -82,7 +82,9 @@ const SCENES = {
     const first = 165, second = 165;
     n = await roll(w, dir, n, first, (t) => ({ view: view(t / 2), day: mix(jul, dec, t) }));
     n = await roll(w, dir, n, second, (t) => ({ view: view(0.5 + t / 2), day: mix(jan, jul, t) }), 0);
-    cut(dir, 'site/media/year.mp4', { size: '1920:1080', crf: 24 });
+    // A whole picture every few frames, so the ruler on the page can pull the film to any day.
+    cut(dir, 'site/media/year.mp4', { size: '1920:1080', crf: 25, every: 10 });
+    cut(dir, 'site/media/year-small.mp4', { size: '1280:720', crf: 28, every: 10 });
     ffmpeg('-i', `${dir}/0000.jpg`, '-vf', 'scale=1920:-1', '-q:v', '3', 'site/media/year.jpg');
     await w.page.context().close();
   },
