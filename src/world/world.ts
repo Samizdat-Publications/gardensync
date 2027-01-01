@@ -1,5 +1,5 @@
 // The garden on screen. Owns the renderer, the light, and everything standing in the yard.
-import { EASE, Pace } from './pace';
+import { EASE, NO_CARD, Pace } from './pace';
 import * as THREE from 'three';
 import { dayOfYear, type DayNum } from '../domain/dates';
 import type { Garden } from '../garden/model';
@@ -42,6 +42,7 @@ export class World {
   private sky: Weather = { ...CLEAR };
   private raf = 0;
   private last = 0;
+  private ticked = 0;
   private wake = 2;
   private pace = new Pace();
   private drew = 0;
@@ -70,6 +71,9 @@ export class World {
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 3.2;
     this.scene.add(this.sun, this.sun.target, this.horizon.mesh, this.ground.mesh, this.flora.group, this.puff.points);
+    const gl = r.getContext();
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (NO_CARD.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) { this.pace.level = EASE.length - 1; this.ease(); }
     this.start();
   }
 
@@ -182,7 +186,8 @@ export class World {
   private start(): void {
     const tick = (t: number) => {
       this.raf = requestAnimationFrame(tick);
-      const gap = t - this.last;
+      const gap = t - this.last, since = t - this.ticked;
+      this.ticked = t;
       if (this.drew && this.pace.note(t - this.drew)) this.ease();
       this.drew = 0;
       // Wind and bees need no more than 30 frames a second; dragging and camera moves get all of them.
@@ -194,7 +199,9 @@ export class World {
       }
       if (this.sharp) { this.sharp = false; this.fine(ratio); }
       this.drew = t;
-      const dt = Math.min(0.05, gap / 1000);
+      // Things move by the clock, so a slow machine sees fewer steps and not a slower camera. After a rest
+      // the clock starts at the last beat, or the first step would jump.
+      const dt = Math.min(0.2, (gap < 100 ? gap : since) / 1000);
       this.last = t;
       this.wake--;
       this.frame(dt);

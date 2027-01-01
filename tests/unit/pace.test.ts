@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EASE, Pace } from '../../src/world/pace';
+import { EASE, NO_CARD, Pace } from '../../src/world/pace';
 
 const feed = (p: Pace, ms: number, n: number) => { for (let i = 0; i < n; i++) p.note(ms); };
 
@@ -19,6 +19,14 @@ describe('how hard to draw', () => {
     const p = new Pace();
     feed(p, 139, 24); expect(p.level).toBe(2);
     feed(p, 139, 500); expect(p.level).toBe(EASE.length - 1);
+  });
+  it('a machine on its knees goes straight to the last step', () => {
+    const p = new Pace();
+    feed(p, 600, 6); expect(p.level).toBe(EASE.length - 1);
+  });
+  it('knows a computer with no graphics card by the name of its drawing', () => {
+    for (const n of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)', 'llvmpipe (LLVM 17.0.6, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)']) expect(NO_CARD.test(n)).toBe(true);
+    for (const n of ['ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11 vs_5_0 ps_5_0)', 'Apple GPU', 'Adreno (TM) 740', 'Mali-G78', 'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)']) expect(NO_CARD.test(n)).toBe(false);
   });
   it('comes back when there is room, but does not keep trying what failed', () => {
     const p = new Pace();

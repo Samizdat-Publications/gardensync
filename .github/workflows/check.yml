@@ -5,6 +5,10 @@ on:
     branches: [master, v9, 'feature/**']
   pull_request:
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -25,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-        part: [1, 2]
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +39,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx vite build
-      - run: npx playwright test --shard=${{ matrix.part }}/2
+      - run: npx playwright test --shard=${{ matrix.part }}/4
         env:
           E2E_BROWSERS: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4

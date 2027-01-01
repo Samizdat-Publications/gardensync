@@ -10,6 +10,9 @@ export const EASE = [
 ] as const;
 const LAST = EASE.length - 1;
 
+/** What a browser calls its drawing when there is no graphics card behind it. */
+export const NO_CARD = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
 /**
  * Watches how long frames really take and says when to ease off, or that there is room again. It goes by
  * the middle frame of a couple of dozen, so a picture being loaded does not count as a slow machine.
@@ -28,22 +31,29 @@ export class Pace {
     if (!(ms > 0) || ms > 2000) return false;
     this.seen.push(ms);
     this.since++;
+    // This slow is no hiccup: do not wait for two dozen of them.
+    if (this.level < LAST && this.seen.length >= 6 && this.seen.slice(-6).every((x) => x > 200)) return this.drop(LAST);
     if (this.seen.length < 24) return false;
     const mid = [...this.seen].sort((a, b) => a - b)[12]!;
     this.seen = [];
     // 33 ms is a phone saving its battery, and fine.
     if (mid > 45 && this.level < LAST) {
       if (this.since < 200) this.floor = this.level + 1;
-      this.level = Math.min(LAST, this.level + (mid > 110 ? 2 : 1));
-      this.good = 0;
-      this.since = Infinity;
-      return true;
+      return this.drop(Math.min(LAST, this.level + (mid > 110 ? 2 : 1)));
     }
     this.good = mid < 24 ? this.good + 1 : 0;
     if (this.good < 25 || this.level <= this.floor) return false;
     this.level--;
     this.good = 0;
     this.since = 0;
+    return true;
+  }
+
+  private drop(to: number): true {
+    this.level = to;
+    this.seen = [];
+    this.good = 0;
+    this.since = Infinity;
     return true;
   }
 }
