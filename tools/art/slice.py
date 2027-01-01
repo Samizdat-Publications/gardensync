@@ -22,6 +22,9 @@ ICON = os.path.join(HERE, "public", "art", "harvest")
 META = os.path.join(HERE, "src", "world", "sprites.json")
 PAD = 8          # clear pixels round each figure, so small mip levels do not bleed
 CELL_H = 640     # tallest figure in the atlas
+BURY = {"leek": 0.15, "scallion": 0.13}   # share of each figure that belongs under the soil: roots and white shank
+LEAFY = {"arugula"}      # painted in flower, but at its best in leaf: show figure 3 when it is ready to pick
+FERNY = {"asparagus"}    # leaves finer than a pixel, which drink up the ground color
 
 
 def cut(im):
@@ -127,6 +130,16 @@ def sheet(path, name):
         return None, f"{len(figs)} figures"
     H = rgba.shape[0]
     notes = []
+    if name in FERNY:
+        r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+        pink = np.clip((np.minimum(r, b) - g * 0.72) / 0.12, 0, 1)[..., None]
+        thin = ndi.uniform_filter((rgba[..., 3] > 0.9).astype(np.float32), 25)[..., None] < 0.62
+        light = np.clip(rgba[..., :3].mean(-1, keepdims=True) * 0.92, 0, 1)
+        rgba[..., :3] = np.where(thin, rgba[..., :3] * (1 - pink) + light * np.array([0.92, 1.22, 0.62]) * pink, rgba[..., :3])
+    if name in LEAFY:
+        figs[3] = figs[2]
+    if name in BURY:
+        figs = [(x0, x1, y0, int(y1 - (y1 - y0) * BURY[name]), own) for x0, x1, y0, y1, own in figs[:4]] + figs[4:]
     base = np.median([f[3] for f in figs[:4]])
     frames = []
     for f in figs[:4]:
