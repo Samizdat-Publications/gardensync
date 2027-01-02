@@ -6,7 +6,7 @@ Newest first. Read this, then [PROGRESS.md](PROGRESS.md), then
 
 ## 9.0 released (2027-01-01): start here
 
-**State:** 9.0 is on `master`, tagged v9.0.0, released on GitHub and live at
+**State:** 9.0.1 is on `master`, tagged v9.0.1, released on GitHub and live at
 https://gardensync-e4e.pages.dev. Branch `v9` is merged; `npm run deploy:preview` still goes to
 https://v9.gardensync-e4e.pages.dev. Somebody with 8.4 open gets 9 at their next load after it has
 downloaded in the background (`tests/e2e/update.spec.ts`), and their garden comes across.
