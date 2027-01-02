@@ -21,6 +21,8 @@ take('beds', BEDS.map(([id]) => id));
 take('things', ['watering-can', 'trug', 'harvest-basket', 'seed-packet', 'scarecrow', 'gloves']);
 take('tex', ['cedar']);
 cpSync('public/icons/icon-192.png', `${OUT}/art/icon.png`);
+cpSync('public/icons/icon.svg', `${OUT}/art/icon.svg`);
+cpSync('public/icons/crest.png', `${OUT}/art/crest.png`);
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const months = MONTHS.map((m, i) => `<i aria-hidden="true" style="flex:${DAYS[i]}"${i < 4 || i > 9 ? ' class="cold"' : ''}>${m[0]}<span>${m.slice(1, 3)}</span></i>`).join('');

@@ -58,4 +58,10 @@ describe('the page for the fridge', () => {
     const h = Number(/viewBox="0 0 518 ([\d.]+)"/.exec(page(g))![1]);
     expect(h).toBeLessThanOrEqual(530);
   });
+  it('stamps the crest in the header when asked, and escapes its URL', () => {
+    const out = fridgePage(site, planJobs(site), { crest: '/icons/crest.png' });
+    expect(out).toContain('<img class="crest" src="/icons/crest.png" alt="GardenSync">');
+    const safe = fridgePage(site, planJobs(site), { crest: 'x" onerror="alert(1)' });
+    expect(safe).toContain('src="x&quot; onerror=&quot;alert(1)"');
+  });
 });

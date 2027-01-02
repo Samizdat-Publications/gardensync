@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/icons/crest.png" alt="GardenSync" width="180" />
+</p>
+
 # GardenSync
 
 ![Status: v1.0](https://img.shields.io/badge/status-v1.0-2ea043)
@@ -91,7 +95,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a plant or fix a date.
 
 Weather and place search by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Planting guidance from
 university extension services and the RHS, cited plant by plant. Type: Besley and Libre Franklin.
-Garden paintings made for this project with Nano Banana 3.
+Garden paintings and crest made for this project with Nano Banana 3.
 
 A sibling project, [A Quiet Almanac](https://github.com/Samizdat-Publications/gardensync-almanac), is a
 calmer, printed-page take on the same idea.

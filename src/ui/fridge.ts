@@ -15,6 +15,8 @@ export interface FridgeOptions {
   steps?: boolean;
   /** A date to print in the corner, such as "May 3, 2027". */
   printed?: string;
+  /** URL of the GardenSync crest to stamp in the header. */
+  crest?: string;
 }
 
 /** Everything on the page goes through this, whoever wrote it. */
@@ -196,7 +198,9 @@ h1,h2,h3{font-family:'Besley',Georgia,serif;font-weight:600;margin:0;line-height
 h1{font-size:21pt}
 h2{font-size:17pt}
 h3{font-size:13pt;margin:14pt 0 3pt;padding-bottom:2pt;border-bottom:1.2pt solid #000;break-after:avoid}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12pt;margin-bottom:4pt}
+header{display:flex;justify-content:space-between;align-items:center;gap:12pt;margin-bottom:4pt}
+.head-title{min-width:0}
+.crest{display:block;height:54pt;width:auto;flex:none}
 p{margin:2pt 0}
 .plan{break-after:page}
 svg{display:block;width:100%;height:auto}
@@ -233,7 +237,7 @@ export function fridgePage(site: Site, jobs: readonly Job[], opts: FridgeOptions
   const g = site.garden;
   const rows = cropRows(site);
   const keyTall = Math.ceil(rows.length / 2) * 18;
-  const plan = planSvg(site, rows, Math.max(300, Math.min(520, 712 - 84 - keyTall)));
+  const plan = planSvg(site, rows, Math.max(300, Math.min(520, 712 - (opts.crest ? 100 : 84) - keyTall)));
   const key = rows.map((r) => {
     const s = Math.round(r.apart * 2) / 2;
     return `<div><b>${r.n}</b><span>${r.count} ${clean(r.count === 1 ? r.single : r.name)}${r.count > 1 && r.close ? `, ${s} in apart` : ''}</span><span>goes in ${dayShort(r.from)}</span></div>`;
@@ -252,11 +256,12 @@ export function fridgePage(site: Site, jobs: readonly Job[], opts: FridgeOptions
 
   const title = g.name.trim() || 'My garden';
   const size = opts.paper === 'a4' ? 'size:A4;' : opts.paper === 'letter' ? 'size:letter;' : '';
+  const stamp = opts.crest ? `<img class="crest" src="${esc(opts.crest)}" alt="GardenSync">` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${clean(title)}, ${g.year}</title>
 <style>@page{${size}margin:.5in}${CSS}</style></head>
 <body><main>
-<section class="plan"><header><h1>${clean(title)}</h1><span>${g.year}${opts.printed ? `, printed ${clean(opts.printed)}` : ''}</span></header>
+<section class="plan"><header><div class="head-title"><h1>${clean(title)}</h1><p>${g.year}${opts.printed ? `, printed ${clean(opts.printed)}` : ''}</p></div>${stamp}</header>
 ${plan.svg}
 ${plan.unsized.length ? `<p class="sizes">${plan.unsized.map(clean).join('. ')}.</p>` : ''}
 ${rows.length ? `<h3>What is growing</h3><div class="key">${key}</div>` : ''}</section>
